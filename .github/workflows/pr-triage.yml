@@ -1,35 +1,17 @@
-name: PR Triage
+name: PR Checks
 
 on:
-    pull_request_target:
-        types:
-            - opened
-            - edited
-            - reopened
-            - synchronize
+    pull_request:
+        types: [opened, edited, reopened, synchronize]
 
 permissions:
     contents: read
-    pull-requests: write
 
 concurrency:
     group: pr-${{ github.event.pull_request.number }}
     cancel-in-progress: true
 
 jobs:
-    label:
-        name: Label PR
-        if: github.event.action != 'edited'
-        runs-on: ubuntu-latest
-        steps:
-            - name: Label pull request
-              uses: actions/labeler@v6
-              with:
-                  repo-token: ${{ secrets.GITHUB_TOKEN }}
-                  configuration-path: .github/pr-labeler.yml
-                  dot: true
-                  sync-labels: true
-
     validate-title:
         name: Validate title
         runs-on: ubuntu-latest
@@ -44,6 +26,9 @@ jobs:
 
                   shopt -s nocasematch
                   if [[ ! "$TITLE" =~ $REGEX ]]; then
-                    echo "❌ PR title does not match the required format!"
+                    echo "PR title does not match the required format."
+                    echo "Use Conventional Commits, for example: fix(client): handle socket reconnect"
                     exit 1
                   fi
+
+                  echo "PR title is valid."
