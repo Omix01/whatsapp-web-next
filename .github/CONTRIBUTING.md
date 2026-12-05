@@ -40,8 +40,8 @@ respond.
 4. Run the checks locally:
 
     ```sh
-    npm run check   # ESLint + Prettier
-    npm test        # Mocha test suite
+    npm run check   # ESLint + Prettier (same check CI runs)
+    npm test        # integration suite, requires a live test session
     ```
 
 5. Open a pull request against `main`.
@@ -77,14 +77,19 @@ formatting, so PRs with style failures will not be merged.
 
 ## Tests
 
+The test suite in `tests/` is an integration suite. It needs a live WhatsApp
+test session and the environment variables documented in `.env.example`:
+
 ```sh
-npm test                              # full suite
-npx mocha tests/Client.test.js        # a single file
-npx mocha --grep "sendMessage"        # tests matching a name
+cp .env.example .env   # then fill in WWEBJS_TEST_REMOTE_ID and WWEBJS_TEST_CLIENT_ID
+npm test
+npx mocha --grep "sendMessage"   # tests matching a name
 ```
 
-Tests that touch a live WhatsApp session require credentials and are not part of
-CI. Unit tests must not depend on network access.
+CI does **not** run this suite because it requires account credentials. CI runs
+`npm run check` (ESLint + Prettier) and verifies the npm package contents. When
+your change affects live behavior, describe the manual test you ran in the PR.
+Unit tests must not depend on network access.
 
 ## Questions and support
 

@@ -36,8 +36,10 @@ The project exists to keep the library moving:
 
 - [GitHub repository][repo]
 - [Issues][issues] · [Discussions][discussions] · [Releases][releases]
+- [Roadmap](ROADMAP.md) · [Governance](GOVERNANCE.md)
 - [Examples][examples]
-- [Contributing guide](.github/CONTRIBUTING.md)
+- [Contributing guide](.github/CONTRIBUTING.md) · [Code of Conduct](.github/CODE_OF_CONDUCT.md)
+- [Security Policy](.github/SECURITY.md)
 - [Changelog][releases]
 
 ## Installation
@@ -136,8 +138,9 @@ Missing something? Open a [feature request][new-issue].
    the library is the top priority.
 2. **Review in the open.** PRs get a clear status, actionable review, and a
    decision — no silent backlog.
-3. **Small, safe releases.** Changes ship with tests, linting, and a changelog
-   entry. No sweeping rewrites without prior discussion.
+3. **Small, safe releases.** Changes pass CI, are covered by a documented
+   manual test when they touch live WhatsApp behavior, and appear in the release
+   notes. No sweeping rewrites without prior discussion.
 4. **Respectful collaboration.** Technical decisions are argued on their merits.
 
 ## Contributing

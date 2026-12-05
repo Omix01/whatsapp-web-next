@@ -1,55 +1,70 @@
-name: Release a New Version
+name: Prepare Release
 
 on:
     workflow_dispatch:
         inputs:
             release_type:
-                description: 'Release type'
+                description: 'Semantic version bump'
                 required: true
-                default: 'alpha'
+                default: 'patch'
                 type: choice
                 options:
-                    - alpha
-                    - alpha-minor
-                    - alpha-major
-                    - release-minor
-                    - release-patch
+                    - patch
+                    - minor
+                    - major
+
+permissions:
+    contents: write
+    pull-requests: write
 
 concurrency:
-    group: release-${{ github.ref }}
+    group: prepare-release
     cancel-in-progress: false
 
 jobs:
-    release:
+    prepare:
+        name: Prepare release pull request
         runs-on: ubuntu-latest
+        timeout-minutes: 15
         if: github.repository == 'Omix01/whatsapp-web-next'
-        permissions:
-            contents: write
-            id-token: write
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
-              with:
-                  token: ${{ secrets.GITHUB_TOKEN }}
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
               with:
-                  node-version: '24'
-                  registry-url: 'https://registry.npmjs.org'
+                  node-version: '20'
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci --ignore-scripts --no-audit --no-fund
 
             - name: Configure Git
               run: |
-                  git config --global user.email "github-actions[bot]@users.noreply.github.com"
-                  git config --global user.name "whatsapp-web-next release bot"
+                  git config user.email "github-actions[bot]@users.noreply.github.com"
+                  git config user.name "whatsapp-web-next release bot"
 
-            - name: Bump version and publish to NPM
-              id: publish
-              run: ./tools/publish ${{ inputs.release_type }}
+            - name: Bump version and regenerate docs
+              run: |
+                  npm version ${{ inputs.release_type }} --no-git-tag-version
+                  npm run generate-docs
+                  echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
 
-            - name: Create GitHub Release
-              uses: ncipollo/release-action@v1
+            - name: Open release pull request
+              uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
               with:
-                  prerelease: ${{ steps.publish.outputs.PRERELEASE }}
-                  generateReleaseNotes: true
-                  tag: v${{ steps.publish.outputs.NEW_VERSION }}
+                  branch: release/v${{ env.VERSION }}
+                  delete-branch: true
+                  commit-message: 'chore(release): v${{ env.VERSION }}'
+                  title: 'chore(release): v${{ env.VERSION }}'
+                  labels: release
+                  body: |
+                      Bumps the package to **v${{ env.VERSION }}** and regenerates the API docs.
+
+                      Merging this pull request triggers the publish workflow, which
+                      publishes to npm with provenance and creates the `v${{ env.VERSION }}`
+                      tag and GitHub release.
+
+                      Before merging, confirm that npm trusted publishing is configured for
+                      this repository and the `publish.yml` workflow.
