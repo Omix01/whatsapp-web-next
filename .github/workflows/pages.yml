@@ -48,7 +48,14 @@ jobs:
             # which the repository-level SHA-pinning policy rejects. Archiving and
             # uploading the artifact directly keeps every dependency pinned.
             - name: Archive documentation
-              run: tar --dereference --hard-dereference -czf "$RUNNER_TEMP/artifact.tar" -C docs .
+              run: |
+                  tar \
+                    --dereference --hard-dereference \
+                    --directory docs \
+                    -cvf "$RUNNER_TEMP/artifact.tar" \
+                    --exclude=.git \
+                    --exclude=.github \
+                    .
 
             - name: Upload Pages artifact
               uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -56,7 +63,7 @@ jobs:
                   name: github-pages
                   path: ${{ runner.temp }}/artifact.tar
                   retention-days: 1
-                  include-hidden-files: true
+                  if-no-files-found: error
 
     deploy:
         name: Deploy documentation
