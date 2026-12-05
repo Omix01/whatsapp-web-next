@@ -1,0 +1,56 @@
+name: Publish Release
+
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    id-token: write
+
+concurrency:
+    group: publish-release
+    cancel-in-progress: false
+
+jobs:
+    publish:
+        name: Publish to npm
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        if: |
+            github.repository == 'Omix01/whatsapp-web-next' &&
+            (github.event_name == 'workflow_dispatch' ||
+             startsWith(github.event.head_commit.message, 'chore(release): v'))
+        steps:
+            - name: Checkout
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+            - name: Setup Node.js
+              uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+              with:
+                  node-version: '20'
+                  registry-url: 'https://registry.npmjs.org'
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci --ignore-scripts --no-audit --no-fund
+
+            - name: Read version
+              run: echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
+            - name: Publish to npm
+              run: npm publish --provenance --access public
+
+            - name: Create tag
+              run: |
+                  git tag "v$VERSION"
+                  git push origin "v$VERSION"
+
+            - name: Create GitHub release
+              uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
+              with:
+                  tag: v${{ env.VERSION }}
+                  generateReleaseNotes: true
+                  prerelease: false
+                  makeLatest: true
