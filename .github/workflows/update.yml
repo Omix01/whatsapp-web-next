@@ -5,9 +5,7 @@ on:
         - cron: '0 12 * * 0'
     workflow_dispatch:
 
-permissions:
-    contents: write
-    pull-requests: write
+permissions: read-all
 
 concurrency:
     group: wa-update
@@ -17,6 +15,9 @@ jobs:
     update:
         if: github.repository_owner == 'Omix01'
         runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            pull-requests: write
         defaults:
             run:
                 working-directory: ./tools/version-checker
