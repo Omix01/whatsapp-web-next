@@ -95,6 +95,25 @@ client.initialize();
 More usage patterns live in [`example.js`][examples]. For session persistence,
 see the authentication strategies in [`src/authStrategies`](src/authStrategies).
 
+### Browser availability
+
+The client launches the Chrome build that Puppeteer installs. If that build is
+missing or only partially extracted (an interrupted download, a scanner
+quarantining files), the client does not fail: it first launches a Chrome that
+is already installed on the machine, and only re-downloads the pinned build when
+no system browser exists. The behavior can be controlled through `puppeteer`:
+
+```js
+new Client({
+    puppeteer: {
+        // Disable the automatic recovery and fail fast instead.
+        repairMissingBrowser: false,
+        // Or point at a specific browser yourself.
+        // executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    },
+});
+```
+
 ## Supported features
 
 | Feature                                          | Status                                       |

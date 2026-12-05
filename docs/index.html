@@ -37,6 +37,7 @@
 <p><a href="https://www.npmjs.com/package/whatsapp-web-next"><img src="https://img.shields.io/npm/v/whatsapp-web-next.svg" alt="npm"></a>
 <a href="https://www.npmjs.com/package/whatsapp-web-next"><img src="https://img.shields.io/npm/d18m/whatsapp-web-next" alt="npm downloads"></a>
 <a href="https://github.com/Omix01/whatsapp-web-next/graphs/contributors"><img src="https://img.shields.io/github/contributors-anon/Omix01/whatsapp-web-next" alt="GitHub contributors"></a>
+<a href="https://omix01.github.io/whatsapp-web-next/"><img src="https://img.shields.io/badge/docs-API-blue.svg" alt="API docs"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License"></a>
 <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg" alt="Node.js"></a></p>
 </div>
@@ -58,6 +59,7 @@ tracked publicly in <a href="https://github.com/Omix01/whatsapp-web-next/issues"
 </ul>
 <h2>Links</h2>
 <ul>
+<li><a href="https://omix01.github.io/whatsapp-web-next/">API documentation</a></li>
 <li><a href="https://github.com/Omix01/whatsapp-web-next">GitHub repository</a></li>
 <li><a href="https://github.com/Omix01/whatsapp-web-next/issues">Issues</a> · <a href="https://github.com/Omix01/whatsapp-web-next/discussions">Discussions</a> · <a href="https://github.com/Omix01/whatsapp-web-next/releases">Releases</a></li>
 <li><a href="ROADMAP.md">Roadmap</a> · <a href="GOVERNANCE.md">Governance</a></li>
@@ -105,6 +107,21 @@ client.initialize();
 </code></pre>
 <p>More usage patterns live in <a href="https://github.com/Omix01/whatsapp-web-next/blob/main/example.js"><code>example.js</code></a>. For session persistence,
 see the authentication strategies in <a href="src/authStrategies"><code>src/authStrategies</code></a>.</p>
+<h3>Browser availability</h3>
+<p>The client launches the Chrome build that Puppeteer installs. If that build is
+missing or only partially extracted (an interrupted download, a scanner
+quarantining files), the client does not fail: it first launches a Chrome that
+is already installed on the machine, and only re-downloads the pinned build when
+no system browser exists. The behavior can be controlled through <code>puppeteer</code>:</p>
+<pre class="prettyprint source lang-js"><code>new Client({
+    puppeteer: {
+        // Disable the automatic recovery and fail fast instead.
+        repairMissingBrowser: false,
+        // Or point at a specific browser yourself.
+        // executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    },
+});
+</code></pre>
 <h2>Supported features</h2>
 <table>
 <thead>

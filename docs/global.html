@@ -64,18 +64,55 @@
               </div>
             </div>
             <div class="summary-callout">
-              <h2 class="summary-callout-heading">Method</h2>
+              <h2 class="summary-callout-heading">Methods</h2>
               <div class="summary-content">
                 <div class="summary-column">
                   <dl class="dl-summary-callout">
                     <dt><a href="global.html#exposeFunctionIfAbsent">exposeFunctionIfAbsent(page, name, fn)</a></dt>
                     <dd>
                     </dd>
+                    <dt><a href="global.html#extractArchive">extractArchive(archive, destination)</a></dt>
+                    <dd>
+                    </dd>
+                    <dt><a href="global.html#findSystemChrome">findSystemChrome()</a></dt>
+                    <dd>
+                    </dd>
+                    <dt><a href="global.html#isMissingBrowserError">isMissingBrowserError(error)</a></dt>
+                    <dd>
+                    </dd>
                   </dl>
                 </div>
                 <div class="summary-column">
+                  <dl class="dl-summary-callout">
+                    <dt><a href="global.html#launchBrowser">launchBrowser(puppeteer, options[, hooks])</a></dt>
+                    <dd>
+                    </dd>
+                    <dt><a href="global.html#loadBrowserInstaller">loadBrowserInstaller()</a></dt>
+                    <dd>
+                    </dd>
+                    <dt><a href="global.html#locateBrowserInstall">locateBrowserInstall(executablePath)</a></dt>
+                    <dd>
+                    </dd>
+                    <dt><a href="global.html#makeExecutable">makeExecutable(directory)</a></dt>
+                    <dd>
+                    </dd>
+                  </dl>
                 </div>
                 <div class="summary-column">
+                  <dl class="dl-summary-callout">
+                    <dt><a href="global.html#progressReporter">progressReporter(buildId, warn)</a></dt>
+                    <dd>
+                    </dd>
+                    <dt><a href="global.html#readExecutablePath">readExecutablePath(puppeteer)</a></dt>
+                    <dd>
+                    </dd>
+                    <dt><a href="global.html#recoverBrowser">recoverBrowser(puppeteer, missingExecutable, warn, locateSystemChrome)</a></dt>
+                    <dd>
+                    </dd>
+                    <dt><a href="global.html#reinstallBrowser">reinstallBrowser(puppeteer, install, warn)</a></dt>
+                    <dd>
+                    </dd>
+                  </dl>
                 </div>
               </div>
             </div>
@@ -1705,7 +1742,7 @@
               <dl class="dl-compact">
               </dl>
             </section>
-            <h2>Method</h2>
+            <h2>Methods</h2>
             <section>
               <div class="symbol-detail-labels"><span class="label label-async">async</span></div>
               <h3 id="exposeFunctionIfAbsent"><span class="symbol-name">exposeFunctionIfAbsent</span><span class="signature"><span class="signature-params">(page, name, fn)</span></span></h3>
@@ -1756,6 +1793,521 @@
                     <tr>
                       <td>
                         <p>fn</p>
+                      </td>
+                      <td>
+                        <p>function()</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+              </dl>
+              <h3 id="extractArchive"><span class="symbol-name">extractArchive</span><span class="signature"><span class="signature-params">(archive, destination)</span>&nbsp;&rarr; <span class="signature-returns"> Promise containing void</span></span></h3>
+              <p>Unpacks a browser archive with the unzipper dependency that ships with this
+                package. Puppeteer's own extractor is skipped on purpose: a partial
+                extraction leaves a directory that makes every later install and launch fail,
+                and the archive itself is usually fine.</p>
+              <section>
+                <h4>Parameters</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>archive</p>
+                      </td>
+                      <td>
+                        <p>string</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>destination</p>
+                      </td>
+                      <td>
+                        <p>string</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>Promise containing void</code> </p>
+                </dd>
+              </dl>
+              <h3 id="findSystemChrome"><span class="symbol-name">findSystemChrome</span><span class="signature"><span class="signature-params">()</span>&nbsp;&rarr; <span class="signature-returns"> (string or null)</span></span></h3>
+              <p>Returns the path of a Chrome installation provided by the operating system,
+                if there is one.</p>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>(string or null)</code> </p>
+                </dd>
+              </dl>
+              <h3 id="isMissingBrowserError"><span class="symbol-name">isMissingBrowserError</span><span class="signature"><span class="signature-params">(error)</span>&nbsp;&rarr; <span class="signature-returns"> boolean</span></span></h3>
+              <p>Tells whether an error means the browser binary itself is not usable.</p>
+              <section>
+                <h4>Parameter</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>error</p>
+                      </td>
+                      <td>
+                        <p>Error</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>boolean</code> </p>
+                </dd>
+              </dl>
+              <div class="symbol-detail-labels"><span class="label label-async">async</span></div>
+              <h3 id="launchBrowser"><span class="symbol-name">launchBrowser</span><span class="signature"><span class="signature-params">(puppeteer, options[, hooks])</span>&nbsp;&rarr; <span class="signature-returns"> Promise containing object</span></span></h3>
+              <p>Launches Puppeteer, repairing an unusable browser cache instead of failing.</p>
+              <p>Recovery only runs when the cached executable is missing, or when Puppeteer
+                reports a missing browser. An explicit <code>executablePath</code>, <code>channel</code> or
+                <code>PUPPETEER_EXECUTABLE_PATH</code> is always respected. Pass
+                <code>repairMissingBrowser: false</code> to disable recovery.
+              </p>
+              <section>
+                <h4>Parameters</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>puppeteer</p>
+                      </td>
+                      <td>
+                        <p>object</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                        <p>Puppeteer module</p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>options</p>
+                      </td>
+                      <td>
+                        <p>object</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                        <p>Puppeteer launch options</p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>hooks</p>
+                      </td>
+                      <td>
+                        <p>object</p>
+                      </td>
+                      <td>
+                        <p>Yes</p>
+                      </td>
+                      <td>
+                        <p>Values in <code>hooks</code> have the following properties:</p>
+                        <table class="jsdoc-details-table">
+                          <thead>
+                            <tr>
+                              <th>Name</th>
+                              <th>Type</th>
+                              <th>Optional</th>
+                              <th>Description</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                <p>onWarning</p>
+                              </td>
+                              <td>
+                                <p>function()</p>
+                              </td>
+                              <td>
+                                <p>Yes</p>
+                              </td>
+                              <td>
+                              </td>
+                            </tr>
+                            <tr>
+                              <td>
+                                <p>locateSystemChrome</p>
+                              </td>
+                              <td>
+                                <p>function()</p>
+                              </td>
+                              <td>
+                                <p>Yes</p>
+                              </td>
+                              <td>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>Promise containing object</code> 
+                  <p>Puppeteer browser</p>
+                  </p>
+                </dd>
+              </dl>
+              <h3 id="loadBrowserInstaller"><span class="symbol-name">loadBrowserInstaller</span><span class="signature"><span class="signature-params">()</span>&nbsp;&rarr; <span class="signature-returns"> Object</span></span></h3>
+              <p>Loads the installer that ships with Puppeteer, without adding a dependency.</p>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>{install: function(), Browser: object, detectBrowserPlatform: function()}</code> </p>
+                </dd>
+              </dl>
+              <h3 id="locateBrowserInstall"><span class="symbol-name">locateBrowserInstall</span><span class="signature"><span class="signature-params">(executablePath)</span>&nbsp;&rarr; <span class="signature-returns"> (Object or null)</span></span></h3>
+              <p>Splits a cached browser path into the pieces needed to repair it, for
+                example <code>.cache/puppeteer/chrome/win64-146.0.7680.31/chrome-win64/chrome.exe</code>.</p>
+              <section>
+                <h4>Parameter</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>executablePath</p>
+                      </td>
+                      <td>
+                        <p>string</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>({browser: string, buildId: string, versionDirectory: string, cacheDirectory: string} or null)</code> </p>
+                </dd>
+              </dl>
+              <h3 id="makeExecutable"><span class="symbol-name">makeExecutable</span><span class="signature"><span class="signature-params">(directory)</span></span></h3>
+              <p>Restores the executable bits that a zip archive does not carry.</p>
+              <section>
+                <h4>Parameter</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>directory</p>
+                      </td>
+                      <td>
+                        <p>string</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+              </dl>
+              <h3 id="progressReporter"><span class="symbol-name">progressReporter</span><span class="signature"><span class="signature-params">(buildId, warn)</span>&nbsp;&rarr; <span class="signature-returns"> function()</span></span></h3>
+              <p>Builds a download progress callback that logs at 25% steps.</p>
+              <section>
+                <h4>Parameters</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>buildId</p>
+                      </td>
+                      <td>
+                        <p>string</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>warn</p>
+                      </td>
+                      <td>
+                        <p>function()</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>function()</code> </p>
+                </dd>
+              </dl>
+              <h3 id="readExecutablePath"><span class="symbol-name">readExecutablePath</span><span class="signature"><span class="signature-params">(puppeteer)</span>&nbsp;&rarr; <span class="signature-returns"> (string or null)</span></span></h3>
+              <p>Reads Puppeteer's expected executable path without throwing. The path is
+                returned even when the file does not exist, which is how a broken cache is
+                detected before the browser is launched.</p>
+              <section>
+                <h4>Parameter</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>puppeteer</p>
+                      </td>
+                      <td>
+                        <p>object</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                        <p>Puppeteer module</p>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>(string or null)</code> </p>
+                </dd>
+              </dl>
+              <div class="symbol-detail-labels"><span class="label label-async">async</span></div>
+              <h3 id="recoverBrowser"><span class="symbol-name">recoverBrowser</span><span class="signature"><span class="signature-params">(puppeteer, missingExecutable, warn, locateSystemChrome)</span>&nbsp;&rarr; <span class="signature-returns"> Promise containing (object or null)</span></span></h3>
+              <p>Recovers from a missing browser: an already installed Chrome is used when
+                one exists, otherwise the pinned build is downloaded again.</p>
+              <section>
+                <h4>Parameters</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>puppeteer</p>
+                      </td>
+                      <td>
+                        <p>object</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                        <p>Puppeteer module</p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>missingExecutable</p>
+                      </td>
+                      <td>
+                        <p>(string or null)</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>warn</p>
+                      </td>
+                      <td>
+                        <p>function()</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>locateSystemChrome</p>
+                      </td>
+                      <td>
+                        <p>function()</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+              <dl class="dl-compact">
+                <dt>Returns</dt>
+                <dd>
+                  <p><code>Promise containing (object or null)</code> 
+                  <p>launch options to retry with, or null</p>
+                  </p>
+                </dd>
+              </dl>
+              <div class="symbol-detail-labels"><span class="label label-async">async</span></div>
+              <h3 id="reinstallBrowser"><span class="symbol-name">reinstallBrowser</span><span class="signature"><span class="signature-params">(puppeteer, install, warn)</span></span></h3>
+              <p>Deletes a partially extracted browser and downloads the exact build Puppeteer
+                expects.</p>
+              <section>
+                <h4>Parameters</h4>
+                <table class="jsdoc-details-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Optional</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>
+                        <p>puppeteer</p>
+                      </td>
+                      <td>
+                        <p>object</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                        <p>Puppeteer module</p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>install</p>
+                      </td>
+                      <td>
+                        <p>object</p>
+                      </td>
+                      <td>
+                        <p>&nbsp;</p>
+                      </td>
+                      <td>
+                        <p>Result of locateBrowserInstall</p>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>
+                        <p>warn</p>
                       </td>
                       <td>
                         <p>function()</p>

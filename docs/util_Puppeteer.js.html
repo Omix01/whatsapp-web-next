@@ -29,7 +29,17 @@
             <h1>Source: util/Puppeteer.js</h1>
           </header>
           <article>
-            <pre class="prettyprint linenums"><code>/**
+            <pre class="prettyprint linenums"><code>const fs &#x3D; require(&#x27;fs&#x27;);
+const path &#x3D; require(&#x27;path&#x27;);
+
+const BROWSER_DIRECTORIES &#x3D; [&#x27;chrome&#x27;, &#x27;chrome-headless-shell&#x27;];
+
+const MISSING_BROWSER_MESSAGE &#x3D;
+    /Could not find (?:Chrome|Chromium|Firefox)|browser folder .+ exists but the executable .+ is missing|Browser was not found at the configured executablePath|Tried to find the browser at the configured path .+ but no executable was found/;
+
+const VERSION_DIRECTORY &#x3D; /^(?:linux|linux_arm|mac|mac_arm|win32|win64)-(.+)$/;
+
+/**
  * Expose a function to the page if it does not exist
  *
  * NOTE:
@@ -51,7 +61,352 @@ async function exposeFunctionIfAbsent(page, name, fn) {
     await page.exposeFunction(name, fn);
 }
 
-module.exports &#x3D; { exposeFunctionIfAbsent };
+/**
+ * Tells whether an error means the browser binary itself is not usable.
+ *
+ * @param {Error} error
+ * @returns {boolean}
+ */
+function isMissingBrowserError(error) {
+    return Boolean(
+        error &amp;amp;&amp;amp; error.message &amp;amp;&amp;amp; MISSING_BROWSER_MESSAGE.test(error.message),
+    );
+}
+
+/**
+ * Reads Puppeteer&#x27;s expected executable path without throwing. The path is
+ * returned even when the file does not exist, which is how a broken cache is
+ * detected before the browser is launched.
+ *
+ * @param {object} puppeteer - Puppeteer module
+ * @returns {string|null}
+ */
+function readExecutablePath(puppeteer) {
+    try {
+        return puppeteer.executablePath();
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Splits a cached browser path into the pieces needed to repair it, for
+ * example &#x60;.cache/puppeteer/chrome/win64-146.0.7680.31/chrome-win64/chrome.exe&#x60;.
+ *
+ * @param {string} executablePath
+ * @returns {{browser: string, buildId: string, versionDirectory: string, cacheDirectory: string}|null}
+ */
+function locateBrowserInstall(executablePath) {
+    if (!executablePath) return null;
+
+    let directory &#x3D; path.dirname(executablePath);
+    for (;;) {
+        const parent &#x3D; path.dirname(directory);
+        if (parent &#x3D;&#x3D;&#x3D; directory) return null;
+
+        const browser &#x3D; path.basename(parent);
+        if (BROWSER_DIRECTORIES.includes(browser)) {
+            const version &#x3D; VERSION_DIRECTORY.exec(path.basename(directory));
+            return {
+                browser,
+                buildId: version ? version[1] : path.basename(directory),
+                versionDirectory: directory,
+                cacheDirectory: path.dirname(parent),
+            };
+        }
+
+        directory &#x3D; parent;
+    }
+}
+
+/**
+ * Returns the path of a Chrome installation provided by the operating system,
+ * if there is one.
+ *
+ * @returns {string|null}
+ */
+function findSystemChrome() {
+    const candidates &#x3D; [];
+    if (process.platform &#x3D;&#x3D;&#x3D; &#x27;win32&#x27;) {
+        for (const base of [
+            process.env.PROGRAMFILES,
+            process.env[&#x27;PROGRAMFILES(X86)&#x27;],
+            process.env.LOCALAPPDATA,
+        ]) {
+            if (base) {
+                candidates.push(
+                    path.join(
+                        base,
+                        &#x27;Google&#x27;,
+                        &#x27;Chrome&#x27;,
+                        &#x27;Application&#x27;,
+                        &#x27;chrome.exe&#x27;,
+                    ),
+                );
+            }
+        }
+    } else if (process.platform &#x3D;&#x3D;&#x3D; &#x27;darwin&#x27;) {
+        candidates.push(
+            &#x27;/Applications/Google Chrome.app/Contents/MacOS/Google Chrome&#x27;,
+        );
+    } else {
+        candidates.push(
+            &#x27;/usr/bin/google-chrome&#x27;,
+            &#x27;/usr/bin/google-chrome-stable&#x27;,
+            &#x27;/usr/bin/chromium&#x27;,
+            &#x27;/usr/bin/chromium-browser&#x27;,
+            &#x27;/snap/bin/chromium&#x27;,
+        );
+    }
+
+    return candidates.find((candidate) &#x3D;&gt; fs.existsSync(candidate)) || null;
+}
+
+/**
+ * Loads the installer that ships with Puppeteer, without adding a dependency.
+ *
+ * @returns {{install: Function, Browser: object, detectBrowserPlatform: Function}}
+ */
+function loadBrowserInstaller() {
+    const puppeteerDirectory &#x3D; path.dirname(
+        require.resolve(&#x27;puppeteer/package.json&#x27;),
+    );
+    return require(
+        require.resolve(&#x27;@puppeteer/browsers&#x27;, { paths: [puppeteerDirectory] }),
+    );
+}
+
+/**
+ * Unpacks a browser archive with the unzipper dependency that ships with this
+ * package. Puppeteer&#x27;s own extractor is skipped on purpose: a partial
+ * extraction leaves a directory that makes every later install and launch fail,
+ * and the archive itself is usually fine.
+ *
+ * @param {string} archive
+ * @param {string} destination
+ * @returns {Promise&amp;lt;void&gt;}
+ */
+function extractArchive(archive, destination) {
+    const unzipper &#x3D; require(&#x27;unzipper&#x27;);
+
+    return new Promise((resolve, reject) &#x3D;&gt; {
+        fs.mkdirSync(destination, { recursive: true });
+        const extractor &#x3D; unzipper.Extract({ path: destination });
+        extractor.on(&#x27;close&#x27;, resolve);
+        extractor.on(&#x27;error&#x27;, reject);
+        fs.createReadStream(archive).on(&#x27;error&#x27;, reject).pipe(extractor);
+    });
+}
+
+/**
+ * Restores the executable bits that a zip archive does not carry.
+ *
+ * @param {string} directory
+ */
+function makeExecutable(directory) {
+    if (process.platform &#x3D;&#x3D;&#x3D; &#x27;win32&#x27;) return;
+
+    const pending &#x3D; [directory];
+    while (pending.length) {
+        const current &#x3D; pending.pop();
+        for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+            const fullPath &#x3D; path.join(current, entry.name);
+            if (entry.isDirectory()) {
+                pending.push(fullPath);
+                fs.chmodSync(fullPath, 0o755);
+            } else if (entry.isFile()) {
+                fs.chmodSync(fullPath, 0o755);
+            }
+        }
+    }
+}
+
+/**
+ * Deletes a partially extracted browser and downloads the exact build Puppeteer
+ * expects.
+ *
+ * @param {object} puppeteer - Puppeteer module
+ * @param {object} install - Result of locateBrowserInstall
+ * @param {Function} warn
+ */
+async function reinstallBrowser(puppeteer, install, warn) {
+    const {
+        install: installBrowser,
+        Browser,
+        detectBrowserPlatform,
+    } &#x3D; loadBrowserInstaller();
+    const browser &#x3D;
+        Browser[
+            install.browser &#x3D;&#x3D;&#x3D; &#x27;chrome-headless-shell&#x27;
+                ? &#x27;CHROMEHEADLESSSHELL&#x27;
+                : &#x27;CHROME&#x27;
+        ];
+    const options &#x3D; {
+        browser,
+        buildId: install.buildId,
+        cacheDir: install.cacheDirectory,
+        platform: detectBrowserPlatform(),
+        downloadProgressCallback: progressReporter(install.buildId, warn),
+    };
+
+    // The installer refuses to continue while the broken directory exists.
+    fs.rmSync(install.versionDirectory, { recursive: true, force: true });
+    warn(&#x60;Downloading Chrome ${install.buildId}. This only happens once.&#x60;);
+
+    const archive &#x3D; await installBrowser({ ...options, unpack: false });
+    try {
+        await extractArchive(archive, install.versionDirectory);
+        makeExecutable(install.versionDirectory);
+    } catch (error) {
+        warn(
+            &#x60;Could not unpack the archive (${error.message}). Using Puppeteer&#x27;s installer instead.&#x60;,
+        );
+        fs.rmSync(install.versionDirectory, { recursive: true, force: true });
+        await installBrowser(options);
+    }
+
+    const executablePath &#x3D; readExecutablePath(puppeteer);
+    if (!executablePath || !fs.existsSync(executablePath)) {
+        throw new Error(
+            &#x60;Chrome was downloaded, but ${executablePath || &#x27;its executable&#x27;} is still missing&#x60;,
+        );
+    }
+}
+
+/**
+ * Builds a download progress callback that logs at 25% steps.
+ *
+ * @param {string} buildId
+ * @param {Function} warn
+ * @returns {Function}
+ */
+function progressReporter(buildId, warn) {
+    let lastPercent &#x3D; 0;
+    return (downloaded, total) &#x3D;&gt; {
+        if (!total) return;
+        const percent &#x3D; Math.floor((downloaded / total) * 100);
+        if (percent &gt;&#x3D; lastPercent + 25) {
+            lastPercent &#x3D; percent;
+            warn(&#x60;Downloaded ${percent}% of Chrome ${buildId}.&#x60;);
+        }
+    };
+}
+
+/**
+ * Recovers from a missing browser: an already installed Chrome is used when
+ * one exists, otherwise the pinned build is downloaded again.
+ *
+ * @param {object} puppeteer - Puppeteer module
+ * @param {string|null} missingExecutable
+ * @param {Function} warn
+ * @param {Function} locateSystemChrome
+ * @returns {Promise&amp;lt;object|null&gt;} launch options to retry with, or null
+ */
+async function recoverBrowser(
+    puppeteer,
+    missingExecutable,
+    warn,
+    locateSystemChrome,
+) {
+    const where &#x3D; missingExecutable
+        ? &#x60; at ${missingExecutable}&#x60;
+        : &#x27; in the Puppeteer cache&#x27;;
+    const systemChrome &#x3D; locateSystemChrome();
+    if (systemChrome) {
+        warn(
+            &#x60;Chrome is missing${where}. Falling back to the Chrome installed on this system: ${systemChrome}&#x60;,
+        );
+        return { executablePath: systemChrome };
+    }
+
+    const install &#x3D; locateBrowserInstall(missingExecutable);
+    if (!install) return null;
+
+    warn(&#x60;Chrome is missing${where}. Reinstalling build ${install.buildId}.&#x60;);
+    try {
+        await reinstallBrowser(puppeteer, install, warn);
+        return {};
+    } catch (error) {
+        warn(&#x60;Could not reinstall Chrome automatically: ${error.message}&#x60;);
+        return null;
+    }
+}
+
+/**
+ * Launches Puppeteer, repairing an unusable browser cache instead of failing.
+ *
+ * Recovery only runs when the cached executable is missing, or when Puppeteer
+ * reports a missing browser. An explicit &#x60;executablePath&#x60;, &#x60;channel&#x60; or
+ * &#x60;PUPPETEER_EXECUTABLE_PATH&#x60; is always respected. Pass
+ * &#x60;repairMissingBrowser: false&#x60; to disable recovery.
+ *
+ * @param {object} puppeteer - Puppeteer module
+ * @param {object} options - Puppeteer launch options
+ * @param {object} [hooks]
+ * @param {Function} [hooks.onWarning]
+ * @param {Function} [hooks.locateSystemChrome]
+ * @returns {Promise&amp;lt;object&gt;} Puppeteer browser
+ */
+async function launchBrowser(
+    puppeteer,
+    options,
+    { onWarning &#x3D; console.warn, locateSystemChrome &#x3D; findSystemChrome } &#x3D; {},
+) {
+    const { repairMissingBrowser &#x3D; true, ...launchOptions } &#x3D; options || {};
+    const mayRepair &#x3D;
+        Boolean(repairMissingBrowser) &amp;amp;&amp;amp;
+        !launchOptions.executablePath &amp;amp;&amp;amp;
+        !launchOptions.channel &amp;amp;&amp;amp;
+        !process.env.PUPPETEER_EXECUTABLE_PATH;
+
+    if (mayRepair) {
+        const missingExecutable &#x3D; readExecutablePath(puppeteer);
+        const install &#x3D; locateBrowserInstall(missingExecutable);
+        // A directory without its executable is an interrupted download. That
+        // is repaired before launching, because Puppeteer refuses to reinstall
+        // over such a directory. A completely absent build is left to the
+        // launch attempt below, which reports the usual error.
+        if (
+            missingExecutable &amp;amp;&amp;amp;
+            install &amp;amp;&amp;amp;
+            fs.existsSync(install.versionDirectory) &amp;amp;&amp;amp;
+            !fs.existsSync(missingExecutable)
+        ) {
+            const recovery &#x3D; await recoverBrowser(
+                puppeteer,
+                missingExecutable,
+                onWarning,
+                locateSystemChrome,
+            );
+            if (recovery) {
+                return puppeteer.launch({ ...launchOptions, ...recovery });
+            }
+        }
+    }
+
+    try {
+        return await puppeteer.launch(launchOptions);
+    } catch (error) {
+        if (!mayRepair || !isMissingBrowserError(error)) throw error;
+
+        const recovery &#x3D; await recoverBrowser(
+            puppeteer,
+            readExecutablePath(puppeteer),
+            onWarning,
+            locateSystemChrome,
+        );
+        if (!recovery) throw error;
+        return puppeteer.launch({ ...launchOptions, ...recovery });
+    }
+}
+
+module.exports &#x3D; {
+    exposeFunctionIfAbsent,
+    findSystemChrome,
+    isMissingBrowserError,
+    launchBrowser,
+    locateBrowserInstall,
+};
 </code></pre>
           </article>
         </div>
