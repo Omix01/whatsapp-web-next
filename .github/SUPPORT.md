@@ -1,10 +1,21 @@
-# Need Help?
+# Need help?
 
-This issue tracker is **only** for bug reports and feature requests.
+The issue tracker is **only** for reproducible bug reports and feature
+requests.
 
-For questions and general help, please join our **Discord server**: [https://discord.wwebjs.dev][discord].  
-Installation instructions and guidance can be found in the documentation.
+- **Questions, setup help, and design discussions:**
+  [GitHub Discussions](https://github.com/Omix01/whatsapp-web-next/discussions)
+- **Bug reports:**
+  [open a bug report](https://github.com/Omix01/whatsapp-web-next/issues/new?template=bug_report.md)
+- **Feature requests:**
+  [open a feature request](https://github.com/Omix01/whatsapp-web-next/issues/new?template=feature_request.md)
 
-Issues that are not bug reports, feature requests or questions will be closed.
+Before posting, search [existing issues](https://github.com/Omix01/whatsapp-web-next/issues)
+and [discussions](https://github.com/Omix01/whatsapp-web-next/discussions) to
+avoid duplicates.
 
-[discord]: https://discord.wwebjs.dev
+Please do not include session files, QR codes, phone numbers, or other personal
+data in a public report.
+
+Issues that are not bug reports or feature requests may be converted to
+discussions or closed.

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
     stale:
-        if: github.repository_owner == 'wwebjs'
+        if: github.repository_owner == 'Omix01'
         runs-on: ubuntu-latest
         steps:
             - name: Mark stale issues and PRs

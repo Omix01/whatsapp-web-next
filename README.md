@@ -1,52 +1,72 @@
 <div align="center">
-    <p>
-        <a href="https://wwebjs.dev">
-            <img src="https://github.com/wwebjs/Assets/blob/main/Collection/GitHub/whatsapp-web.js.png?raw=true"
-                title="whatsapp-web.js" alt="WWebJS Website" />
-        </a>
-    </p>
-    <p>
-        <a href="https://www.npmjs.com/package/whatsapp-web.js"><img
-                src="https://img.shields.io/npm/v/whatsapp-web.js.svg" alt="npm" /></a>
-        <a href="https://www.npmjs.com/package/whatsapp-web.js"><img alt="NPM Downloads"
-                src="https://img.shields.io/npm/d18m/whatsapp-web.js" /></a>
-        <a href="https://github.com/wwebjs/whatsapp-web.js/graphs/contributors"><img alt="GitHub contributors"
-                src="https://img.shields.io/github/contributors-anon/wwebjs/whatsapp-web.js" /></a>
-        <a href="https://depfu.com/github/wwebjs/whatsapp-web.js?project_id=9765"><img
-                src="https://badges.depfu.com/badges/4a65a0de96ece65fdf39e294e0c8dcba/overview.svg" alt="Depfu" /></a>
-        <a href="https://discord.wwebjs.dev"><img
-                src="https://img.shields.io/discord/698610475432411196.svg?logo=discord" alt="Discord server" /></a>
-    </p>
+
+# whatsapp-web-next
+
+**An actively maintained, community-driven WhatsApp Web client library for Node.js.**
+
+Fast compatibility updates · Transparent roadmap · Responsive PR reviews
+
+[![npm](https://img.shields.io/npm/v/whatsapp-web-next.svg)](https://www.npmjs.com/package/whatsapp-web-next)
+[![npm downloads](https://img.shields.io/npm/d18m/whatsapp-web-next)](https://www.npmjs.com/package/whatsapp-web-next)
+[![GitHub contributors](https://img.shields.io/github/contributors-anon/Omix01/whatsapp-web-next)](https://github.com/Omix01/whatsapp-web-next/graphs/contributors)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
+
 </div>
 
 ## About
 
-whatsapp‑web.js is a powerful [Node.js][nodejs] library that lets you interact with WhatsApp Web, making it easy to build a dynamic WhatsApp API with nearly all features of the web client. It uses [Puppeteer][puppeteer] to access WhatsApp Web’s internal functions and runs them in a managed browser instance to reduce the risk of being blocked.
+`whatsapp-web-next` is an independent, community-maintained evolution of the
+[`whatsapp-web.js`][upstream] library. It gives Node.js applications a
+high-level API for WhatsApp Web — sending and receiving messages, media,
+stickers, polls, reactions, and group operations — by driving WhatsApp Web in a
+managed [Puppeteer][puppeteer] browser session.
+
+The project exists to keep the library moving:
+
+- **Fast compatibility fixes** when WhatsApp Web changes its internal client.
+- **Timely releases** with clear, human-readable changelogs.
+- **Open contribution workflow** — pull requests are reviewed and merged in the
+  open, with a published triage and review process.
+- **Transparent roadmap** — planned work and known compatibility issues are
+  tracked publicly in [Issues][issues] and [Discussions][discussions].
+- **Responsive community support** through GitHub Discussions.
 
 ## Links
 
-- [GitHub][gitHub]
-- [Guide][guide] ([source][guide-source])
-- [Documentation][documentation] ([source][documentation-source])
-- [Discord Server][discord]
-- [npm][npm]
+- [GitHub repository][repo]
+- [Issues][issues] · [Discussions][discussions] · [Releases][releases]
+- [Examples][examples]
+- [Contributing guide](.github/CONTRIBUTING.md)
+- [Changelog][releases]
 
 ## Installation
 
-**Node.js `v18.0.0` or higher, is required.**
+**Node.js `v18.0.0` or higher is required.**
 
 ```sh
-npm install whatsapp-web.js
-yarn add whatsapp-web.js
-pnpm add whatsapp-web.js
+npm install whatsapp-web-next
+# or
+yarn add whatsapp-web-next
+# or
+pnpm add whatsapp-web-next
 ```
 
-Having trouble installing? Take a peak at the [Guide][guide] for more detailed instructions.
+### Install directly from GitHub
 
-## Example usage
+Use this if you need unreleased changes or the npm package is not yet available
+for your registry:
+
+```sh
+npm install github:Omix01/whatsapp-web-next
+# pin a tag or commit for reproducible builds
+npm install github:Omix01/whatsapp-web-next#v1.0.0
+```
+
+## Quick start
 
 ```js
-const { Client } = require('whatsapp-web.js');
+const { Client } = require('whatsapp-web-next');
 const qrcode = require('qrcode-terminal');
 
 const client = new Client();
@@ -59,17 +79,17 @@ client.on('ready', () => {
     console.log('Client is ready!');
 });
 
-client.on('message', (msg) => {
-    if (msg.body == '!ping') {
-        msg.reply('pong');
+client.on('message', async (msg) => {
+    if (msg.body === '!ping') {
+        await msg.reply('pong');
     }
 });
 
 client.initialize();
 ```
 
-Take a look at [example.js][examples] for additional examples and use cases.  
-For more details on saving and restoring sessions, check out the [Authentication Strategies][auth-strategies].
+More usage patterns live in [`example.js`][examples]. For session persistence,
+see the authentication strategies in [`src/authStrategies`](src/authStrategies).
 
 ## Supported features
 
@@ -84,8 +104,8 @@ For more details on saving and restoring sessions, check out the [Authentication
 | Receive media (images/audio/video/documents)     | ✅                                           |
 | Send contact cards                               | ✅                                           |
 | Send location                                    | ✅                                           |
-| Send buttons                                     | ❌ [(DEPRECATED)][deprecated-video]          |
-| Send lists                                       | ❌ [(DEPRECATED)][deprecated-video]          |
+| Send buttons                                     | ❌ [(deprecated by WhatsApp)][deprecated]    |
+| Send lists                                       | ❌ [(deprecated by WhatsApp)][deprecated]    |
 | Receive location                                 | ✅                                           |
 | Message replies                                  | ✅                                           |
 | Join groups by invite                            | ✅                                           |
@@ -108,51 +128,75 @@ For more details on saving and restoring sessions, check out the [Authentication
 | Vote in polls                                    | ✅                                           |
 | Communities                                      | 🔜                                           |
 
-Something missing? Make an issue and let us know!
+Missing something? Open a [feature request][new-issue].
 
-## Supporting the project
+## Project principles
 
-You can support the maintainer of this project through the links below:
-
-- [Support via GitHub Sponsors][gitHub-sponsors]
-- [Support via PayPal][support-payPal]
+1. **Compatibility first.** When WhatsApp Web ships a breaking change, fixing
+   the library is the top priority.
+2. **Review in the open.** PRs get a clear status, actionable review, and a
+   decision — no silent backlog.
+3. **Small, safe releases.** Changes ship with tests, linting, and a changelog
+   entry. No sweeping rewrites without prior discussion.
+4. **Respectful collaboration.** Technical decisions are argued on their merits.
 
 ## Contributing
 
-Feel free to open pull requests; we welcome contributions! However, for significant changes, it's best to open an issue beforehand. Make sure to review our [contribution guidelines][contributing] before creating a pull request. Before creating your own issue or pull request, always check to see if one already exists!
+Contributions are welcome — code, tests, documentation, and reproducible bug
+reports. Start with the [Contributing Guide](.github/CONTRIBUTING.md) and the
+[Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
+
+- Bugs: [open a bug report][new-issue]
+- Features and design questions: [start a Discussion][discussions]
+- Security-sensitive reports: please email the maintainer listed in
+  [`package.json`](package.json) instead of opening a public issue.
+
+We aim to triage new issues within **3 business days** and to give every pull
+request an initial review within **5 business days**.
 
 ## Disclaimer
 
-This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with WhatsApp or any of its subsidiaries or its affiliates. The official WhatsApp website can be found at [whatsapp.com][whatsapp]. "WhatsApp" as well as related names, marks, emblems and images are registered trademarks of their respective owners. Also it is not guaranteed you will not be blocked by using this method. WhatsApp does not allow bots or unofficial clients on their platform, so this shouldn't be considered totally safe.
+This is an unofficial library. It is not affiliated with, associated with,
+authorized by, endorsed by, or in any way officially connected with WhatsApp
+LLC or Meta Platforms, Inc. The official WhatsApp website is
+[whatsapp.com][whatsapp]. "WhatsApp" and related names, marks, emblems, and
+images are trademarks of their respective owners.
 
-## License
+WhatsApp does not permit unofficial clients or bots on its platform. Using this
+library may violate WhatsApp's Terms of Service and may result in your account
+being restricted or banned. Use it at your own risk, and review
+[`DISCLAIMER.md`](.github/DISCLAIMER.md) before deploying to production.
 
-Copyright 2019 Pedro S Lopez
+## Credits & License
 
-Licensed under the Apache License, Version 2.0 (the "License");  
-you may not use this project except in compliance with the License.  
-You may obtain a copy of the License at <https://www.apache.org/licenses/LICENSE-2.0>.
+`whatsapp-web-next` is derived from
+[`wwebjs/whatsapp-web.js`][upstream], originally created by Pedro S. Lopez and
+developed by its contributors. The upstream project is licensed under
+[Apache-2.0][apache-2.0], and this project preserves the original `LICENSE`,
+copyright notices, and source-file headers.
 
-Unless required by applicable law or agreed to in writing, software  
-distributed under the License is distributed on an "AS IS" BASIS,  
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.  
-See the License for the specific language governing permissions and  
-limitations under the License.
+- Original work: Copyright 2019 Pedro S. Lopez and whatsapp-web.js contributors
+- New modifications: Copyright 2026 Omix01 and whatsapp-web-next contributors
+- Derivations and attribution details: [`NOTICE`](NOTICE)
 
-[guide]: https://guide.wwebjs.dev/guide
-[guide-source]: https://github.com/wwebjs/wwebjs.dev/tree/main
-[documentation]: https://docs.wwebjs.dev/
-[documentation-source]: https://github.com/wwebjs/whatsapp-web.js/tree/main/docs
-[discord]: https://discord.wwebjs.dev
-[gitHub]: https://github.com/wwebjs/whatsapp-web.js
-[npm]: https://npmjs.org/package/whatsapp-web.js
-[nodejs]: https://nodejs.org/en/download/
-[examples]: https://github.com/wwebjs/whatsapp-web.js/blob/main/example.js
-[auth-strategies]: https://wwebjs.dev/guide/creating-your-bot/authentication.html
-[google-chrome]: https://wwebjs.dev/guide/creating-your-bot/handling-attachments.html#caveat-for-sending-videos-and-gifs
-[deprecated-video]: https://www.youtube.com/watch?v=hv1R1rLeVVE
-[gitHub-sponsors]: https://github.com/sponsors/wwebjs
-[support-payPal]: https://www.paypal.me/psla/
-[contributing]: .github/CONTRIBUTING.md
-[whatsapp]: https://whatsapp.com
+Both the original work and this project's modifications are distributed under
+the Apache License, Version 2.0. You may obtain a copy of the license at
+<https://www.apache.org/licenses/LICENSE-2.0>.
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the [`LICENSE`](LICENSE)
+file for the specific language governing permissions and limitations.
+
+[upstream]: https://github.com/wwebjs/whatsapp-web.js
+[repo]: https://github.com/Omix01/whatsapp-web-next
+[issues]: https://github.com/Omix01/whatsapp-web-next/issues
+[discussions]: https://github.com/Omix01/whatsapp-web-next/discussions
+[releases]: https://github.com/Omix01/whatsapp-web-next/releases
+[examples]: https://github.com/Omix01/whatsapp-web-next/blob/main/example.js
+[new-issue]: https://github.com/Omix01/whatsapp-web-next/issues/new/choose
+[google-chrome]: https://github.com/wwebjs/whatsapp-web.js/blob/main/README.md
+[deprecated]: https://github.com/wwebjs/whatsapp-web.js/blob/main/README.md
 [puppeteer]: https://pptr.dev/
+[whatsapp]: https://www.whatsapp.com/
+[apache-2.0]: https://www.apache.org/licenses/LICENSE-2.0

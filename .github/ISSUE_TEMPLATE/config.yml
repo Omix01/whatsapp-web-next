@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-    - name: Discord Server
-      url: https://discord.wwebjs.dev
-      about: Please ask and answer questions here.
+    - name: Questions & Community Support
+      url: https://github.com/Omix01/whatsapp-web-next/discussions
+      about: Ask questions, share setups, and discuss ideas with the community.
+    - name: Documentation & Examples
+      url: https://github.com/Omix01/whatsapp-web-next/blob/main/example.js
+      about: Usage examples and common patterns.

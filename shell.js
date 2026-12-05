@@ -28,7 +28,7 @@ client.on('authenticated', (session) => {
 });
 
 client.on('ready', () => {
-    const shell = repl.start('wwebjs> ');
+    const shell = repl.start('whatsapp-web-next> ');
     shell.context.client = client;
     shell.on('exit', async () => {
         await client.destroy();
