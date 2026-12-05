@@ -4,5 +4,8 @@ contact_links:
       url: https://github.com/Omix01/whatsapp-web-next/discussions
       about: Ask questions, share setups, and discuss ideas with the community.
     - name: Documentation & Examples
-      url: https://github.com/Omix01/whatsapp-web-next/blob/main/example.js
-      about: Usage examples and common patterns.
+      url: https://github.com/Omix01/whatsapp-web-next#readme
+      about: Installation, quick start, and supported features.
+    - name: Report a security vulnerability
+      url: https://github.com/Omix01/whatsapp-web-next/security/advisories/new
+      about: Report vulnerabilities privately. Do not open a public issue.
