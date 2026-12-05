@@ -12,6 +12,9 @@ concurrency:
 
 jobs:
     label:
+        # Imported history is already labelled and would otherwise start one run
+        # per issue; only new reports need triage.
+        if: ${{ !contains(github.event.issue.labels.*.name, 'imported') }}
         runs-on: ubuntu-latest
         permissions:
             contents: read
