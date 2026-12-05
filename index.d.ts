@@ -745,8 +745,7 @@ declare namespace WAWebJS {
         browserName?: string;
         /** Object with proxy autentication requirements @default: undefined */
         proxyAuthentication?:
-            | { username: string; password: string }
-            | undefined;
+            { username: string; password: string } | undefined;
         /** Phone number pairing configuration. Refer the requestPairingCode function of Client.
          * @default
          * {
@@ -779,9 +778,7 @@ declare namespace WAWebJS {
     }
 
     export type WebCacheOptions =
-        | NoWebCacheOptions
-        | LocalWebCacheOptions
-        | RemoteWebCacheOptions;
+        NoWebCacheOptions | LocalWebCacheOptions | RemoteWebCacheOptions;
 
     /**
      * Base class which all authentication strategies extend
