@@ -931,22 +931,49 @@ exports.LoadUtils = () => {
         };
     };
 
+    /**
+     * Serializes a list of chats, keeping the ones that succeed.
+     *
+     * `Promise.all` is fail-fast: a single chat whose serialization throws -
+     * typically a LID-addressed group whose metadata is not in IndexedDB -
+     * rejects the whole call and reaches Node.js as an opaque minified error
+     * (`r: r`). Serializing in parallel with `allSettled` preserves the
+     * performance of the old implementation while isolating each chat.
+     *
+     * @param {Array<Object>} chats
+     * @param {Object} [options]
+     * @returns {Promise<Array<Object>>}
+     */
+    const serializeChats = async (chats, options = {}) => {
+        const settled = await Promise.allSettled(
+            (chats || []).map((chat) =>
+                window.WWebJS.getChatModel(chat, options),
+            ),
+        );
+        const models = settled
+            .filter((result) => result.status === 'fulfilled' && result.value)
+            .map((result) => result.value);
+
+        const skipped = settled.length - models.length;
+        if (skipped > 0) {
+            console.warn(
+                `[whatsapp-web-next] skipped ${skipped} chat(s) that could not be serialized`,
+            );
+        }
+
+        return models;
+    };
+
     window.WWebJS.getChats = async () => {
         const chats = window.require('WAWebCollections').Chat.getModelsArray();
-        const chatPromises = chats.map((chat) =>
-            window.WWebJS.getChatModel(chat),
-        );
-        return await Promise.all(chatPromises);
+        return serializeChats(chats);
     };
 
     window.WWebJS.getChannels = async () => {
         const channels = window
             .require('WAWebCollections')
             .WAWebNewsletterCollection.getModelsArray();
-        const channelPromises = channels?.map((channel) =>
-            window.WWebJS.getChatModel(channel, { isChannel: true }),
-        );
-        return await Promise.all(channelPromises);
+        return serializeChats(channels, { isChannel: true });
     };
 
     window.WWebJS.getChatModel = async (chat, { isChannel = false } = {}) => {
@@ -965,20 +992,32 @@ exports.LoadUtils = () => {
 
         if (chat.groupMetadata) {
             model.isGroup = true;
-            const chatWid = window
-                .require('WAWebWidFactory')
-                .createWid(chat.id._serialized || chat.id.$1);
-            const groupMetadata =
-                window.require('WAWebCollections').GroupMetadata ||
-                window.require('WAWebCollections').WAWebGroupMetadataCollection;
-            await groupMetadata.update(chatWid);
-            const { toPn } = window.require('WAWebLidMigrationUtils');
-            const serializedMetadata = chat.groupMetadata.serialize();
-            for (const p of serializedMetadata.participants || []) {
-                p.id = toPn(p.id) ?? p.id;
+            try {
+                const chatWid = window
+                    .require('WAWebWidFactory')
+                    .createWid(chat.id._serialized || chat.id.$1);
+                const groupMetadata =
+                    window.require('WAWebCollections').GroupMetadata ||
+                    window.require('WAWebCollections')
+                        .WAWebGroupMetadataCollection;
+                try {
+                    await groupMetadata.update(chatWid);
+                } catch {
+                    // A LID-addressed group can be absent from IndexedDB until
+                    // its metadata syncs. The chat is still usable without it.
+                }
+                const { toPn } = window.require('WAWebLidMigrationUtils');
+                const serializedMetadata = chat.groupMetadata.serialize();
+                for (const p of serializedMetadata.participants || []) {
+                    p.id = toPn(p.id) ?? p.id;
+                }
+                model.groupMetadata = serializedMetadata;
+                model.isReadOnly = chat.groupMetadata.announce;
+            } catch {
+                // Keep the chat with the generic group flag rather than
+                // rejecting the whole getChats() batch.
+                model.groupMetadata = null;
             }
-            model.groupMetadata = serializedMetadata;
-            model.isReadOnly = chat.groupMetadata.announce;
         }
 
         if (chat.newsletterMetadata) {
