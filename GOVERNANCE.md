@@ -63,6 +63,9 @@ later.
 - Security fixes may be prepared privately and released before public
   discussion.
 - A release is cut only from `main` after CI passes.
+- Version bumps are prepared in a `release/vX.Y.Z` pull request. Merging it
+  publishes to npm with provenance, creates the tag, and writes the release
+  notes.
 
 ## Becoming a maintainer
 
