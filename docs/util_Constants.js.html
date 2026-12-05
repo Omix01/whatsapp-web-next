@@ -37,6 +37,9 @@ exports.DefaultOptions &#x3D; {
     puppeteer: {
         headless: true,
         defaultViewport: null,
+        // Fall back to an installed Chrome when Puppeteer&#x27;s cached browser is
+        // missing. Set to false to keep the previous fail-fast behaviour.
+        repairMissingBrowser: true,
     },
     webVersion: &#x27;2.3000.1017054665&#x27;,
     webVersionCache: {

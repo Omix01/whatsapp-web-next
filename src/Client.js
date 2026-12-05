@@ -34,7 +34,7 @@ const {
     ScheduledEvent,
 } = require('./structures');
 const NoAuth = require('./authStrategies/NoAuth');
-const { exposeFunctionIfAbsent } = require('./util/Puppeteer');
+const { exposeFunctionIfAbsent, launchBrowser } = require('./util/Puppeteer');
 
 /**
  * Starting point for interacting with the WhatsApp Web API
@@ -46,6 +46,7 @@ const { exposeFunctionIfAbsent } = require('./util/Puppeteer');
  * @param {number} options.authTimeoutMs - Timeout for authentication selector in puppeteer
  * @param {function} options.evalOnNewDoc - function to eval on new doc
  * @param {object} options.puppeteer - Puppeteer launch options. View docs here: https://github.com/puppeteer/puppeteer/
+ *     Set `repairMissingBrowser` to false to disable the automatic browser recovery described in the README.
  * @param {number} options.qrMaxRetries - How many times should the qrcode be refreshed before giving up
  * @param {number} options.takeoverOnConflict - If another whatsapp web session is detected (another browser), take over the session in the current browser
  * @param {number} options.takeoverTimeoutMs - How much time to wait before taking over the session
@@ -520,7 +521,7 @@ class Client extends EventEmitter {
             // navigator.webdriver fix
             browserArgs.push('--disable-blink-features=AutomationControlled');
 
-            browser = await puppeteer.launch({
+            browser = await launchBrowser(puppeteer, {
                 ...puppeteerOpts,
                 args: browserArgs,
             });

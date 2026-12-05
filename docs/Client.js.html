@@ -64,7 +64,7 @@ const {
     ScheduledEvent,
 } &#x3D; require(&#x27;./structures&#x27;);
 const NoAuth &#x3D; require(&#x27;./authStrategies/NoAuth&#x27;);
-const { exposeFunctionIfAbsent } &#x3D; require(&#x27;./util/Puppeteer&#x27;);
+const { exposeFunctionIfAbsent, launchBrowser } &#x3D; require(&#x27;./util/Puppeteer&#x27;);
 
 /**
  * Starting point for interacting with the WhatsApp Web API
@@ -76,6 +76,7 @@ const { exposeFunctionIfAbsent } &#x3D; require(&#x27;./util/Puppeteer&#x27;);
  * @param {number} options.authTimeoutMs - Timeout for authentication selector in puppeteer
  * @param {function} options.evalOnNewDoc - function to eval on new doc
  * @param {object} options.puppeteer - Puppeteer launch options. View docs here: https://github.com/puppeteer/puppeteer/
+ *     Set &#x60;repairMissingBrowser&#x60; to false to disable the automatic browser recovery described in the README.
  * @param {number} options.qrMaxRetries - How many times should the qrcode be refreshed before giving up
  * @param {number} options.takeoverOnConflict - If another whatsapp web session is detected (another browser), take over the session in the current browser
  * @param {number} options.takeoverTimeoutMs - How much time to wait before taking over the session
@@ -449,7 +450,7 @@ class Client extends EventEmitter {
                 ];
                 const loginRoute &#x3D;
                     window.location.pathname.startsWith(&#x27;/login&#x27;);
-                let Socket &#x3D; null;
+                let Socket;
                 if (loginRoute) {
                     Socket &#x3D; window.require(
                         &#x27;WAWebBackendEventBus&#x27;,
@@ -530,9 +531,6 @@ class Client extends EventEmitter {
              */
             page;
 
-        browser &#x3D; null;
-        page &#x3D; null;
-
         await this.authStrategy.beforeBrowserInitialized();
 
         const puppeteerOpts &#x3D; this.options.puppeteer;
@@ -553,7 +551,7 @@ class Client extends EventEmitter {
             // navigator.webdriver fix
             browserArgs.push(&#x27;--disable-blink-features&#x3D;AutomationControlled&#x27;);
 
-            browser &#x3D; await puppeteer.launch({
+            browser &#x3D; await launchBrowser(puppeteer, {
                 ...puppeteerOpts,
                 args: browserArgs,
             });

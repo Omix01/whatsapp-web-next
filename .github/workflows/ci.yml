@@ -34,5 +34,8 @@ jobs:
             - name: Run lint and format checks
               run: npm run check
 
+            - name: Run unit tests
+              run: npm run test:unit
+
             - name: Verify package contents
               run: npm pack --dry-run
