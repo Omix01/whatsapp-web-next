@@ -146,3 +146,8 @@
 - name: 'whatsapp change'
   color: '#25D366'
   description: 'WhatsApp Web change'
+
+# Releases
+- name: 'release'
+  color: '#0e8a16'
+  description: 'Version bump and release pull request'
