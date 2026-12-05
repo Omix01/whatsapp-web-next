@@ -2,10 +2,50 @@ version: 2
 updates:
     - package-ecosystem: 'npm'
       directory: '/'
-      open-pull-requests-limit: 10
       schedule:
-          interval: 'monthly'
+          interval: 'weekly'
+          day: 'monday'
+          time: '06:00'
+          timezone: 'Etc/UTC'
+      open-pull-requests-limit: 5
+      target-branch: 'main'
+      commit-message:
+          prefix: 'chore'
+          include: 'scope'
       labels:
           - 'dependencies'
-          - 'dependabot'
+      ignore:
+          # jsdoc 4 drops the template layout this repository's docs build uses.
+          - dependency-name: 'jsdoc'
+            update-types:
+                - 'version-update:semver-major'
+      groups:
+          production-minor-patch:
+              dependency-type: 'production'
+              update-types:
+                  - 'minor'
+                  - 'patch'
+          development-minor-patch:
+              dependency-type: 'development'
+              update-types:
+                  - 'minor'
+                  - 'patch'
+
+    - package-ecosystem: 'github-actions'
+      directory: '/'
+      schedule:
+          interval: 'weekly'
+          day: 'monday'
+          time: '06:30'
+          timezone: 'Etc/UTC'
+      open-pull-requests-limit: 3
       target-branch: 'main'
+      commit-message:
+          prefix: 'ci'
+      labels:
+          - 'dependencies'
+          - 'ci'
+      groups:
+          github-actions:
+              patterns:
+                  - '*'
