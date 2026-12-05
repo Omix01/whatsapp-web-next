@@ -37,7 +37,7 @@
     "bugs": {
         "url": "https://github.com/Omix01/whatsapp-web-next/issues"
     },
-    "homepage": "https://github.com/Omix01/whatsapp-web-next#readme",
+    "homepage": "https://omix01.github.io/whatsapp-web-next/",
     "dependencies": {
         "fluent-ffmpeg": "2.1.3",
         "mime": "3.0.0",

@@ -9,6 +9,7 @@ Fast compatibility updates · Transparent roadmap · Responsive PR reviews
 [![npm](https://img.shields.io/npm/v/whatsapp-web-next.svg)](https://www.npmjs.com/package/whatsapp-web-next)
 [![npm downloads](https://img.shields.io/npm/d18m/whatsapp-web-next)](https://www.npmjs.com/package/whatsapp-web-next)
 [![GitHub contributors](https://img.shields.io/github/contributors-anon/Omix01/whatsapp-web-next)](https://github.com/Omix01/whatsapp-web-next/graphs/contributors)
+[![API docs](https://img.shields.io/badge/docs-API-blue.svg)](https://omix01.github.io/whatsapp-web-next/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
 
@@ -34,6 +35,7 @@ The project exists to keep the library moving:
 
 ## Links
 
+- [API documentation][docs]
 - [GitHub repository][repo]
 - [Issues][issues] · [Discussions][discussions] · [Releases][releases]
 - [Roadmap](ROADMAP.md) · [Governance](GOVERNANCE.md)
@@ -191,6 +193,7 @@ under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
 CONDITIONS OF ANY KIND, either express or implied. See the [`LICENSE`](LICENSE)
 file for the specific language governing permissions and limitations.
 
+[docs]: https://omix01.github.io/whatsapp-web-next/
 [upstream]: https://github.com/wwebjs/whatsapp-web.js
 [repo]: https://github.com/Omix01/whatsapp-web-next
 [issues]: https://github.com/Omix01/whatsapp-web-next/issues

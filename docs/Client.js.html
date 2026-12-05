@@ -3,7 +3,7 @@
         <head>
                 <meta name="generator" content="JSDoc 3.6.11">
                 <meta charset="utf-8">
-                <title>whatsapp-web.js 1.34.8 &raquo; Source: Client.js</title>
+                <title>whatsapp-web-next 1.0.0 &raquo; Source: Client.js</title>
                 <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Karla:400,400i,700,700i" type="text/css">
                 <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Noto+Serif:400,400i,700,700i" type="text/css">
                 <link rel="stylesheet" href="https://brick.a.ssl.fastly.net/Inconsolata:500" type="text/css">
@@ -13,7 +13,7 @@
                 <nav id="jsdoc-navbar" role="navigation" class="jsdoc-navbar">
     <div id="jsdoc-navbar-container">
         <div id="jsdoc-navbar-content">
-            <a href="index.html" class="jsdoc-navbar-package-name">whatsapp-web.<wbr>js 1.<wbr>34.<wbr>8</a>
+            <a href="index.html" class="jsdoc-navbar-package-name">whatsapp-web-next 1.<wbr>0.<wbr>0</a>
         </div>
     </div>
 </nav>
@@ -168,8 +168,8 @@ class Client extends EventEmitter {
 
             const needAuthHandle &#x3D; await this.pupPage.waitForFunction(
                 () &#x3D;&gt; {
-                    const state &#x3D;
-                        window.require?.(&#x27;WAWebSocketModel&#x27;)?.Socket?.state;
+                    const state &#x3D; window.require(&#x27;WAWebBackendEventBus&#x27;)
+                        .BackendEventBus.socketState;
                     if (
                         !state ||
                         state &#x3D;&#x3D;&#x3D; &#x27;OPENING&#x27; ||
@@ -290,8 +290,8 @@ class Client extends EventEmitter {
 
                         // Remove QR listener once authentication succeeds
                         window
-                            .require(&#x27;WAWebSocketModel&#x27;)
-                            .Socket.on(&#x27;change:hasSynced&#x27;, () &#x3D;&gt; {
+                            .require(&#x27;WAWebBackendEventBus&#x27;)
+                            .BackendEventBus.on(&#x27;open_socket_stream&#x27;, () &#x3D;&gt; {
                                 window
                                     .require(&#x27;WAWebConnModel&#x27;)
                                     .Conn.off(&#x27;change:ref&#x27;, onRefChange);
@@ -418,24 +418,9 @@ class Client extends EventEmitter {
                 },
             );
             await this.pupPage.evaluate(() &#x3D;&gt; {
-                const Socket &#x3D; window.require(&#x27;WAWebSocketModel&#x27;).Socket;
                 const Cmd &#x3D; window.require(&#x27;WAWebCmd&#x27;).Cmd;
 
-                const listeners &#x3D; [
-                    [
-                        Socket,
-                        &#x27;change:state&#x27;,
-                        (_AppState, state) &#x3D;&gt; {
-                            window.onAuthAppStateChangedEvent(state);
-                        },
-                    ],
-                    [
-                        Socket,
-                        &#x27;change:hasSynced&#x27;,
-                        () &#x3D;&gt; {
-                            window.onAppStateHasSyncedEvent();
-                        },
-                    ],
+                let listeners &#x3D; [
                     [
                         Cmd,
                         &#x27;offline_progress_update_from_bridge&#x27;,
@@ -462,6 +447,45 @@ class Client extends EventEmitter {
                         },
                     ],
                 ];
+                const loginRoute &#x3D;
+                    window.location.pathname.startsWith(&#x27;/login&#x27;);
+                let Socket &#x3D; null;
+                if (loginRoute) {
+                    Socket &#x3D; window.require(
+                        &#x27;WAWebBackendEventBus&#x27;,
+                    ).BackendEventBus;
+                    Socket.hasSynced &#x3D; Socket.isMainStreamReadyMd;
+                    listeners.push([
+                        Socket,
+                        &#x27;set_socket_state&#x27;,
+                        (state) &#x3D;&gt; {
+                            window.onAuthAppStateChangedEvent(state);
+                        },
+                    ]);
+                    listeners.push([
+                        Socket,
+                        &#x27;open_socket_stream&#x27;,
+                        () &#x3D;&gt; {
+                            window.onAppStateHasSyncedEvent();
+                        },
+                    ]);
+                } else {
+                    Socket &#x3D; window.require(&#x27;WAWebSocketModel&#x27;).Socket;
+                    listeners.push([
+                        Socket,
+                        &#x27;change:state&#x27;,
+                        (_AppState, state) &#x3D;&gt; {
+                            window.onAuthAppStateChangedEvent(state);
+                        },
+                    ]);
+                    listeners.push([
+                        Socket,
+                        &#x27;change:hasSynced&#x27;,
+                        () &#x3D;&gt; {
+                            window.onAppStateHasSyncedEvent();
+                        },
+                    ]);
+                }
 
                 // Clean up old listeners to prevent accumulation on re-inject
                 if (window._wwjsListeners) {
@@ -632,8 +656,8 @@ class Client extends EventEmitter {
                     clearInterval(window.codeInterval); // remove existing interval
                 }
                 window.codeInterval &#x3D; setInterval(async () &#x3D;&gt; {
-                    const state &#x3D;
-                        window.require(&#x27;WAWebSocketModel&#x27;).Socket.state;
+                    const state &#x3D; window.require(&#x27;WAWebBackendEventBus&#x27;)
+                        .BackendEventBus.socketState;
                     if (state !&#x3D; &#x27;UNPAIRED&#x27; &amp;amp;&amp;amp; state !&#x3D; &#x27;UNPAIRED_IDLE&#x27;) {
                         clearInterval(window.codeInterval);
                         return;
@@ -1380,7 +1404,9 @@ class Client extends EventEmitter {
      */
     async logout() {
         await this.pupPage.evaluate(() &#x3D;&gt; {
-            return window.require(&#x27;WAWebSocketModel&#x27;).Socket.logout();
+            return window
+                .require(&#x27;WAWebBackendEventBus&#x27;)
+                .BackendEventBus.triggerLogout();
         });
         await this.pupBrowser.close();
 
@@ -2066,7 +2092,10 @@ class Client extends EventEmitter {
      */
     async getState() {
         return await this.pupPage.evaluate(() &#x3D;&gt; {
-            return window.require(&#x27;WAWebSocketModel&#x27;).Socket.state ?? null;
+            return (
+                window.require(&#x27;WAWebBackendEventBus&#x27;).BackendEventBus
+                    .socketState ?? null
+            );
         });
     }
 
@@ -2294,7 +2323,9 @@ class Client extends EventEmitter {
      */
     async resetState() {
         await this.pupPage.evaluate(() &#x3D;&gt; {
-            window.require(&#x27;WAWebSocketModel&#x27;).Socket.reconnect();
+            window
+                .require(&#x27;WAWebBackendEventBus&#x27;)
+                .BackendEventBus.triggerReconnectSocket();
         });
     }
 
@@ -3541,7 +3572,7 @@ module.exports &#x3D; Client;
                     <footer id="jsdoc-footer" class="jsdoc-footer">
                             <div id="jsdoc-footer-container">
                                     <p>
-                                      Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc</a> 3.6.11 on November 12, 2026.
+                                      Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc</a> 3.6.11 on December 5, 2026.
                                     </p>
                             </div>
                     </footer>
