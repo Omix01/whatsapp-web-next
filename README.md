@@ -148,8 +148,8 @@ reports. Start with the [Contributing Guide](.github/CONTRIBUTING.md) and the
 
 - Bugs: [open a bug report][new-issue]
 - Features and design questions: [start a Discussion][discussions]
-- Security-sensitive reports: please email the maintainer listed in
-  [`package.json`](package.json) instead of opening a public issue.
+- Security-sensitive reports: follow the [Security Policy](.github/SECURITY.md)
+  and use GitHub private vulnerability reporting instead of a public issue.
 
 We aim to triage new issues within **3 business days** and to give every pull
 request an initial review within **5 business days**.
