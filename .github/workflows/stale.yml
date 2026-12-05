@@ -5,9 +5,7 @@ on:
         - cron: '0 0 * * *'
     workflow_dispatch:
 
-permissions:
-    issues: write
-    pull-requests: write
+permissions: read-all
 
 concurrency:
     group: stale
@@ -17,6 +15,10 @@ jobs:
     stale:
         if: github.repository_owner == 'Omix01'
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            issues: write
+            pull-requests: write
         steps:
             - name: Mark stale issues and PRs
               uses: actions/stale@1e223db275d687790206a7acac4d1a11bd6fe629 # v10
