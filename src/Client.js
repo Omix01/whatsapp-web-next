@@ -1822,9 +1822,13 @@ class Client extends EventEmitter {
      * @returns {Promise<Contact>}
      */
     async getContactById(contactId) {
-        let contact = await this.pupPage.evaluate((contactId) => {
+        const contact = await this.pupPage.evaluate((contactId) => {
             return window.WWebJS.getContact(contactId);
         }, contactId);
+
+        if (!contact) {
+            throw new Error(`Contact ${contactId} not found`);
+        }
 
         return ContactFactory.create(this, contact);
     }
@@ -2961,14 +2965,20 @@ class Client extends EventEmitter {
      * @returns {Promise<Array<Contact>>}
      */
     async getBlockedContacts() {
-        const blockedContacts = await this.pupPage.evaluate(() => {
-            let chatIds = window
+        const blockedContacts = await this.pupPage.evaluate(async () => {
+            const chatIds = window
                 .require('WAWebCollections')
                 .Blocklist.getModelsArray()
-                .map((a) => a.id._serialized || a.id.$1);
-            return Promise.all(
+                .map((a) => a.id?._serialized || a.id?.$1)
+                .filter(Boolean);
+
+            const contacts = await Promise.all(
                 chatIds.map((id) => window.WWebJS.getContact(id)),
             );
+
+            // A blocked id can point at an account that is no longer in the
+            // contact store; skip it instead of failing the whole list.
+            return contacts.filter(Boolean);
         });
 
         return blockedContacts.map((contact) =>

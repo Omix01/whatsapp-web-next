@@ -85,4 +85,133 @@ describe('injected Utils', function () {
             expect(models).to.deep.equal([{ id: 'newsletter' }]);
         });
     });
+
+    describe('contacts', function () {
+        const createWid = (user, server = 'c.us') => ({
+            user,
+            server,
+            _serialized: `${user}@${server}`,
+            isLid: () => server === 'lid',
+        });
+
+        const model = (wid, extra = {}) => ({
+            id: wid,
+            phoneNumber: null,
+            isBusiness: false,
+            isEnterprise: false,
+            serialize() {
+                return { id: wid._serialized, name: `name-${wid.user}` };
+            },
+            ...extra,
+        });
+
+        const stubRequire = (modules) => (moduleName) => {
+            if (!(moduleName in modules)) {
+                throw new Error(`Cannot find module '${moduleName}'`);
+            }
+            return modules[moduleName];
+        };
+
+        it('returns null for a missing contact model', function () {
+            expect(injected.getContactModel(null)).to.equal(null);
+        });
+
+        it('keeps the serialized fields when the helper modules are gone', function () {
+            global.window.require = stubRequire({});
+            const wid = createWid('self');
+
+            const result = injected.getContactModel(model(wid));
+
+            expect(result.id).to.equal('self@c.us');
+            expect(result.name).to.equal('name-self');
+            expect(result.isBusiness).to.equal(false);
+            expect(result.isMyContact).to.equal(false);
+            expect(result.isEnterprise).to.equal(false);
+        });
+
+        it('exposes a phone number instead of a LID address', function () {
+            global.window.require = stubRequire({
+                WAWebWidFactory: { createWidFromWidLike: (wid) => wid },
+            });
+            const wid = createWid('1234', 'lid');
+
+            const result = injected.getContactModel(
+                model(wid, { phoneNumber: createWid('5511999999999') }),
+            );
+
+            expect(result.id._serialized).to.equal('5511999999999@c.us');
+        });
+
+        it('returns null for an id the wid factory cannot parse', async function () {
+            global.window.require = stubRequire({
+                WAWebWidFactory: {
+                    createWid: () => {
+                        throw new Error('invalid wid');
+                    },
+                },
+            });
+
+            expect(await injected.getContact('bad')).to.equal(null);
+        });
+
+        it('returns null when the contact is not in the store', async function () {
+            const wid = createWid('5511999999999');
+            global.window.require = stubRequire({
+                WAWebWidFactory: { createWid: () => wid },
+                WAWebCollections: {
+                    Contact: { find: async () => undefined },
+                },
+            });
+
+            expect(await injected.getContact(wid._serialized)).to.equal(null);
+        });
+
+        it('retries a LID address through its phone number', async function () {
+            const lid = createWid('1234', 'lid');
+            const phone = createWid('5511999999999');
+            const contact = model(phone);
+            const lookups = [];
+
+            global.window.require = stubRequire({
+                WAWebWidFactory: { createWid: () => lid },
+                WAWebApiContact: { getPhoneNumber: () => phone },
+                WAWebCollections: {
+                    Contact: {
+                        find: async (wid) => {
+                            lookups.push(wid._serialized);
+                            return wid._serialized === phone._serialized
+                                ? contact
+                                : undefined;
+                        },
+                    },
+                },
+            });
+
+            const result = await injected.getContact(lid._serialized);
+
+            expect(lookups).to.deep.equal([lid._serialized, phone._serialized]);
+            expect(result.id).to.equal(phone._serialized);
+        });
+
+        it('still returns a contact when the business profile lookup fails', async function () {
+            const wid = createWid('5511999999999');
+            const contact = model(wid, { isBusiness: true });
+
+            global.window.require = stubRequire({
+                WAWebWidFactory: { createWid: () => wid },
+                WAWebCollections: {
+                    Contact: { find: async () => contact },
+                    BusinessProfile: {
+                        find: async () => {
+                            throw new Error('profile unavailable');
+                        },
+                    },
+                },
+            });
+
+            const result = await injected.getContact(wid._serialized);
+
+            expect(result.id).to.equal(wid._serialized);
+        });
+    });
 });
