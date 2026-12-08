@@ -11,7 +11,7 @@ Fast compatibility updates · Transparent roadmap · Responsive PR reviews
 [![GitHub contributors](https://img.shields.io/github/contributors-anon/Omix01/whatsapp-web-next)](https://github.com/Omix01/whatsapp-web-next/graphs/contributors)
 [![API docs](https://img.shields.io/badge/docs-API-blue.svg)](https://omix01.github.io/whatsapp-web-next/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D22.22.1-brightgreen.svg)](https://nodejs.org/)
 
 </div>
 
@@ -46,7 +46,8 @@ The project exists to keep the library moving:
 
 ## Installation
 
-**Node.js `v18.0.0` or higher is required.**
+**Node.js `v22.22.1` or higher is required.** Node 22 is the oldest line that
+loads the ESM-only dependency majors this package now ships with.
 
 ```sh
 npm install whatsapp-web-next
