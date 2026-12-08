@@ -3,7 +3,6 @@
 const fs = require('fs');
 const path = require('path');
 const mime = require('mime');
-const fetch = require('node-fetch');
 const { URL } = require('url');
 
 /**
@@ -89,16 +88,12 @@ class MessageMedia {
                 ? contentDisposition.match(/((?<=filename=")(.*)(?="))/)
                 : null;
 
+            const bArray = new Uint8Array(await response.arrayBuffer());
             let data = '';
-            if (response.buffer) {
-                data = (await response.buffer()).toString('base64');
-            } else {
-                const bArray = new Uint8Array(await response.arrayBuffer());
-                bArray.forEach((b) => {
-                    data += String.fromCharCode(b);
-                });
-                data = btoa(data);
-            }
+            bArray.forEach((b) => {
+                data += String.fromCharCode(b);
+            });
+            data = btoa(data);
 
             return { data, mime, name, size };
         }

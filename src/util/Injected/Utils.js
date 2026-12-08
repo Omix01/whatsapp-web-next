@@ -1060,69 +1060,150 @@ exports.LoadUtils = () => {
     };
 
     window.WWebJS.getContactModel = (contact) => {
-        let res = contact.serialize();
+        if (!contact) return null;
 
-        const wid = window
-            .require('WAWebWidFactory')
-            .createWidFromWidLike(contact.id);
-        if (wid.isLid() && contact.phoneNumber) {
-            res.id = contact.phoneNumber;
+        let res;
+        try {
+            res = contact.serialize ? contact.serialize() : { ...contact };
+        } catch {
+            res = {};
         }
+        res ??= {};
 
-        res.isBusiness =
-            contact.isBusiness === undefined ? false : contact.isBusiness;
-
-        if (contact.businessProfile) {
-            res.businessProfile = contact.businessProfile.serialize();
-        }
-
-        res.isBlocked = contact.isContactBlocked;
-        if (!res.isBlocked) {
-            const alt = window
-                .require('WAWebApiContact')
-                .getAlternateUserWid(wid);
-            if (alt) {
-                res.isBlocked = !!window
-                    .require('WAWebCollections')
-                    .Blocklist.get(alt);
+        try {
+            const wid = window
+                .require('WAWebWidFactory')
+                .createWidFromWidLike(contact.id);
+            if (wid?.isLid?.() && contact.phoneNumber) {
+                res.id = contact.phoneNumber;
             }
+
+            res.isBusiness =
+                contact.isBusiness === undefined ? false : contact.isBusiness;
+
+            if (contact.businessProfile) {
+                res.businessProfile = contact.businessProfile.serialize();
+            }
+
+            res.isBlocked = contact.isContactBlocked;
+            if (!res.isBlocked) {
+                const alt = window
+                    .require('WAWebApiContact')
+                    .getAlternateUserWid(wid);
+                if (alt) {
+                    res.isBlocked = !!window
+                        .require('WAWebCollections')
+                        .Blocklist.get(alt);
+                }
+            }
+        } catch {
+            // A newer build can drop one of the optional helpers. Keep the
+            // serialized fields instead of failing the whole contact.
+            res.isBusiness = res.isBusiness ?? false;
         }
 
-        const ContactMethods = window.require('WAWebContactGetters');
-        res.isMe = ContactMethods.getIsMe(contact);
-        res.isUser = ContactMethods.getIsUser(contact);
-        res.isGroup = ContactMethods.getIsGroup(contact);
-        res.isWAContact = ContactMethods.getIsWAContact(contact);
-        res.userid = ContactMethods.getUserid(contact);
-        res.verifiedName = ContactMethods.getVerifiedName(contact);
-        res.verifiedLevel = ContactMethods.getVerifiedLevel(contact);
-        res.statusMute = ContactMethods.getStatusMute(contact);
-        res.name = ContactMethods.getName(contact);
-        res.shortName = ContactMethods.getShortName(contact);
-        res.pushname = ContactMethods.getPushname(contact);
+        const ContactMethods = (() => {
+            try {
+                return window.require('WAWebContactGetters') || {};
+            } catch {
+                return {};
+            }
+        })();
 
-        const { getIsMyContact } = window.require(
-            'WAWebFrontendContactGetters',
-        );
-        res.isMyContact = getIsMyContact(contact);
-        res.isEnterprise = ContactMethods.getIsEnterprise(contact);
+        const read = (method, fallback) => {
+            try {
+                return typeof ContactMethods[method] === 'function'
+                    ? ContactMethods[method](contact)
+                    : fallback;
+            } catch {
+                return fallback;
+            }
+        };
+
+        res.isMe = read('getIsMe', false);
+        res.isUser = read('getIsUser', false);
+        res.isGroup = read('getIsGroup', false);
+        res.isWAContact = read('getIsWAContact', false);
+        const idString =
+            res.id?._serialized ??
+            (typeof res.id === 'string' ? res.id : undefined);
+        res.userid = read('getUserid', res.id?.user ?? idString?.split('@')[0]);
+        res.verifiedName = read('getVerifiedName', res.verifiedName);
+        res.verifiedLevel = read('getVerifiedLevel', res.verifiedLevel);
+        res.statusMute = read('getStatusMute', res.statusMute);
+        res.name = read('getName', res.name);
+        res.shortName = read('getShortName', res.shortName);
+        res.pushname = read('getPushname', res.pushname);
+
+        res.isMyContact = false;
+        try {
+            const { getIsMyContact } = window.require(
+                'WAWebFrontendContactGetters',
+            );
+            if (typeof getIsMyContact === 'function') {
+                res.isMyContact = getIsMyContact(contact);
+            }
+        } catch {
+            // Optional helper: a contact is still usable without it.
+        }
+        res.isEnterprise = read('getIsEnterprise', false);
 
         return res;
     };
 
     window.WWebJS.getContact = async (contactId) => {
-        const contactWid = window
-            .require('WAWebWidFactory')
-            .createWid(contactId);
-        const contact = await window
-            .require('WAWebCollections')
-            .Contact.find(contactWid);
-        if (contact.isBusiness || contact.isEnterprise) {
-            const bizProfile = await window
-                .require('WAWebCollections')
-                .BusinessProfile.find(contactWid);
-            bizProfile.profileOptions && (contact.businessProfile = bizProfile);
+        let contactWid;
+        try {
+            contactWid = window.require('WAWebWidFactory').createWid(contactId);
+        } catch {
+            return null;
         }
+        if (!contactWid) return null;
+
+        const collections = window.require('WAWebCollections');
+        const find = async (wid) => {
+            try {
+                return (await collections.Contact.find(wid)) || null;
+            } catch {
+                return null;
+            }
+        };
+
+        let contact = await find(contactWid);
+
+        // LID addresses are not always indexed in the contact store. Resolve
+        // the phone-number identity and retry once before reporting a miss.
+        if (
+            !contact &&
+            typeof contactWid.isLid === 'function' &&
+            contactWid.isLid()
+        ) {
+            try {
+                const phoneWid = window
+                    .require('WAWebApiContact')
+                    .getPhoneNumber(contactWid);
+                if (phoneWid) {
+                    contact = await find(phoneWid);
+                }
+            } catch {
+                // Optional LID cache: fall through to the miss below.
+            }
+        }
+
+        if (!contact) return null;
+
+        if (contact.isBusiness || contact.isEnterprise) {
+            try {
+                const bizProfile =
+                    await collections.BusinessProfile.find(contactWid);
+                if (bizProfile?.profileOptions) {
+                    contact.businessProfile = bizProfile;
+                }
+            } catch {
+                // The business profile is optional metadata.
+            }
+        }
+
         return window.WWebJS.getContactModel(contact);
     };
 
@@ -1133,10 +1214,13 @@ exports.LoadUtils = () => {
         return Promise.all(
             contacts.map(async (contact) => {
                 if (contact.isBusiness || contact.isEnterprise) {
-                    await window
-                        .require('WAWebCollections')
-                        .BusinessProfile.find(contact.id)
-                        .catch(() => {});
+                    try {
+                        await window
+                            .require('WAWebCollections')
+                            .BusinessProfile.find(contact.id);
+                    } catch {
+                        // Business metadata is optional for the contact list.
+                    }
                 }
                 return window.WWebJS.getContactModel(contact);
             }),

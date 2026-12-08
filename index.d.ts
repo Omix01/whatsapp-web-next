@@ -1,8 +1,20 @@
 import { EventEmitter } from 'events';
 import { Readable } from 'stream';
-import { RequestInit } from 'node-fetch';
 import * as puppeteer from 'puppeteer';
 import InterfaceController from './src/util/InterfaceController';
+
+/**
+ * Options forwarded to the global `fetch` when downloading media from a URL.
+ * The index signature keeps node-fetch style options (agent, compress, ...)
+ * assignable without requiring a third-party type dependency.
+ */
+type RequestInit = {
+    method?: string;
+    headers?: unknown;
+    body?: unknown;
+    redirect?: 'error' | 'follow' | 'manual';
+    [option: string]: unknown;
+};
 
 declare namespace WAWebJS {
     export class Client extends EventEmitter {

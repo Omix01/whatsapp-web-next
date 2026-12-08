@@ -1,14 +1,27 @@
 'use strict';
 
 /* Require Optional Dependencies */
+let fs;
+let unzipper;
+let archiver;
 try {
-    var fs = require('fs-extra');
-    var unzipper = require('unzipper');
-    var archiver = require('archiver');
+    fs = require('fs-extra');
+    unzipper = require('unzipper');
+    archiver = require('archiver');
 } catch {
-    fs = undefined;
-    unzipper = undefined;
-    archiver = undefined;
+    // The constructor reports a clear error when any of these is missing.
+}
+
+/**
+ * Creates a zip archive. archiver 8 exposes the archive classes and is
+ * ESM-only, while archiver 7 exposed a factory function.
+ *
+ * @returns {object} archiver instance
+ */
+function createZipArchive() {
+    return typeof archiver.ZipArchive === 'function'
+        ? new archiver.ZipArchive()
+        : archiver('zip');
 }
 
 const path = require('path');
@@ -204,7 +217,7 @@ class RemoteAuth extends BaseAuthStrategy {
         await fs.emptyDir(stageDefaultPath);
         await this.copyByRequiredDirs(userDataDefaultPath, stageDefaultPath);
 
-        const archive = archiver('zip');
+        const archive = createZipArchive();
         const outPath = path.join(this.dataPath, `${this.sessionName}.zip`);
         const out = fs.createWriteStream(outPath);
 

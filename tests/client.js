@@ -1,5 +1,6 @@
 const chai = require('chai');
-const chaiAsPromised = require('chai-as-promised');
+const chaiAsPromisedModule = require('chai-as-promised');
+const chaiAsPromised = chaiAsPromisedModule.default ?? chaiAsPromisedModule;
 const sinon = require('sinon');
 
 const helper = require('./helper');

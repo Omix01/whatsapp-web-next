@@ -46,7 +46,7 @@ respond.
 
 5. Open a pull request against `main`.
 
-Node.js `v18.0.0` or newer is required. Some media features need a local Google
+Node.js `v22.22.1` or newer is required. Some media features need a local Google
 Chrome installation in addition to the bundled Chromium.
 
 ## Pull request guidelines
