@@ -10,7 +10,7 @@ exports.DefaultOptions = {
         // missing. Set to false to keep the previous fail-fast behaviour.
         repairMissingBrowser: true,
     },
-    webVersion: '2.3000.1017054665',
+    webVersion: '2.3000.1058881863',
     webVersionCache: {
         type: 'local',
     },
