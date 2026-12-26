@@ -2,9 +2,9 @@
 
 # whatsapp-web-next
 
-**A maintained, drop-in `whatsapp-web.js`-compatible client for Node.js — plus an honest migration hub and API maps for 12 WhatsApp automation projects.**
+**A maintained, drop-in `whatsapp-web.js`-compatible client for Node.js — with honest migration guides and a 17-capability API map for 12 WhatsApp automation projects.**
 
-Maintained, `whatsapp-web.js`-compatible, with migration guides, business-logic API mapping, and fast fixes when WhatsApp Web changes.
+Continuity for your existing bot, a clear map for every other WhatsApp automation project, and compatibility work you can verify offline.
 
 [![npm](https://img.shields.io/npm/v/whatsapp-web-next.svg)](https://www.npmjs.com/package/whatsapp-web-next)
 [![npm downloads](https://img.shields.io/npm/d18m/whatsapp-web-next)](https://www.npmjs.com/package/whatsapp-web-next)
@@ -21,17 +21,19 @@ Maintained, `whatsapp-web.js`-compatible, with migration guides, business-logic 
 </picture>
 </p>
 
-[Get started](https://omix01.github.io/whatsapp-web-next/guide/) · [Migrate your project](#migrate-from-your-current-project) · [API coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/) · [Docs hub](https://omix01.github.io/whatsapp-web-next/) · [API reference](https://omix01.github.io/whatsapp-web-next/api/)
+[Get started](https://omix01.github.io/whatsapp-web-next/guide/) · [Why whatsapp-web-next](#why-whatsapp-web-next) · [Migrate your project](#migrate-from-your-current-project) · [API coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/) · [Docs hub](https://omix01.github.io/whatsapp-web-next/) · [API reference](https://omix01.github.io/whatsapp-web-next/api/)
 
 </div>
 
 ## Why whatsapp-web-next
 
-- **Continuity for `whatsapp-web.js` users.** Same `Client`, structures, events and auth strategies. Move an existing bot by changing the package name and the import.
-- **A clear ecosystem map.** Twelve migration guides with support tiers, concept mapping tables and explicit non-goals — migration documentation, not fake in-process compatibility across runtimes.
-- **Business logic, documented honestly.** The [ecosystem API matrix](https://omix01.github.io/whatsapp-web-next/ecosystem/) maps 17 capabilities across all 12 projects and separates inherited upstream behaviour from what this project adds.
-- **Compatibility work in the open.** The repo includes an experimental, unit-tested auto-heal toolkit (read-only probe, R1–R6 classifier, fingerprinted plan validation, allowlisted apply, overlay registry). Scheduled automation is designed but not active yet.
-- **Fast, transparent maintenance.** Small reviewed releases, clear changelogs, public roadmap and issue triage.
+- **Your `whatsapp-web.js` bot keeps working.** Same `Client`, structures, events and auth strategies. Change the package name and the import — no rewrite.
+- **Every other project gets a straight answer.** Twelve migration guides with honest T1/T2/T3 support tiers, concept mapping tables, before/after examples and explicit non-goals — migration documentation, not fake in-process compatibility across runtimes.
+- **Business logic, mapped end to end.** The generated [ecosystem API matrix](https://omix01.github.io/whatsapp-web-next/ecosystem/) covers 17 capabilities across all 12 projects and separates inherited upstream behaviour from what this project adds. Review the gaps before you commit to a rewrite.
+- **Multi-account from day one.** `ProfileManager` runs named accounts side by side on the existing `LocalAuth` `session-<name>` layout, with stale-lock cleanup and one-live-client guards so profiles do not collide in a process.
+- **Compatibility work in the open.** The repo ships an experimental, unit-tested auto-heal toolkit: read-only probe, R1–R6 classifier, fingerprinted plan validation, allowlisted apply and overlay registry. Scheduled automation is designed but not active yet.
+- **Proof you can run offline.** `npm run self-check` runs syntax checks, lint/format, type tests, leak-checked unit tests, compatibility tests, docs consistency checks and the full VitePress build.
+- **Small, reviewed releases.** Clear changelogs, a public roadmap and issue triage — no sweeping rewrites without prior discussion.
 
 ## Will my project work out of the box?
 
@@ -162,7 +164,13 @@ Each project gets a support tier, a migration guide, a business-logic API mappin
 
 <!-- ecosystem:end -->
 
-**Tiers:** **T1 - Native / Facade** keeps existing code working after a package rename and at most an import change. Only **whatsapp-web.js** is drop-in today; **wa-js** is an opt-in facade that is unit-tested offline and live-validated on WhatsApp Web `2.3000.1060839729` (reads, self-chat text send via wwebjs and `client.wpp`, native `chat.new_message`, page reload re-injection, pre-auth QR typed error), with media/reaction sends, canonical and pairing-event fallbacks, failure-driven rollback and non-Windows platforms still pending. **T2 - Migration guide + mapping** is for Node/JS-adjacent or different-engine projects, with mapping tables and limitations - expect a rewrite. **T3 - Guide + interop route** is for different runtimes (Go, Python, Dart) or gateway products, with concept maps and a planned HTTP gateway route; there is no in-process compatibility. Read [what each tier promises](https://omix01.github.io/whatsapp-web-next/compat/) before migrating.
+**Tiers at a glance:**
+
+- **T1 — Native / Facade:** keeps existing code working after a package rename and at most an import change. Only **whatsapp-web.js** is drop-in today. **wa-js** is an opt-in facade that is unit-tested offline and live-validated on WhatsApp Web `2.3000.1060839729` (reads, self-chat text send via wwebjs and `client.wpp`, native `chat.new_message`, page reload re-injection, pre-auth QR typed error); media/reaction sends, canonical and pairing-event fallbacks, failure-driven rollback and non-Windows platforms are still pending.
+- **T2 — Migration guide + mapping:** for Node/JS-adjacent or different-engine projects. Mapping tables, before/after examples and limitations — expect a rewrite.
+- **T3 — Guide + interop route:** for different runtimes (Go, Python, Dart) or gateway products. Concept maps and a planned HTTP gateway route; there is no in-process compatibility.
+
+Read [what each tier promises](https://omix01.github.io/whatsapp-web-next/compat/) before migrating.
 
 ## What is upstream vs what we added
 

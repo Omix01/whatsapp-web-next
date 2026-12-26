@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="350" viewBox="0 0 1000 350" role="img" aria-labelledby="wwn-title wwn-desc">
 <title id="wwn-title">whatsapp-web-next auto-heal pipeline</title>
-<desc id="wwn-desc">Five animated steps: WhatsApp Web changes, read-only probe, classify R1 to R6, validate a fingerprinted plan and allowlist, then upstream PR or registered temporary override.</desc>
+<desc id="wwn-desc">Five animated steps with a travelling highlight and scan line: WhatsApp Web changes, read-only probe, classify R1 to R6, validate a fingerprinted plan and allowlist, then upstream PR or registered temporary override.</desc>
 <defs></defs>
 <style>*{box-sizing:border-box}text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif}.mono{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace}@media (prefers-reduced-motion: no-preference){
 @keyframes wwn-flow2{to{stroke-dashoffset:-26}}
@@ -9,6 +9,8 @@
 @keyframes wwn-ring{0%,7%{opacity:0}11%,21%{opacity:1}30%,100%{opacity:0}}
 .ring{animation:wwn-ring 6s ease infinite}
 .r1{animation-delay:0s}.r2{animation-delay:.9s}.r3{animation-delay:1.8s}.r4{animation-delay:2.7s}.r5{animation-delay:3.6s}
+@keyframes wwn-scan{from{stroke-dashoffset:0}to{stroke-dashoffset:-904}}
+.scan{stroke-dasharray:110 794;animation:wwn-scan 6s linear infinite}
 }</style>
 <rect x="0" y="0" width="1000" height="350" rx="28" fill="#fbfbfa"/>
 <text x="48" y="54" font-size="24" fill="#0b0b0b" font-weight="700" letter-spacing="-0.4">Compatibility drift, handled in the open.</text>
@@ -61,5 +63,7 @@
 <text x="816" y="212" font-size="11.5" fill="#4a4945">override only if</text>
 <text x="816" y="229" font-size="11.5" fill="#4a4945">needed; auto-retire</text>
 <text x="816" y="251" font-size="10.5" fill="#85847e" class="mono">05</text>
+<line x1="48" y1="286" x2="952" y2="286" stroke="#e4e3dc" stroke-width="2" stroke-linecap="round"/>
+<line class="scan" x1="48" y1="286" x2="952" y2="286" stroke="#178a57" stroke-width="2" stroke-linecap="round"/>
 <text x="500" y="306" font-size="12" fill="#85847e" text-anchor="middle">The probe never reads chats, phone numbers, tokens or session files. Nothing auto-merges.</text>
 </svg>

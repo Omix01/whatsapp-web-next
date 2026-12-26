@@ -3,7 +3,7 @@ import { defineConfig } from 'vitepress';
 export default defineConfig({
     title: 'whatsapp-web-next',
     description:
-        'Community-maintained WhatsApp Web client for Node.js — migration and compatibility hub for the WhatsApp automation ecosystem.',
+        'Maintained, drop-in whatsapp-web.js-compatible WhatsApp Web client for Node.js — honest migration guides and a 17-capability API map for 12 WhatsApp automation projects.',
     base: '/whatsapp-web-next/',
     cleanUrls: false,
     lastUpdated: false,

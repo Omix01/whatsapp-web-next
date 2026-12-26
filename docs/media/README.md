@@ -30,6 +30,18 @@ The generator (`tools/media/generate-animations.mjs`) and kit
   by the README's `<picture>` and the VitePress hero banner.
 - Zero runtime or build dependencies: generation is deterministic and offline.
 
+## The green-thread motif
+
+All three animation sets share one visual idea: a green thread — the message
+being written, delivered and carried across projects — moves through every
+scene. The hero reveals `!ping`, shows the typing dots, streams a dashed green
+thread into the `pong` reply and draws both delivery checks before highlighting
+the `msg.reply('pong')` event. The ecosystem board highlights the T1 chips
+(whatsapp-web.js drop-in, opt-in wa-js facade), streams the three tier flows and
+pulses the hub halo. The auto-heal pipeline sweeps a travelling card highlight
+and a bottom scan line across the five stages. Each timeline is a CSS
+`@keyframes` loop gated by `prefers-reduced-motion`.
+
 ## Files
 
 | Asset | Used by |

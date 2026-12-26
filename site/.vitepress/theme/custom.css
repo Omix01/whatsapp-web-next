@@ -3,6 +3,15 @@
     --vp-c-brand-2: #15803d;
     --vp-c-brand-3: #178a57;
     --vp-c-brand-soft: rgba(23, 138, 87, 0.14);
+    --wwn-thread: #178a57;
+    --wwn-glow: rgba(23, 138, 87, 0.12);
+    --vp-home-hero-name-color: transparent;
+    --vp-home-hero-name-background: linear-gradient(
+        120deg,
+        #0f6b42 10%,
+        #178a57 55%,
+        #2a78d6 110%
+    );
 }
 
 .dark {
@@ -10,6 +19,14 @@
     --vp-c-brand-2: #5fe39a;
     --vp-c-brand-3: #1f8f5f;
     --vp-c-brand-soft: rgba(61, 220, 132, 0.14);
+    --wwn-thread: #3ddc84;
+    --wwn-glow: rgba(61, 220, 132, 0.1);
+    --vp-home-hero-name-background: linear-gradient(
+        120deg,
+        #3ddc84 10%,
+        #7de8ad 55%,
+        #6aa7f0 110%
+    );
 }
 
 .wwn-picture {
@@ -30,7 +47,8 @@
 
 .wwn-hero-banner .wwn-picture img {
     border-radius: 24px;
-    box-shadow: 0 18px 50px rgba(15, 60, 40, 0.12);
+    border: 1px solid var(--vp-c-divider);
+    box-shadow: 0 18px 50px var(--wwn-glow);
 }
 
 .dark .wwn-hero-banner .wwn-picture img {
@@ -45,17 +63,120 @@
     border-radius: 20px;
 }
 
+.wwn-thread-rule {
+    max-width: 1120px;
+    margin: 40px auto 8px;
+    padding: 0 24px;
+}
+
+.wwn-thread-rule svg {
+    display: block;
+    width: 100%;
+    height: 24px;
+}
+
+.wwn-thread-base {
+    fill: none;
+    stroke: var(--vp-c-divider);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.wwn-thread-flow {
+    fill: none;
+    stroke: var(--wwn-thread);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 90 1030;
+    opacity: 0.85;
+}
+
+/* Feature icons: inline SVG tiles that echo the green-thread accent. */
+.VPHome .VPFeature .box .icon {
+    border-radius: 12px;
+    background-color: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
+}
+
+.VPHome .VPFeature .box .icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+/* Accent hairline across the top of each feature card. */
+.VPHome .VPFeature {
+    position: relative;
+    overflow: hidden;
+}
+
+.VPHome .VPFeature::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--wwn-thread),
+        transparent
+    );
+    opacity: 0.55;
+}
+
+.VPHome .VPFeature .title {
+    transition: color 0.25s ease;
+}
+
+.VPHome .VPFeature:hover .title {
+    color: var(--vp-c-brand-1);
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    .VPFeature {
+    .wwn-thread-flow {
+        animation: wwn-thread-run 7s linear infinite;
+    }
+
+    .wwn-hero-banner {
+        animation: wwn-rise 0.7s ease both;
+    }
+
+    .VPHome .VPFeature {
         transition:
             transform 0.3s ease,
             border-color 0.3s ease,
             box-shadow 0.3s ease;
     }
 
-    .VPFeature:hover {
+    .VPHome .VPFeature:hover {
         transform: translateY(-4px);
         border-color: var(--vp-c-brand-1);
-        box-shadow: 0 12px 28px rgba(15, 60, 40, 0.1);
+        box-shadow: 0 12px 28px var(--wwn-glow);
+    }
+
+    .VPHome .VPFeature .box .icon {
+        transition:
+            background-color 0.25s ease,
+            transform 0.25s ease;
+    }
+
+    .VPHome .VPFeature:hover .box .icon {
+        transform: translateY(-2px) rotate(-4deg);
+    }
+}
+
+@keyframes wwn-thread-run {
+    to {
+        stroke-dashoffset: -1120;
+    }
+}
+
+@keyframes wwn-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
     }
 }

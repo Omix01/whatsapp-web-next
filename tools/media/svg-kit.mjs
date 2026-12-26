@@ -209,26 +209,28 @@ export function brandMark(t, x, y, size = 34) {
     return [rect(x, y, s, s, { rx: s * 0.28, fill: t.accent }), glyph].join('');
 }
 
-function fadeKeyframes(name) {
-    return `@keyframes ${name}{0%{opacity:0;transform:translateY(10px)}8%,92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}`;
-}
-
 function heroMotion(total = 8) {
     return `@media ${MOTION}{
-${fadeKeyframes('wwn-pop')}
-.b2{animation:wwn-pop ${total}s ease .9s infinite}
-.typing{animation:wwn-typing ${total}s linear infinite}
-@keyframes wwn-typing{0%,4%{opacity:0}9%,15%{opacity:1}24%,100%{opacity:0}}
-.typing circle{animation:wwn-blink .9s ease-in-out infinite}
-.typing circle:nth-child(2){animation-delay:.15s}
-.typing circle:nth-child(3){animation-delay:.3s}
-@keyframes wwn-blink{0%,100%{opacity:.35}50%{opacity:1}}
-.chk{stroke-dasharray:24;animation:wwn-draw ${total}s ease 1.6s infinite}
-@keyframes wwn-draw{0%,20%{stroke-dashoffset:24}30%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:24}}
+@keyframes wwn-in{0%{opacity:0;transform:translate(-10px,8px)}5%,86%{opacity:1;transform:none}95%,100%{opacity:0;transform:translateY(-4px)}}
+.in1{animation:wwn-in ${total}s ease infinite}
+@keyframes wwn-pop{0%,30%{opacity:0;transform:translateY(10px)}38%,86%{opacity:1;transform:none}95%,100%{opacity:0;transform:translateY(-4px)}}
+.b2{animation:wwn-pop ${total}s ease infinite}
+@keyframes wwn-typing{0%,8%{opacity:0}12%,30%{opacity:1}35%,100%{opacity:0}}
+.typing{animation:wwn-typing ${total}s ease infinite}
+@keyframes wwn-blink{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.typing circle{animation:wwn-blink 1.1s ease-in-out infinite}
+.typing circle:nth-child(2){animation-delay:.16s}
+.typing circle:nth-child(3){animation-delay:.32s}
+@keyframes wwn-draw{0%,40%{stroke-dashoffset:24}47%,86%{stroke-dashoffset:0}94%,100%{stroke-dashoffset:24}}
+.chk{stroke-dasharray:24;animation:wwn-draw ${total}s ease infinite}
+.chk2{animation-delay:.18s}
+@keyframes wwn-evt{0%,44%{opacity:.55}52%,86%{opacity:1}95%,100%{opacity:.55}}
 .evt{animation:wwn-evt ${total}s ease infinite}
-@keyframes wwn-evt{0%,24%{opacity:.5}34%,90%{opacity:1}100%{opacity:.5}}
+@keyframes wwn-pulse{0%,100%{opacity:.5}50%{opacity:1}}
 .pulse{animation:wwn-pulse ${total}s ease infinite}
-@keyframes wwn-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes wwn-thread{0%,30%{opacity:0}38%,84%{opacity:1}94%,100%{opacity:0}}
+@keyframes wwn-dash{to{stroke-dashoffset:-26}}
+.thread{stroke-dasharray:5 8;animation:wwn-thread ${total}s ease infinite,wwn-dash 1.1s linear infinite}
 }`;
 }
 
@@ -277,7 +279,7 @@ function drawChat(t, layout) {
     const inW = compact ? 138 : 154;
     const inH = 40;
     parts.push(
-        `<g>${[
+        `<g class="in1">${[
             rect(inX, inY, inW, inH, {
                 rx: 14,
                 fill: t.panel2,
@@ -296,6 +298,12 @@ function drawChat(t, layout) {
     const outH = 42;
     const outX = x + w - 24 - outW;
     const outY = y + (compact ? 134 : 146);
+    const threadD = compact
+        ? `M ${r(inX + inW - 16)} ${r(inY + inH)} C ${r(inX + inW - 16)} ${r(inY + inH + 14)} ${r(outX - 30)} ${r(outY + 18)} ${r(outX + 8)} ${r(outY + 18)}`
+        : `M ${r(inX + inW - 20)} ${r(inY + inH)} C ${r(inX + inW - 20)} ${r(inY + inH + 22)} ${r(outX - 36)} ${r(outY + 18)} ${r(outX + 8)} ${r(outY + 18)}`;
+    parts.push(
+        `<path class="thread" d="${threadD}" fill="none" stroke="${t.accent}" stroke-width="2" stroke-linecap="round" opacity="0.9"/>`,
+    );
     parts.push(
         `<g class="b2">${[
             rect(outX, outY, outW, outH, {
@@ -310,7 +318,7 @@ function drawChat(t, layout) {
                 weight: 600,
             }),
             check(outX + outW - 36, outY + 22, t.accent, 'chk'),
-            check(outX + outW - 28, outY + 22, t.accent, 'chk'),
+            check(outX + outW - 28, outY + 22, t.accent, 'chk chk2'),
         ].join('')}</g>`,
     );
 
@@ -595,7 +603,7 @@ export function buildHero(themeName, wide) {
         w: W,
         h: H,
         title: 'whatsapp-web-next: one client for every WhatsApp workflow',
-        desc: 'An animated chat shows an incoming ping answered with pong, alongside the package name, Node.js compatibility and 12 ecosystem migration guides.',
+        desc: 'An animated chat shows an incoming ping, a typing indicator and a moving green thread into a pong reply with delivery checks, while an event pill shows msg.reply pong — alongside the package name, Node.js compatibility and 12 ecosystem migration guides.',
         css,
         defs,
         body: parts.join('\n'),
@@ -611,6 +619,8 @@ export function buildEcosystem(themeName) {
 .flow{stroke-dasharray:7 7;animation:wwn-flow 1.1s linear infinite}
 @keyframes wwn-glow{0%,100%{opacity:.45}50%{opacity:1}}
 .hub{animation:wwn-glow 4s ease infinite}
+@keyframes wwn-halo{0%,100%{opacity:.1}50%{opacity:.55}}
+.halo{animation:wwn-halo 4s ease infinite}
 @keyframes wwn-step{0%,100%{opacity:.55}50%{opacity:1}}
 .lane{animation:wwn-step 5s ease infinite}
 .lane2{animation:wwn-step 5s ease 1.2s infinite}
@@ -691,6 +701,7 @@ export function buildEcosystem(themeName) {
         );
         let cx = 68;
         let cy = lane.y + 38;
+        const hot = lane.key === 'T1';
         for (const chip of lane.chips) {
             const cw = pillWidth(chip, 12, false, 11);
             parts.push(
@@ -698,10 +709,10 @@ export function buildEcosystem(themeName) {
                     size: 12,
                     height: 26,
                     rx: 13,
-                    fill: t.panel2,
-                    stroke: t.border,
-                    color: t.text,
-                    weight: 500,
+                    fill: hot ? t.accentSoft : t.panel2,
+                    stroke: hot ? t.accentBorder : t.border,
+                    color: hot ? t.accentText : t.text,
+                    weight: hot ? 600 : 500,
                     padX: 11,
                 }),
             );
@@ -742,6 +753,9 @@ export function buildEcosystem(themeName) {
             `<path class="flow" d="${d}" fill="none" stroke="${t.accent}" stroke-width="2" stroke-linecap="round" opacity="0.85"/>`,
         );
     }
+    parts.push(
+        `<rect class="halo" x="${hubX - 12}" y="${hubY - 12}" width="${hubW + 24}" height="${hubH + 24}" rx="34" fill="none" stroke="${t.accent}" stroke-width="1.5"/>`,
+    );
     parts.push(
         `<g class="hub">${[
             rect(hubX, hubY, hubW, hubH, {
@@ -835,6 +849,8 @@ export function buildAutoheal(themeName) {
 @keyframes wwn-ring{0%,7%{opacity:0}11%,21%{opacity:1}30%,100%{opacity:0}}
 .ring{animation:wwn-ring 6s ease infinite}
 .r1{animation-delay:0s}.r2{animation-delay:.9s}.r3{animation-delay:1.8s}.r4{animation-delay:2.7s}.r5{animation-delay:3.6s}
+@keyframes wwn-scan{from{stroke-dashoffset:0}to{stroke-dashoffset:-904}}
+.scan{stroke-dasharray:110 794;animation:wwn-scan 6s linear infinite}
 }`;
     const parts = [];
     parts.push(rect(0, 0, W, H, { rx: 28, fill: t.bg }));
@@ -964,6 +980,13 @@ export function buildAutoheal(themeName) {
     }
 
     parts.push(
+        `<line x1="48" y1="286" x2="952" y2="286" stroke="${t.border}" stroke-width="2" stroke-linecap="round"/>`,
+    );
+    parts.push(
+        `<line class="scan" x1="48" y1="286" x2="952" y2="286" stroke="${t.accent}" stroke-width="2" stroke-linecap="round"/>`,
+    );
+
+    parts.push(
         text(
             W / 2,
             306,
@@ -980,7 +1003,7 @@ export function buildAutoheal(themeName) {
         w: W,
         h: H,
         title: 'whatsapp-web-next auto-heal pipeline',
-        desc: 'Five animated steps: WhatsApp Web changes, read-only probe, classify R1 to R6, validate a fingerprinted plan and allowlist, then upstream PR or registered temporary override.',
+        desc: 'Five animated steps with a travelling highlight and scan line: WhatsApp Web changes, read-only probe, classify R1 to R6, validate a fingerprinted plan and allowlist, then upstream PR or registered temporary override.',
         css,
         body: parts.join('\n'),
     });

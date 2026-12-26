@@ -126,8 +126,12 @@ const client = new Client({
 });
 ```
 
-The wa-js path is unit-tested offline; live WhatsApp Web validation is still
-pending. Pages that describe planned behavior say so explicitly.
+The wa-js path is unit-tested offline and was live-validated on WhatsApp Web
+`2.3000.1060839729` on 2026-12-26 (reads, self-chat text send via wwebjs and
+`client.wpp`, native `chat.new_message`, reload re-injection and pre-auth QR
+typed error); media/reaction sends, canonical and pairing-event fallbacks,
+failure-driven rollback and non-Windows platforms are still pending. Pages that
+describe planned behavior say so explicitly.
 
 ## Feature status
 
