@@ -79,7 +79,7 @@ client.on('message', async (msg) => {
 client.initialize();
 ```
 
-More usage patterns live in [`example.js`][examples]. For session persistence, see the authentication strategies in [`src/authStrategies`](src/authStrategies).
+More usage patterns live in [`examples/`](examples/README.md), including the full event and command example [`examples/example.js`](examples/example.js). For session persistence, see the authentication strategies in [`src/authStrategies`](src/authStrategies).
 
 ### Install directly from GitHub
 
@@ -242,7 +242,7 @@ Unless required by applicable law or agreed to in writing, software distributed 
 [issues]: https://github.com/Omix01/whatsapp-web-next/issues
 [discussions]: https://github.com/Omix01/whatsapp-web-next/discussions
 [releases]: https://github.com/Omix01/whatsapp-web-next/releases
-[examples]: https://github.com/Omix01/whatsapp-web-next/blob/main/example.js
+[examples]: https://github.com/Omix01/whatsapp-web-next/tree/main/examples
 [new-issue]: https://github.com/Omix01/whatsapp-web-next/issues/new/choose
 [google-chrome]: https://github.com/wwebjs/whatsapp-web.js/blob/main/README.md
 [deprecated]: https://github.com/wwebjs/whatsapp-web.js/blob/main/README.md

@@ -58,7 +58,7 @@ Chrome installation in addition to the bundled Chromium.
   Valid types include `feat`, `fix`, `docs`, `test`, `chore`, and `refactor`.
 - Add or update tests when behavior changes. If a test is impractical, explain
   why in the PR description.
-- Update `index.d.ts`, `example.js`, or docs when the public API changes.
+- Update `index.d.ts`, `examples/`, or docs when the public API changes.
 - Never include credentials, session data (`.wwebjs_auth/`), or phone numbers in
   a PR or issue.
 - Do not modify `LICENSE` or remove existing copyright headers.

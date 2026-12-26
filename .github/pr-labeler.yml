@@ -19,7 +19,7 @@ docs:
                 - docs/*
                 - docs/**/*
                 - '**/*.md'
-                - .jsdoc.json
+                - tools/docs/jsdoc.json
 infra:
     - changed-files:
           - any-glob-to-any-file:
