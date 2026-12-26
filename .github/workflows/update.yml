@@ -31,25 +31,26 @@ jobs:
               with:
                   node-version: '22'
 
-            - name: Install dependencies
-              working-directory: .
-              run: npm ci --no-audit --no-fund
-
             - name: Run Updater
+              id: update
               run: ./update-version
-
-            - name: Store WA Version
-              run: echo "WA_VERSION=$(cat ./.version)" >> $GITHUB_ENV
 
             - name: Create Pull Request
               uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
               with:
                   branch: auto-wa-web-update/patch
                   delete-branch: true
-                  commit-message: 'chore: update supported WhatsApp Web version to v${{ env.WA_VERSION }}'
-                  title: 'chore: update WhatsApp Web version (${{ env.WA_VERSION }})'
+                  commit-message: 'chore: update supported WhatsApp Web version to v${{ steps.update.outputs.wa_version }}'
+                  title: 'chore: update WhatsApp Web version (${{ steps.update.outputs.wa_version }})'
                   body: |
-                      A new version of WhatsApp Web has been detected!
+                      A new version of WhatsApp Web has been detected in the
+                      [wppconnect-team/wa-version](https://github.com/wppconnect-team/wa-version) catalog.
+
+                      - New pin: `${{ steps.update.outputs.wa_version }}`
+                      - Catalog entry: `${{ steps.update.outputs.wa_catalog_entry }}`
+                      - Released: `${{ steps.update.outputs.wa_released }}`
+                      - Expires: `${{ steps.update.outputs.wa_expire }}`
+                      - Snapshot: ${{ steps.update.outputs.wa_snapshot_url }}
 
                       Tests should be run against this new version before merging.
                   labels: whatsapp change

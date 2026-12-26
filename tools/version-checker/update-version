@@ -1,111 +1,118 @@
 #!/usr/bin/env node
+'use strict';
 
-const fs = require('fs');
-const puppeteer = require('puppeteer');
+/**
+ * Check the wppconnect-team/wa-version catalog and update the WhatsApp Web
+ * pin in Constants.js, README.md (when present) and tools/version-checker/.version.
+ *
+ * Usage:
+ *   ./update-version [--dry-run] [--catalog <path-or-url>]
+ *
+ * Set WA_VERSION_CATALOG to override the catalog source (for example a local
+ * versions.json snapshot or a mirror). The catalog is read over HTTPS by
+ * default from raw.githubusercontent.com with a jsDelivr fallback; no browser
+ * or npm dependency is required.
+ */
 
-const args = [
-    '--autoplay-policy=user-gesture-required',
-    '--disable-background-networking',
-    '--disable-background-timer-throttling',
-    '--disable-backgrounding-occluded-windows',
-    '--disable-breakpad',
-    '--disable-client-side-phishing-detection',
-    '--disable-component-update',
-    '--disable-default-apps',
-    '--disable-dev-shm-usage',
-    '--disable-domain-reliability',
-    '--disable-extensions',
-    '--disable-features=AudioServiceOutOfProcess',
-    '--disable-hang-monitor',
-    '--disable-ipc-flooding-protection',
-    '--disable-notifications',
-    '--disable-offer-store-unmasked-wallet-cards',
-    '--disable-popup-blocking',
-    '--disable-print-preview',
-    '--disable-prompt-on-repost',
-    '--disable-renderer-backgrounding',
-    '--disable-speech-api',
-    '--disable-sync',
-    '--disable-gpu',
-    '--disable-accelerated-2d-canvas',
-    '--hide-scrollbars',
-    '--ignore-gpu-blacklist',
-    '--metrics-recording-only',
-    '--mute-audio',
-    '--no-default-browser-check',
-    '--no-first-run',
-    '--no-pings',
-    '--no-zygote',
-    '--password-store=basic',
-    '--use-gl=swiftshader',
-    '--use-mock-keychain',
-    '--disable-setuid-sandbox',
-    '--no-sandbox',
-    '--disable-blink-features=AutomationControlled',
-    '--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36',
-];
+const path = require('path');
+const {
+    applyPinUpdate,
+    compareWaVersions,
+    fetchCatalog,
+    readPinState,
+    writeGithubOutputs,
+} = require('./lib/wa-version.cjs');
 
-const getLatestVersion = async () => {
-    const browser = await puppeteer.launch({
-        args: args,
-    });
-    const page = await browser.newPage();
-    await page.goto('https://web.whatsapp.com', {
-        waitUntil: 'load',
-        timeout: 0,
-        referer: 'https://whatsapp.com/',
-    });
+const ROOT = path.resolve(__dirname, '..', '..');
 
-    await page.waitForFunction(
-        () => window.require && window.require('WAWebBuildConstants'),
+function parseArgs(argv) {
+    const args = { dryRun: false, catalogSource: null, help: false };
+    for (let index = 0; index < argv.length; index++) {
+        const arg = argv[index];
+        if (arg === '--dry-run') args.dryRun = true;
+        else if (arg === '--catalog') {
+            const value = argv[++index];
+            if (!value) throw new Error('--catalog requires a path or URL');
+            args.catalogSource = value;
+        } else if (arg === '--help' || arg === '-h') args.help = true;
+        else throw new Error(`Unknown argument: ${arg}`);
+    }
+    return args;
+}
+
+function printHelp() {
+    console.log(
+        [
+            'Usage: update-version [--dry-run] [--catalog <path-or-url>]',
+            '',
+            'Reads the wppconnect-team/wa-version catalog and updates the',
+            'WhatsApp Web pin if the catalog has a newer build.',
+            '',
+            'Options:',
+            '  --dry-run               Print the detected update without writing files',
+            '  --catalog <source>      Local versions.json path or https URL',
+            '  -h, --help              Show this help',
+        ].join('\n'),
     );
+}
 
-    const version = await page.evaluate(() => {
-        return window.require('WAWebBuildConstants').VERSION_STR;
-    });
-
-    await browser.close();
-    return version;
-};
-
-const getCurrentVersion = () => {
-    try {
-        const versionFile = fs.readFileSync('./.version');
-        return versionFile ? versionFile.toString().trim() : null;
-    } catch (_) {
-        return null;
+async function main() {
+    const args = parseArgs(process.argv.slice(2));
+    if (args.help) {
+        printHelp();
+        return;
     }
-};
-
-const updateInFile = (filePath, oldVersion, newVersion) => {
-    const originalFile = fs.readFileSync(filePath);
-    const newFile = originalFile.toString().replaceAll(oldVersion, newVersion);
-
-    fs.writeFileSync(filePath, newFile);
-};
-
-const updateVersion = async (oldVersion, newVersion) => {
-    const filesToUpdate = ['../../src/util/Constants.js', '../../README.md'];
-
-    for (const file of filesToUpdate) {
-        updateInFile(file, oldVersion, newVersion);
+    const catalogSource =
+        args.catalogSource || process.env.WA_VERSION_CATALOG || undefined;
+    const state = readPinState(ROOT);
+    if (!state.inSync) {
+        console.warn(
+            `Warning: pin files disagree (Constants.js=${state.constantsPin}, .version=${state.versionFilePin})`,
+        );
     }
-
-    fs.writeFileSync('./.version', newVersion);
-};
-
-(async () => {
-    const currentVersion = getCurrentVersion();
-    const version = (await getLatestVersion()) ?? currentVersion;
+    const currentVersion = state.versionFilePin || state.constantsPin;
+    const catalog = await fetchCatalog({ catalogSource });
+    const latest = catalog.latest;
+    const nextPin = latest.baseVersion;
+    const newer = compareWaVersions(nextPin, currentVersion) > 0;
+    const pinMismatch = !state.inSync;
 
     console.log(`Current version: ${currentVersion}`);
-    console.log(`Latest version: ${version}`);
+    console.log(
+        `Latest catalog version: ${latest.version} (pin ${nextPin}, released ${latest.released || 'unknown'})`,
+    );
+    console.log(
+        `Catalog source: ${catalog.source} (${catalog.versionCount} versions)`,
+    );
 
-    if (currentVersion !== version) {
-        console.log('Updating files...');
-        await updateVersion(currentVersion, version);
-        console.log('Updated!');
+    const changed = newer || pinMismatch;
+    if (!changed) {
+        console.log('Already up to date.');
+        if (latest.expire) {
+            console.log(`Catalog snapshot expires: ${latest.expire}`);
+        }
+    } else if (args.dryRun) {
+        console.log(
+            `Would update pin ${currentVersion} -> ${nextPin} (dry run).`,
+        );
+        console.log(`Snapshot: ${latest.snapshotUrl}`);
     } else {
-        console.log('No changes.');
+        console.log('Updating files...');
+        const result = applyPinUpdate({
+            root: ROOT,
+            fromVersion: [state.versionFilePin, state.constantsPin],
+            toVersion: nextPin,
+        });
+        if (result.changed.length === 0) {
+            console.log('No files changed.');
+        } else {
+            console.log(`Updated: ${result.changed.join(', ')}`);
+            console.log('Updated!');
+        }
     }
-})();
+}
+
+main().catch((error) => {
+    console.error(error && error.stack ? error.stack : String(error));
+    process.exit(1);
+});

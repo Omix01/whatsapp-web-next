@@ -114,9 +114,11 @@ excludes the running page (`version-mismatch`).
 
 ::: info Version gate dependency
 The vendored release is `@wppconnect/wa-js@4.4.3`, which declares
-`whatsapp-web >=2.2326.10-beta`. The repository WhatsApp Web pin
-`2.3000.1017054665` satisfies that range. Newer manifest entries are only
-selected when the running WhatsApp Web version satisfies their declared range.
+`whatsapp-web >=2.2326.10-beta`. The repository's pinned WhatsApp Web version
+(`webVersion` in `src/util/Constants.js`, kept in sync with
+`tools/version-checker/.version`) satisfies that range. Newer manifest entries
+are only selected when the running WhatsApp Web version satisfies their
+declared range.
 :::
 
 ## Events
