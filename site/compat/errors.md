@@ -1,9 +1,12 @@
 # Errors
 
 ::: info Status
-The typed error catalog is **planned** with the wa-js engine facade. The current
-release throws standard JavaScript `Error` objects with descriptive messages.
-This page documents the planned contract and how upstream error names map to it.
+The typed error classes, serialized `ActionQueue` and recursive `WppFacade`
+proxy live under `src/core/` and are covered by offline unit tests. They are
+not wired into `Client` yet: v1.0.0 does not expose `client.wpp` and existing
+operations still throw standard JavaScript `Error` objects. This page
+documents the implemented core contract, the remaining planned classes and how
+upstream error names map to it.
 :::
 
 ## What exists today
@@ -12,19 +15,33 @@ This page documents the planned contract and how upstream error names map to it.
   message and stack.
 - Common failures and first checks are listed in
   [Troubleshooting](/ops/troubleshooting).
+- Offline core modules: `src/core/WppErrors.js`, `src/core/ActionQueue.js`
+  and `src/core/WppFacade.js`.
 
-## Planned typed errors
+## Typed error classes
 
-| Planned error class          | When it is thrown                                                          | Source of truth               |
-| ---------------------------- | -------------------------------------------------------------------------- | ----------------------------- |
-| `ClientNotReadyError`        | A client method is called before `initialize()` completes or the page dies | `Client` lifecycle            |
-| `WppUnavailableError`        | `client.wpp.*` called before the injected wa-js bundle reports ready       | Planned wa-js facade          |
-| `EngineVersionMismatchError` | wa-js supported WhatsApp Web range excludes the running page               | Version gate before injection |
-| `CompatibilityDriftError`    | A required binding/module id is missing and no override/test is registered | Read-only compatibility probe |
+Implemented in `src/core/WppErrors.js` (unit-tested, not wired into `Client`
+yet):
 
-`client.wpp` always exists before `initialize()`; its `isAvailable` flag is
-`false` until the engine is ready, and calls reject with `WppUnavailableError`
-instead of `undefined is not a function`.
+| Error class               | When it is used                                                                | Source of truth               |
+| ------------------------- | ------------------------------------------------------------------------------ | ----------------------------- |
+| `WppError`                | Base class; sanitizes WhatsApp identifiers (JIDs/LIDs, bare phone-like tokens) | `src/core/WppErrors.js`       |
+| `WppUnavailableError`     | `client.wpp.*` called before the injected wa-js bundle reports ready           | `src/core/WppErrors.js`       |
+| `WppVersionMismatchError` | wa-js supported WhatsApp Web range excludes the running page                   | Version gate before injection |
+| `WppBridgeError`          | A page bridge call, path or event validation fails                             | `src/core/WppErrors.js`       |
+| `WppSerializationError`   | Arguments or results cannot cross the wa-js page bridge                        | `src/core/WppErrors.js`       |
+
+Planned, not implemented yet:
+
+| Planned error class       | When it is thrown                                                          | Source of truth               |
+| ------------------------- | -------------------------------------------------------------------------- | ----------------------------- |
+| `ClientNotReadyError`     | A client method is called before `initialize()` completes or the page dies | `Client` lifecycle            |
+| `CompatibilityDriftError` | A required binding/module id is missing and no override/test is registered | Read-only compatibility probe |
+
+When the facade is wired, `client.wpp` will always exist before `initialize()`;
+its `isAvailable` flag is `false` until the engine is ready, and calls reject
+with `WppUnavailableError` instead of `undefined is not a function`. Today the
+facade units are only exercised by unit tests with a fake bridge.
 
 ## Upstream error names
 
@@ -53,4 +70,6 @@ into an issue. Include only:
 - `whatsapp-web-next` version and Node.js version;
 - WhatsApp Web build version (if known);
 - the error name/message;
+- the sanitized `npm run compat:doctor` JSON from a repository clone (see
+  [Auto-heal and upstream PR radar](/contribute/compatibility));
 - a minimal reproduction without personal data.

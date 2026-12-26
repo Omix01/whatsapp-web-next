@@ -36,8 +36,8 @@ in this site.
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `window.WWebJS` bridge                 | Shipped in v1.0.0                                                                                                        |
 | whatsapp-web.js-compatible API         | Shipped in v1.0.0                                                                                                        |
-| `client.wpp` / pinned wa-js engine     | Planned — see [Migrate from wa-js](/migrate/wa-js)                                                                       |
-| Typed error catalog                    | Planned — see [Errors](/compat/errors)                                                                                   |
+| `client.wpp` / pinned wa-js engine     | Planned — facade core in `src/core/` (unit-tested, not wired yet); see [Migrate from wa-js](/migrate/wa-js)              |
+| Typed error catalog                    | Core classes in `src/core/WppErrors.js` (unit-tested, not wired yet); see [Errors](/compat/errors)                       |
 | Auto-heal toolkit / override registry  | Ported in `tools/compat/` (experimental, no scheduled automation); see [Auto-heal & PR radar](/contribute/compatibility) |
 | HTTP gateway (open-wa / OpenWA-shaped) | Optional later phase, not shipped                                                                                        |
 
