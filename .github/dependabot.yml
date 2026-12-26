@@ -9,22 +9,13 @@ updates:
           timezone: 'Etc/UTC'
       open-pull-requests-limit: 5
       target-branch: 'main'
+      ignore:
+          # TypeScript 7 ships as a native compiler without the JS compiler API
+          # the compat toolkit's AST parser needs (ts.ScriptTarget missing).
+          - dependency-name: 'typescript'
+            update-types:
+                - 'version-update:semver-major'
       commit-message:
-          prefix: 'chore'
-          include: 'scope'
-      labels:
-          - 'dependencies'
-      groups:
-          production-minor-patch:
-              dependency-type: 'production'
-              update-types:
-                  - 'minor'
-                  - 'patch'
-          development-minor-patch:
-              dependency-type: 'development'
-              update-types:
-                  - 'minor'
-                  - 'patch'
 
     - package-ecosystem: 'github-actions'
       directory: '/'
