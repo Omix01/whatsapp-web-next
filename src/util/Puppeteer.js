@@ -301,6 +301,19 @@ async function recoverBrowser(
     }
 }
 
+const FLOODING_PROTECTION_FLAG = '--disable-ipc-flooding-protection';
+
+function mergeIgnoredDefaultArgs(ignoreDefaultArgs) {
+    if (ignoreDefaultArgs === true) return true;
+    const ignored = Array.isArray(ignoreDefaultArgs)
+        ? [...ignoreDefaultArgs]
+        : [];
+    if (!ignored.includes(FLOODING_PROTECTION_FLAG)) {
+        ignored.push(FLOODING_PROTECTION_FLAG);
+    }
+    return ignored;
+}
+
 /**
  * Launches Puppeteer, repairing an unusable browser cache instead of failing.
  *
@@ -308,6 +321,10 @@ async function recoverBrowser(
  * reports a missing browser. An explicit `executablePath`, `channel` or
  * `PUPPETEER_EXECUTABLE_PATH` is always respected. Pass
  * `repairMissingBrowser: false` to disable recovery.
+ *
+ * The launcher ignores Puppeteer's `--disable-ipc-flooding-protection` default
+ * flag so Chrome keeps its normal history-state rate limit. Custom
+ * `ignoreDefaultArgs` arrays are merged unless `ignoreDefaultArgs` is `true`.
  *
  * @param {object} puppeteer - Puppeteer module
  * @param {object} options - Puppeteer launch options
@@ -321,7 +338,13 @@ async function launchBrowser(
     options,
     { onWarning = console.warn, locateSystemChrome = findSystemChrome } = {},
 ) {
-    const { repairMissingBrowser = true, ...launchOptions } = options || {};
+    const {
+        repairMissingBrowser = true,
+        ignoreDefaultArgs,
+        ...launchOptions
+    } = options || {};
+    launchOptions.ignoreDefaultArgs =
+        mergeIgnoredDefaultArgs(ignoreDefaultArgs);
     const mayRepair =
         Boolean(repairMissingBrowser) &&
         !launchOptions.executablePath &&

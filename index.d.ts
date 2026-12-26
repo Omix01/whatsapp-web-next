@@ -818,9 +818,9 @@ declare namespace WAWebJS {
         /** How much time to wait before taking over the session
          * @default 0 */
         takeoverTimeoutMs?: number;
-        /** User agent to use in puppeteer.
-         * @default 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/72.0.3626.109 Safari/537.36' */
-        userAgent?: string;
+        /** User agent to use in puppeteer. Set to `false` to keep the browser's real User-Agent.
+         * @default false */
+        userAgent?: string | false;
         /** Ffmpeg path to use when formatting videos to webp while sending stickers
          * @default 'ffmpeg' */
         ffmpegPath?: string;

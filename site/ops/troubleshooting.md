@@ -54,6 +54,8 @@ new Client({
 });
 ```
 
+By default `options.userAgent` is `false` (the browser's real User-Agent and Client Hints are kept) and Puppeteer's `--disable-ipc-flooding-protection` default flag is ignored so Chrome keeps its normal history-state rate limit. Pass `ignoreDefaultArgs: ['--enable-automation']` to add more ignored defaults; the flooding-protection flag is merged automatically unless `ignoreDefaultArgs: true`. For a headed browser, set `puppeteer: { headless: false }`.
+
 ## Getting help
 
 - Search [existing issues](https://github.com/Omix01/whatsapp-web-next/issues).

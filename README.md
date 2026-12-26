@@ -106,6 +106,8 @@ new Client({
 });
 ```
 
+By default the client does not override the browser's User-Agent (`options.userAgent` is `false`), so `navigator.userAgent`, Client Hints and the Worker realm stay consistent with the installed browser. Pass a string only when a site explicitly requires one. The launcher also keeps Chrome's default history-state rate limit by ignoring Puppeteer's `--disable-ipc-flooding-protection` flag; custom `ignoreDefaultArgs` arrays are merged with it unless set to `true`. For a regular headed browser, set `puppeteer: { headless: false }`.
+
 ## Migrate from your current project
 
 Each project gets a support tier, a migration guide, a business-logic API mapping and explicit non-goals. **Only `whatsapp-web.js` is drop-in today** — [see the fit for every project](#will-my-project-work-out-of-the-box). Full matrix, provenance and auto-generated gap review: **[Ecosystem API coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/)**.

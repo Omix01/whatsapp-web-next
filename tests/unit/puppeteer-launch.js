@@ -69,6 +69,7 @@ describe('Puppeteer browser recovery', function () {
             expect(seen[0]).to.deep.equal({
                 headless: true,
                 executablePath: '/opt/google/chrome',
+                ignoreDefaultArgs: ['--disable-ipc-flooding-protection'],
             });
             expect(fs.existsSync(partialCache)).to.equal(true);
         });
@@ -182,7 +183,65 @@ describe('Puppeteer browser recovery', function () {
             );
 
             expect(result).to.deep.equal({ launched: true });
-            expect(seen).to.deep.equal([{ headless: true }]);
+            expect(seen).to.deep.equal([
+                {
+                    headless: true,
+                    ignoreDefaultArgs: ['--disable-ipc-flooding-protection'],
+                },
+            ]);
+        });
+
+        it('merges the flooding-protection flag into user-ignored default args', async function () {
+            const seen = [];
+            await launchBrowser(
+                fakePuppeteer(async (options) => {
+                    seen.push(options);
+                    return { launched: true };
+                }),
+                {
+                    ignoreDefaultArgs: ['--enable-automation'],
+                    repairMissingBrowser: false,
+                },
+                { onWarning: () => {} },
+            );
+
+            expect(seen[0].ignoreDefaultArgs).to.deep.equal([
+                '--enable-automation',
+                '--disable-ipc-flooding-protection',
+            ]);
+        });
+
+        it('does not duplicate the flooding-protection flag', async function () {
+            const seen = [];
+            await launchBrowser(
+                fakePuppeteer(async (options) => {
+                    seen.push(options);
+                    return { launched: true };
+                }),
+                {
+                    ignoreDefaultArgs: ['--disable-ipc-flooding-protection'],
+                    repairMissingBrowser: false,
+                },
+                { onWarning: () => {} },
+            );
+
+            expect(seen[0].ignoreDefaultArgs).to.deep.equal([
+                '--disable-ipc-flooding-protection',
+            ]);
+        });
+
+        it('respects ignoreDefaultArgs: true', async function () {
+            const seen = [];
+            await launchBrowser(
+                fakePuppeteer(async (options) => {
+                    seen.push(options);
+                    return { launched: true };
+                }),
+                { ignoreDefaultArgs: true, repairMissingBrowser: false },
+                { onWarning: () => {} },
+            );
+
+            expect(seen[0].ignoreDefaultArgs).to.equal(true);
         });
 
         it('retries with the system Chrome when Puppeteer reports a missing browser', async function () {
@@ -208,6 +267,9 @@ describe('Puppeteer browser recovery', function () {
 
             expect(attempts).to.equal(2);
             expect(seen[1].executablePath).to.equal('/opt/google/chrome');
+            expect(seen[1].ignoreDefaultArgs).to.deep.equal([
+                '--disable-ipc-flooding-protection',
+            ]);
         });
 
         it('respects an explicit executablePath', async function () {
