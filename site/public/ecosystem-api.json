@@ -174,7 +174,7 @@
         },
         "queue.ratelimit": {
             "status": "not-provided",
-            "api": "Design queues and send limits in your app; offline ActionQueue serializes facade calls only",
+            "api": "Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods",
             "provenance": "addition"
         },
         "wa-js.facade": {

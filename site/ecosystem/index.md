@@ -46,7 +46,7 @@ Status values: `supported`, `partial`, `planned`, `not-provided`, `deprecated`. 
 | Communities (`communities`) | Engagement | `partial` | Incomplete; do not plan production flows around it yet | `upstream-wwebjs` |
 | Call events and call controls (`calls`) | Calls | `partial` | call event exposed; call control APIs are not the focus | `upstream-wwebjs` |
 | Built-in HTTP/webhook surface (`http.gateway`) | Interface | `planned` | Optional compatibility HTTP gateway is a later-phase item; not shipped | `addition` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | Delivery | `not-provided` | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `addition` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | Delivery | `not-provided` | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `addition` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | Engine | `partial` | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `addition` |
 
 ## Upstream business logic vs what we add
@@ -130,7 +130,7 @@ Direct upstream lineage: the T1 base API is preserved and additions are listed s
 | Communities (`communities`) | Documented as incomplete | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | call event; limited controls | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### wa-js
@@ -158,7 +158,7 @@ Opt-in client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc rema
 | Communities (`communities`) | WPP.community.* | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | WPP.call.* | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### Baileys
@@ -186,7 +186,7 @@ Different engine: no browser, protocol-level. Signatures follow Baileys docs; no
 | Communities (`communities`) | Community APIs per Baileys docs | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | call events per Baileys docs | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### whatsmeow
@@ -214,7 +214,7 @@ Go runtime; docs-only mapping. Verify licence before reusing any code. Different
 | Communities (`communities`) | Community APIs (per upstream docs) | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | Call events (per upstream docs) | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### open-wa
@@ -242,7 +242,7 @@ HTTP/socket surface maps to methods on Client; no HTTP endpoint parity ships tod
 | Communities (`communities`) | Community endpoints (per open-wa docs) | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | — | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | HTTP API server + Socket client | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### astra-engine
@@ -270,7 +270,7 @@ Browser-automation philosophy matches; Python vs Node.js means no in-process com
 | Communities (`communities`) | — | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | — | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### aiowapy
@@ -298,7 +298,7 @@ Polls, channels and calls are explicitly not implemented upstream per its docs. 
 | Communities (`communities`) | — | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | — | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### waSocket
@@ -326,7 +326,7 @@ Pin the exact module path from pkg.go.dev; error categories are mapped, not exac
 | Communities (`communities`) | — | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | — | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### WaSP
@@ -354,7 +354,7 @@ No multi-engine switching and no Cloud API support in whatsapp-web-next; app-lev
 | Communities (`communities`) | — | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | — | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | Webhooks / event bus integration | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | Built-in queue, middleware and anti-ban config | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | Built-in queue, middleware and anti-ban config | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### camouchat-whatsapp
@@ -382,7 +382,7 @@ Closest conceptually to the planned wa-js facade because both rely on window.WPP
 | Communities (`communities`) | — | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | — | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | WA-JS (window.WPP) integration layer | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### OpenWA
@@ -410,7 +410,7 @@ Gateway product vs embedded library: no in-process compatibility. Own-service op
 | Communities (`communities`) | — | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | — | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | HTTP API gateway, API keys, TLS, health checks | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ### whatsmeow_flutter_bridge
@@ -438,7 +438,7 @@ Recommended integration is a Node.js backend service behind HTTPS/WebSocket; no 
 | Communities (`communities`) | — | Incomplete; do not plan production flows around it yet | `partial` |
 | Call events and call controls (`calls`) | — | call event exposed; call control APIs are not the focus | `partial` |
 | Built-in HTTP/webhook surface (`http.gateway`) | — | Optional compatibility HTTP gateway is a later-phase item; not shipped | `planned` |
-| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; offline ActionQueue serializes facade calls only | `not-provided` |
+| Built-in send queue, rate limiting or anti-ban (`queue.ratelimit`) | — | Design queues and send limits in your app; ActionQueue exists in the offline core but is not yet wired into the facade or Client methods | `not-provided` |
 | In-process wa-js (window.WPP) namespaces through client.wpp (`wa-js.facade`) | — | Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending | `partial` |
 
 ## Regenerating

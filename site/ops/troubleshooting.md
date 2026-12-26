@@ -18,7 +18,7 @@ contents of `.wwebjs_auth/` into an issue.
 | `npm audit` wants a downgrade            | Expected for `archiver`; read the advisory chain before applying                                                                                                                                                 |
 | QR event fires but login loops           | Session directory may be corrupted or reused by another process; one process per `userDataDir`                                                                                                                   |
 | `client.wpp.isAvailable` stays `false`   | `options.wpp.enabled` defaults to `false`; when enabled check the WhatsApp Web version range, bundle integrity, and `.wwebjs_cache/wa-js/active.json` failure marker. Loader/bridge failures keep wwebjs working |
-| `WppUnavailableError` from `client.wpp`  | Call made while the engine is disabled, not ready, or after a page generation change; wait for `ready` and check `client.wpp.isAvailable`                                                                        |
+| `WppUnavailableError` from `client.wpp`  | Call made while the engine is disabled, not attached (loader/bridge unavailable), or after a page generation change; check `client.wpp.isAvailable`                                                              |
 
 ## Browser recovery
 

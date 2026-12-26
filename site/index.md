@@ -65,13 +65,13 @@ Read the [compatibility model](/compat/) to see what each tier promises — and 
 
 ## What is upstream vs what we added
 
-| Area                                                                                           | Status                                                                              | Where                                               |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `whatsapp-web.js` API, structures, events and auth strategies                                  | Shipped — inherited                                                                 | [API reference](/api/) · [Events](/compat/events)   |
-| Migration guides, support tiers, generated business-logic API matrix                           | Shipped — our addition                                                              | [Migrate](/migrate/) · [Ecosystem API](/ecosystem/) |
-| Read-only auto-heal toolkit, plan validator, overlay registry, `compat:doctor`                 | Shipped — repo tooling (experimental, automation off)                               | [Auto-heal & PR radar](/contribute/compatibility)   |
-| `client.wpp` wa-js facade (`WaJsLoader`, `WppBridge`, `WppFacade`, `ActionQueue`, `WppErrors`) | Opt-in (`options.wpp.enabled: true`), unit-tested offline — live validation pending | [wa-js migration](/migrate/wa-js)                   |
-| Optional HTTP gateway and scheduled automation activation                                      | Planned — not shipped                                                               | [OpenWA interop](/migrate/openwa-gateway)           |
+| Area                                                                            | Status                                                                                                                      | Where                                               |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `whatsapp-web.js` API, structures, events and auth strategies                   | Shipped — inherited                                                                                                         | [API reference](/api/) · [Events](/compat/events)   |
+| Migration guides, support tiers, generated business-logic API matrix            | Shipped — our addition                                                                                                      | [Migrate](/migrate/) · [Ecosystem API](/ecosystem/) |
+| Read-only auto-heal toolkit, plan validator, overlay registry, `compat:doctor`  | Shipped — repo tooling (experimental, automation off)                                                                       | [Auto-heal & PR radar](/contribute/compatibility)   |
+| `client.wpp` wa-js facade (`WaJsLoader`, `WppBridge`, `WppFacade`, `WppErrors`) | Opt-in (`options.wpp.enabled: true`), unit-tested offline — live validation pending; offline `ActionQueue` is not wired yet | [wa-js migration](/migrate/wa-js)                   |
+| Optional HTTP gateway and scheduled automation activation                       | Planned — not shipped                                                                                                       | [OpenWA interop](/migrate/openwa-gateway)           |
 
 ## Documentation map
 

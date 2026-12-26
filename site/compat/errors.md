@@ -1,7 +1,7 @@
 # Errors
 
 ::: info Status
-The typed error classes, serialized `ActionQueue`, recursive `WppFacade` proxy, engine loader and page bridge are wired into `Client`. `client.wpp` always exists on a `Client` instance; by default `options.wpp.enabled` is `false`, so `client.wpp.isAvailable` stays `false` and calls reject with `WppUnavailableError`. Existing wwebjs operations still throw standard JavaScript `Error` objects. The wa-js path is offline-tested; live WhatsApp Web validation is still pending.
+The typed error classes, recursive `WppFacade` proxy, engine loader and page bridge are wired into `Client`. `client.wpp` always exists on a `Client` instance; by default `options.wpp.enabled` is `false`, so `client.wpp.isAvailable` stays `false` and calls reject with `WppUnavailableError`. Existing wwebjs operations still throw standard JavaScript `Error` objects. The wa-js path is offline-tested; live WhatsApp Web validation is still pending.
 :::
 
 ## What exists today
@@ -12,9 +12,10 @@ The typed error classes, serialized `ActionQueue`, recursive `WppFacade` proxy, 
   [Troubleshooting](/ops/troubleshooting).
 - `client.wpp.*` calls and bridge failures reject with the typed errors below,
   exported from the package root (`require('whatsapp-web-next')`).
-- Runtime modules: `src/core/WppErrors.js`, `src/core/ActionQueue.js`,
-  `src/core/WppFacade.js`, `src/util/WaJsLoader.js`, `src/util/WppBridge.js` and
-  `src/util/Injected/WppBridge.js`.
+- Runtime modules: `src/core/WppErrors.js`, `src/core/WppFacade.js`,
+  `src/util/WaJsLoader.js`, `src/util/WppBridge.js` and
+  `src/util/Injected/WppBridge.js`. The offline `src/core/ActionQueue.js` and
+  `src/core/IdentityNormalizer.js` are not yet wired into the facade or `Client`.
 
 ## Typed error classes
 
