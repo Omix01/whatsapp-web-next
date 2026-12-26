@@ -32,7 +32,8 @@ jobs:
                   node-version: '22'
 
             - name: Install dependencies
-              run: npm install
+              working-directory: .
+              run: npm ci --no-audit --no-fund
 
             - name: Run Updater
               run: ./update-version

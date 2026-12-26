@@ -18,7 +18,12 @@ function mdTable(headers, rows) {
         lines.push(
             '| ' +
                 row
-                    .map((c) => String(c ?? '').replace(/\|/g, '\\|'))
+                    .map((c) =>
+                        String(c ?? '')
+                            .replace(/\\/g, '\\\\')
+                            .replace(/\|/g, '\\|')
+                            .replace(/\r?\n/g, ' '),
+                    )
                     .join(' | ') +
                 ' |',
         );

@@ -55,6 +55,7 @@ function md(value) {
 
 function cell(value) {
     return md(value)
+        .replace(/\\/g, '\\\\')
         .replace(/\|/g, '\\|')
         .replace(/\r?\n/g, ' ');
 }

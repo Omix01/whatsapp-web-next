@@ -243,6 +243,17 @@ test('plan emits a PR draft for safe remaps and an issue for unexplained drift',
     assert.deepEqual(plan.ignoreListReview.ciOnly, []);
     assert.deepEqual(plan.ignoreListReview.runtimeOnly, []);
 });
+test('plan escapes backslashes and pipes in generated markdown tables', () => {
+    const report = classify(fixtureAudit(), fixtureModel());
+    report.remaps[0].from = 'WAWeb\\Old|X';
+    report.remaps[0].to = 'WAWeb\\New';
+    report.blocking[0].note = 'back\\slash|pipe\nnext line';
+    const plan = buildPlan(report, fixtureModel());
+    assert.ok(plan.prDraft.body.includes('WAWeb\\\\Old\\|X'));
+    assert.ok(
+        plan.issueDrafts[0].body.includes('back\\\\slash\\|pipe next line'),
+    );
+});
 
 test('explained drift only produces exit code 0 and no drafts', () => {
     const audit = fixtureAudit();
