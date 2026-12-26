@@ -610,9 +610,16 @@ class Client extends EventEmitter {
         if (this._profileClaim && this._profileClaim.key === key) {
             return false;
         }
-        this._releaseProfileClaim();
         const token = claimProfile(userDataDir, 'Client');
+        const previous = this._profileClaim;
         this._profileClaim = { dir: userDataDir, key, token };
+        if (previous) {
+            try {
+                releaseProfileClaim(previous.dir, previous.token);
+            } catch (ignoredError) {
+                // Keep the newly acquired claim even if the old release fails.
+            }
+        }
         return true;
     }
 

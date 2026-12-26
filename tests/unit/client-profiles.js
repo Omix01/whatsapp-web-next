@@ -10,14 +10,25 @@ const LocalAuth = require('../../src/authStrategies/LocalAuth');
 const NoAuth = require('../../src/authStrategies/NoAuth');
 const {
     ProfileError,
+    claimProfile,
     getProfileInUse,
     isProfileInUse,
+    releaseProfileClaim,
     resetProfileClaims,
 } = require('../../src/util/ProfileLocks');
 
 async function capture(promise) {
     try {
         await promise;
+        return null;
+    } catch (error) {
+        return error;
+    }
+}
+
+function captureSync(fn) {
+    try {
+        fn();
         return null;
     } catch (error) {
         return error;
@@ -322,5 +333,55 @@ describe('Client profile lifecycle wiring', function () {
 
         expect(connectCalls).to.equal(1);
         expect(client._profileClaim).to.equal(null);
+    });
+
+    it('releases the profile claim across repeated initialize and destroy cycles', async function () {
+        const profileDir = path.join(root, 'session-work');
+        let launches = 0;
+        const fakePuppeteer = {
+            launch: async () => {
+                launches += 1;
+                return createFakeBrowser();
+            },
+        };
+        for (let cycle = 0; cycle < 15; cycle += 1) {
+            const client = createProfileClient(
+                fakePuppeteer,
+                new LocalAuth({ clientId: 'work', dataPath: root }),
+                { puppeteer: { executablePath: 'fake-chrome' } },
+            );
+            await client.initialize();
+            expect(isProfileInUse(profileDir)).to.equal(true);
+            await client.destroy();
+            expect(isProfileInUse(profileDir)).to.equal(false);
+            expect(getProfileInUse(profileDir)).to.equal(null);
+        }
+        expect(launches).to.equal(15);
+    });
+
+    it('keeps its current claim when switching to a busy profile fails', function () {
+        const workDir = path.join(root, 'session-work');
+        const busyDir = path.join(root, 'session-busy');
+        const otherClaim = claimProfile(busyDir, 'Other');
+        const client = createProfileClient(
+            { launch: async () => createFakeBrowser() },
+            new NoAuth(),
+            {},
+        );
+        try {
+            expect(client._claimProfile(workDir)).to.equal(true);
+            const error = captureSync(() => client._claimProfile(busyDir));
+
+            expect(error).to.be.instanceOf(ProfileError);
+            expect(error.code).to.equal('PROFILE_IN_USE');
+            expect(client._profileClaim.dir).to.equal(workDir);
+            expect(isProfileInUse(workDir)).to.equal(true);
+            expect(getProfileInUse(workDir).owner).to.equal('Client');
+        } finally {
+            client._releaseProfileClaim();
+            releaseProfileClaim(busyDir, otherClaim);
+        }
+        expect(isProfileInUse(workDir)).to.equal(false);
+        expect(isProfileInUse(busyDir)).to.equal(false);
     });
 });

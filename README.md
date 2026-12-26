@@ -246,6 +246,7 @@ Contributions are welcome — code, tests, documentation, and reproducible bug r
 - Bugs: [open a bug report][new-issue]
 - Features and design questions: [start a Discussion][discussions]
 - Security-sensitive reports: follow the [Security Policy](.github/SECURITY.md) and use GitHub private vulnerability reporting instead of a public issue.
+- Before pushing, run `npm run self-check` (syntax checks, lint/format, types, leak-checked unit tests, compat tests, docs checks and the documentation build).
 - Docs and ecosystem mappings: run `npm run docs:check` and `npm run ecosystem:check` before opening a PR.
 
 We aim to triage new issues within **3 business days** and to give every pull request an initial review within **5 business days**.

@@ -40,8 +40,9 @@ respond.
 4. Run the checks locally:
 
     ```sh
-    npm run check   # ESLint + Prettier (same check CI runs)
-    npm test        # integration suite, requires a live test session
+    npm run self-check   # full offline self-verification gate
+    npm run check        # ESLint + Prettier (same check CI runs)
+    npm test             # integration suite, requires a live test session
     ```
 
 5. Open a pull request against `main`.

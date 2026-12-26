@@ -5,8 +5,8 @@
     "main": "./index.js",
     "typings": "./index.d.ts",
     "scripts": {
-        "test": "mocha tests --recursive --timeout 5000",
-        "test:unit": "mocha tests/unit --timeout 5000",
+        "test": "mocha tests --recursive --timeout 5000 --require ./tools/test/mocha-browser-globals.cjs --check-leaks --forbid-only --forbid-pending",
+        "test:unit": "mocha tests/unit --timeout 5000 --require ./tools/test/mocha-browser-globals.cjs --check-leaks --forbid-only --forbid-pending",
         "test-single": "mocha",
         "shell": "node --experimental-repl-await ./tools/shell.js",
         "generate-docs": "node -e \"require('node:fs').mkdirSync('site/public/api',{recursive:true})\" && npx jsdoc --configure tools/docs/jsdoc.json --verbose",
@@ -29,6 +29,8 @@
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "check": "npm run lint && npm run format:check",
+        "self-check": "node tools/self-check.mjs",
+        "verify": "npm run self-check",
         "prepare": "is-ci || husky"
     },
     "repository": {

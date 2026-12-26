@@ -497,6 +497,14 @@ describe('core Watchdog', function () {
         let evaluated;
         const page = {
             async evaluate(fn) {
+                const hadWindow = Object.prototype.hasOwnProperty.call(
+                    global,
+                    'window',
+                );
+                const hadLocation = Object.prototype.hasOwnProperty.call(
+                    global,
+                    'location',
+                );
                 const previousWindow = global.window;
                 const previousLocation = global.location;
                 global.window = {
@@ -520,8 +528,10 @@ describe('core Watchdog', function () {
                 try {
                     evaluated = await fn();
                 } finally {
-                    global.window = previousWindow;
-                    global.location = previousLocation;
+                    if (hadWindow) global.window = previousWindow;
+                    else delete global.window;
+                    if (hadLocation) global.location = previousLocation;
+                    else delete global.location;
                 }
                 return evaluated;
             },
