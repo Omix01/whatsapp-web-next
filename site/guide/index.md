@@ -58,6 +58,21 @@ Sessions are persisted with an auth strategy: `LocalAuth` (filesystem),
 `RemoteAuth` (remote store, requires the optional `archiver` dependency) or
 `NoAuth`.
 
+### Lifecycle and cleanup
+
+`client.initialize()` is single-flight: a second call rejects while
+initialization is still running, and a connected client must call `destroy()`
+or `logout()` before initializing again. If initialization fails after the
+browser launches, the client closes the browser, destroys the auth strategy,
+detaches page listeners and releases its profile claim before rethrowing the
+error.
+
+Call `client.destroy()` or `client.logout()` when finished. Both clear timers,
+detach page listeners, abort a pending injection, dispose the optional wa-js
+bridge and release the profile claim, so the same `Client` can be initialized
+again. Re-injection reuses per-page binding checks instead of re-querying every
+callback on each navigation.
+
 ## Multiple accounts and profiles
 
 `ProfileManager` runs several accounts side by side, each in its own Chrome

@@ -106,6 +106,7 @@ describe('Client web version cache listeners', function () {
 
         expect(page.listeners('request')).to.have.length(0);
         expect(page.listeners('response')).to.have.length(1);
+        expect(page.interception).to.equal(false);
         expect(client.currentIndexHtml).to.equal(null);
 
         await client._webVersionCacheListener.handler({
@@ -211,5 +212,84 @@ describe('Client web version cache listeners', function () {
         expect(fs.existsSync(path.join(cacheDir, '2.3000.1.html'))).to.equal(
             false,
         );
+    });
+
+    it('ignores stale cache handlers after they are replaced', async function () {
+        fs.writeFileSync(
+            path.join(cacheDir, 'cached.html'),
+            '<html>cached</html>',
+        );
+        const client = createClient('cached');
+        await client.initWebVersionCache();
+        const staleRequestHandler = client._webVersionCacheListener.handler;
+
+        client.options.webVersion = 'missing';
+        await client.initWebVersionCache();
+        let responded = 0;
+        let continued = 0;
+        let threw = false;
+        try {
+            await staleRequestHandler({
+                url: () => WhatsWebURL,
+                respond: async () => {
+                    responded += 1;
+                },
+                continue: async () => {
+                    continued += 1;
+                },
+            });
+        } catch (ignoredError) {
+            threw = true;
+        }
+
+        expect(threw).to.equal(false);
+        expect(responded).to.equal(0);
+        expect(continued).to.equal(0);
+    });
+
+    it('contains async request and response failures from closed pages', async function () {
+        fs.writeFileSync(
+            path.join(cacheDir, 'cached.html'),
+            '<html>cached</html>',
+        );
+        const client = createClient('cached');
+        await client.initWebVersionCache();
+        const requestHandler = client._webVersionCacheListener.handler;
+
+        let threw = false;
+        try {
+            await requestHandler({
+                url: () => WhatsWebURL,
+                respond: async () => {
+                    throw new Error('page closed');
+                },
+            });
+            await requestHandler({
+                url: () => 'https://example.invalid/',
+                continue: async () => {
+                    throw new Error('page closed');
+                },
+            });
+        } catch (ignoredError) {
+            threw = true;
+        }
+        expect(threw).to.equal(false);
+
+        client.options.webVersion = 'missing';
+        await client.initWebVersionCache();
+        const responseHandler = client._webVersionCacheListener.handler;
+        try {
+            await responseHandler({
+                ok: () => true,
+                url: () => WhatsWebURL,
+                text: async () => {
+                    throw new Error('page closed');
+                },
+            });
+        } catch (ignoredError) {
+            threw = true;
+        }
+        expect(threw).to.equal(false);
+        expect(client.currentIndexHtml).to.equal(null);
     });
 });

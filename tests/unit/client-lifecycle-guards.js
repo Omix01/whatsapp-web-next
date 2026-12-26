@@ -162,4 +162,76 @@ describe('Client lifecycle guards', function () {
 
         expect(client._takeoverTimer).to.equal(null);
     });
+
+    it('rejects concurrent initialize calls without starting a second run', async function () {
+        const client = new Client();
+        let release;
+        let starts = 0;
+        client._initialize = () => {
+            starts += 1;
+            return new Promise((resolve) => {
+                release = resolve;
+            });
+        };
+
+        const first = client.initialize();
+        let error;
+        try {
+            await client.initialize();
+        } catch (caught) {
+            error = caught;
+        }
+
+        expect(error).to.be.an('error');
+        expect(error.message).to.equal(
+            'Client initialization is already in progress.',
+        );
+        expect(starts).to.equal(1);
+        expect(client._initPromise).to.not.equal(null);
+
+        release();
+        await first;
+        expect(client._initPromise).to.equal(null);
+    });
+
+    it('detaches the framenavigated listener on destroy', async function () {
+        const client = new Client();
+        const page = new FakePage();
+        client.pupPage = page;
+        client._registerFramenavigatedHandler();
+        expect(page.listenerCount('framenavigated')).to.equal(1);
+
+        await client.destroy();
+
+        expect(page.listenerCount('framenavigated')).to.equal(0);
+        expect(client._framenavigatedListener).to.equal(null);
+        expect(client._framenavigatedRegistered).to.equal(false);
+    });
+
+    it('ignores late navigations when the page cannot remove listeners', async function () {
+        const client = new Client();
+        let handler;
+        const page = {
+            on(event, fn) {
+                if (event === 'framenavigated') handler = fn;
+            },
+            evaluate: async () => true,
+        };
+        let injects = 0;
+        client.inject = async () => {
+            injects += 1;
+        };
+        client.pupPage = page;
+
+        client._registerFramenavigatedHandler();
+        expect(handler).to.be.a('function');
+        await client.destroy();
+        expect(client._framenavigatedListener).to.equal(null);
+
+        await handler({
+            parentFrame: () => null,
+            url: () => 'https://web.whatsapp.com/',
+        });
+        expect(injects).to.equal(0);
+    });
 });

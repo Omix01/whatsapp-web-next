@@ -34,7 +34,11 @@ const {
     ScheduledEvent,
 } = require('./structures');
 const NoAuth = require('./authStrategies/NoAuth');
-const { exposeFunctionIfAbsent, launchBrowser } = require('./util/Puppeteer');
+const {
+    exposeFunctionIfAbsent,
+    launchBrowser,
+    prefetchExposedFunctions,
+} = require('./util/Puppeteer');
 const { CoreEngine } = require('./core/CoreEngine');
 const { createWppFacade } = require('./core/WppFacade');
 const { WppBridge } = require('./util/WppBridge');
@@ -128,6 +132,11 @@ class Client extends EventEmitter {
         this._qrLoadingListener = null;
         this._takeoverTimer = null;
         this._profileClaim = null;
+        this._initPromise = null;
+        this._injectAbort = null;
+        this._framenavigatedRegistered = false;
+        this._framenavigatedListener = null;
+        this._webVersionCacheListener = null;
 
         Util.setFfmpegPath(this.options.ffmpegPath);
     }
@@ -231,6 +240,13 @@ class Client extends EventEmitter {
                     throw 'auth timeout';
                 });
             if (abort.signal.aborted) return;
+            await prefetchExposedFunctions(this.pupPage, [
+                'onQRChangedEvent',
+                'onAuthAppStateChangedEvent',
+                'onAppStateHasSyncedEvent',
+                'onOfflineProgressUpdateEvent',
+                'onLogoutEvent',
+            ]);
             await this.setDeviceName(
                 this.options.deviceName,
                 this.options.browserName,
@@ -276,7 +292,7 @@ class Client extends EventEmitter {
                     await this.destroy();
                     if (restart) {
                         // session restore failed so try again but without session to force new authentication
-                        return this.initialize();
+                        return this._initialize();
                     }
                     return;
                 }
@@ -641,44 +657,73 @@ class Client extends EventEmitter {
 
     /**
      * Sets up events and requirements, kicks off authentication request
+     * @returns {Promise<void>}
      */
     async initialize() {
+        if (this._initPromise) {
+            throw new Error('Client initialization is already in progress.');
+        }
+        if (
+            this.pupBrowser &&
+            typeof this.pupBrowser.isConnected === 'function' &&
+            this.pupBrowser.isConnected()
+        ) {
+            throw new Error(
+                'Client is already initialized. Call destroy() before initializing again.',
+            );
+        }
+        const promise = this._initialize();
+        this._initPromise = promise;
+        try {
+            return await promise;
+        } finally {
+            if (this._initPromise === promise) this._initPromise = null;
+        }
+    }
+
+    async _initialize() {
+        // Drop any references/listeners from a previous disconnected browser
+        // before launching a new one.
+        this._detachFramenavigatedListener();
+        await this._detachWebVersionCacheListener();
+        if (this._injectAbort) {
+            this._injectAbort.abort();
+            this._injectAbort = null;
+        }
+        this.pupBrowser = null;
+        this.pupPage = null;
+        this.currentIndexHtml = null;
+        this.lastLoggedOut = false;
+
         if (this._core) {
             this._core.bumpGeneration();
             this._core.setStatus('initializing');
         }
         if (this._wppBridge) this._wppBridge.beginGeneration();
-        let /**
-             * @type {puppeteer.Browser}
-             */
-            browser,
-            /**
-             * @type {puppeteer.Page}
-             */
-            page;
+        let browser;
+        let page;
+        try {
+            await this.authStrategy.beforeBrowserInitialized();
 
-        await this.authStrategy.beforeBrowserInitialized();
+            const puppeteerOpts = this.options.puppeteer;
+            if (
+                puppeteerOpts &&
+                (puppeteerOpts.browserWSEndpoint || puppeteerOpts.browserURL)
+            ) {
+                browser = await puppeteer.connect(puppeteerOpts);
+                page = await browser.newPage();
+            } else {
+                const userDataDir =
+                    puppeteerOpts &&
+                    typeof puppeteerOpts.userDataDir === 'string'
+                        ? puppeteerOpts.userDataDir
+                        : null;
+                const lifecycle = new BrowserLifecycle({
+                    userDataDir: userDataDir || undefined,
+                });
 
-        const puppeteerOpts = this.options.puppeteer;
-        if (
-            puppeteerOpts &&
-            (puppeteerOpts.browserWSEndpoint || puppeteerOpts.browserURL)
-        ) {
-            browser = await puppeteer.connect(puppeteerOpts);
-            page = await browser.newPage();
-        } else {
-            const userDataDir =
-                puppeteerOpts && typeof puppeteerOpts.userDataDir === 'string'
-                    ? puppeteerOpts.userDataDir
-                    : null;
-            const lifecycle = new BrowserLifecycle({
-                userDataDir: userDataDir || undefined,
-            });
-            let freshClaim = false;
-            let launched = false;
-            try {
                 if (userDataDir) {
-                    freshClaim = this._claimProfile(userDataDir);
+                    this._claimProfile(userDataDir);
                     // Recover from a crashed browser's stale lock files before
                     // Chromium refuses the profile. A lock held by a live
                     // process on this host is reported instead.
@@ -699,73 +744,158 @@ class Client extends EventEmitter {
                     ...puppeteerOpts,
                     args: lifecycle.buildLaunchArgs(browserArgs),
                 });
-                launched = true;
-            } catch (error) {
-                if (freshClaim && !launched) this._releaseProfileClaim();
-                throw error;
+                page = (await browser.pages())[0];
             }
-            page = (await browser.pages())[0];
+
+            if (this.options.proxyAuthentication !== undefined) {
+                await page.authenticate(this.options.proxyAuthentication);
+            }
+            if (this.options.userAgent !== false) {
+                await page.setUserAgent(this.options.userAgent);
+            }
+            if (this.options.bypassCSP) await page.setBypassCSP(true);
+
+            this.pupBrowser = browser;
+            this.pupPage = page;
+
+            await this.authStrategy.afterBrowserInitialized();
+            await this.initWebVersionCache();
+
+            if (this.options.evalOnNewDoc !== undefined) {
+                await page.evaluateOnNewDocument(this.options.evalOnNewDoc);
+            }
+
+            await page.goto(WhatsWebURL, {
+                waitUntil: 'load',
+                timeout: 0,
+                referer: 'https://whatsapp.com/',
+            });
+
+            // Register framenavigated BEFORE inject so that if navigation
+            // interrupts inject, the handler triggers a fresh inject.
+            this._registerFramenavigatedHandler();
+
+            await this.inject();
+        } catch (error) {
+            await this._cleanupFailedInitialize(browser);
+            throw error;
         }
+    }
 
-        if (this.options.proxyAuthentication !== undefined) {
-            await page.authenticate(this.options.proxyAuthentication);
+    async _cleanupFailedInitialize(browser) {
+        this._clearTakeoverTimer();
+        this._clearQrLoadingListener();
+        this._detachFramenavigatedListener();
+        await this._detachWebVersionCacheListener();
+        if (this._injectAbort) {
+            const abort = this._injectAbort;
+            this._injectAbort = null;
+            abort.abort();
         }
-        if (this.options.userAgent !== false) {
-            await page.setUserAgent(this.options.userAgent);
+        this.pupBrowser = null;
+        this.pupPage = null;
+        this.currentIndexHtml = null;
+        this.lastLoggedOut = false;
+
+        try {
+            if (
+                browser &&
+                (typeof browser.isConnected !== 'function' ||
+                    browser.isConnected())
+            ) {
+                await browser.close();
+            }
+        } catch (ignoredError) {
+            // Keep the initialization error as the reported failure.
         }
-        if (this.options.bypassCSP) await page.setBypassCSP(true);
-
-        this.pupBrowser = browser;
-        this.pupPage = page;
-
-        await this.authStrategy.afterBrowserInitialized();
-        await this.initWebVersionCache();
-
-        if (this.options.evalOnNewDoc !== undefined) {
-            await page.evaluateOnNewDocument(this.options.evalOnNewDoc);
+        try {
+            if (this._wppBridge) await this._wppBridge.dispose();
+        } catch (ignoredError) {
+            // Bridge cleanup must not mask the initialization error.
         }
+        try {
+            if (
+                this.authStrategy &&
+                typeof this.authStrategy.destroy === 'function'
+            ) {
+                await this.authStrategy.destroy();
+            }
+        } catch (ignoredError) {
+            // Auth cleanup must not mask the initialization error.
+        }
+        this._releaseProfileClaim();
+    }
 
-        await page.goto(WhatsWebURL, {
-            waitUntil: 'load',
-            timeout: 0,
-            referer: 'https://whatsapp.com/',
-        });
+    _clearTakeoverTimer() {
+        if (this._takeoverTimer) {
+            clearTimeout(this._takeoverTimer);
+            this._takeoverTimer = null;
+        }
+    }
 
-        // Register framenavigated BEFORE inject so that if navigation
-        // interrupts inject, the handler triggers a fresh inject.
-        this._registerFramenavigatedHandler();
+    _clearQrLoadingListener() {
+        if (this._qrLoadingListener && typeof this.off === 'function') {
+            this.off(Events.LOADING_SCREEN, this._qrLoadingListener);
+        }
+        this._qrLoadingListener = null;
+    }
 
-        await this.inject();
+    _detachFramenavigatedListener() {
+        const listener = this._framenavigatedListener;
+        this._framenavigatedRegistered = false;
+        if (!listener) return;
+        this._framenavigatedListener = null;
+        const { page, handler } = listener;
+        if (!page) return;
+        if (typeof page.off === 'function') {
+            page.off('framenavigated', handler);
+        } else if (typeof page.removeListener === 'function') {
+            page.removeListener('framenavigated', handler);
+        }
     }
 
     _registerFramenavigatedHandler() {
-        if (this._framenavigatedRegistered) return;
-        this._framenavigatedRegistered = true;
+        if (this._framenavigatedRegistered && this._framenavigatedListener) {
+            return;
+        }
+        this._detachFramenavigatedListener();
+        const page = this.pupPage;
+        if (!page || typeof page.on !== 'function') return;
 
-        this.pupPage.on('framenavigated', async (frame) => {
-            if (frame.parentFrame() !== null) return;
+        const handler = async (frame) => {
+            if (this.pupPage !== page) return;
+            try {
+                if (frame.parentFrame() !== null) return;
 
-            const isLogout =
-                frame.url().includes('post_logout=1') || this.lastLoggedOut;
+                const isLogout =
+                    frame.url().includes('post_logout=1') || this.lastLoggedOut;
 
-            if (isLogout) {
-                this._emitEvent(Events.DISCONNECTED, 'LOGOUT');
-                await this.authStrategy.logout();
-                await this.authStrategy.beforeBrowserInitialized();
-                await this.authStrategy.afterBrowserInitialized();
-                this.lastLoggedOut = false;
+                if (isLogout) {
+                    this._emitEvent(Events.DISCONNECTED, 'LOGOUT');
+                    await this.authStrategy.logout();
+                    await this.authStrategy.beforeBrowserInitialized();
+                    await this.authStrategy.afterBrowserInitialized();
+                    this.lastLoggedOut = false;
+                }
+
+                if (this.pupPage !== page) return;
+                const storeAvailable = await page.evaluate(() => {
+                    return typeof window.WWebJS !== 'undefined';
+                });
+                if (this.pupPage !== page) return;
+
+                if (!isLogout && storeAvailable) return;
+
+                if (this._core) this._core.bumpGeneration();
+                if (this._wppBridge) this._wppBridge.beginGeneration();
+                await this.inject();
+            } catch (ignoredError) {
+                // Navigation can close or replace the page mid-handler.
             }
-
-            const storeAvailable = await this.pupPage.evaluate(() => {
-                return typeof window.WWebJS !== 'undefined';
-            });
-
-            if (!isLogout && storeAvailable) return;
-
-            if (this._core) this._core.bumpGeneration();
-            if (this._wppBridge) this._wppBridge.beginGeneration();
-            await this.inject();
-        });
+        };
+        this._framenavigatedRegistered = true;
+        this._framenavigatedListener = { page, handler };
+        page.on('framenavigated', handler);
     }
 
     /**
@@ -857,6 +987,25 @@ class Client extends EventEmitter {
      * @property {boolean} reinject is this a reinject?
      */
     async attachEventListeners() {
+        await prefetchExposedFunctions(this.pupPage, [
+            'onAddMessageEvent',
+            'onChangeMessageTypeEvent',
+            'onChangeMessageEvent',
+            'onRemoveMessageEvent',
+            'onMessageAckEvent',
+            'onChatUnreadCountEvent',
+            'onMessageMediaUploadedEvent',
+            'onAppStateChangedEvent',
+            'onBatteryStateChangedEvent',
+            'onIncomingCall',
+            'onReaction',
+            'onRemoveChatEvent',
+            'onArchiveChatEvent',
+            'onEditMessageEvent',
+            'onAddMessageCiphertextEvent',
+            'onCiphertextFailedEvent',
+            'onPollVoteEvent',
+        ]);
         await exposeFunctionIfAbsent(
             this.pupPage,
             'onAddMessageEvent',
@@ -1542,7 +1691,7 @@ class Client extends EventEmitter {
         });
     }
 
-    _detachWebVersionCacheListener() {
+    async _detachWebVersionCacheListener() {
         const listener = this._webVersionCacheListener;
         if (!listener) return;
         this._webVersionCacheListener = null;
@@ -1551,6 +1700,17 @@ class Client extends EventEmitter {
             page.off(event, handler);
         } else if (page && typeof page.removeListener === 'function') {
             page.removeListener(event, handler);
+        }
+        if (
+            event === 'request' &&
+            page &&
+            typeof page.setRequestInterception === 'function'
+        ) {
+            try {
+                await page.setRequestInterception(false);
+            } catch (ignoredError) {
+                // Page may already be closed or replaced.
+            }
         }
     }
 
@@ -1568,7 +1728,8 @@ class Client extends EventEmitter {
     }
 
     async initWebVersionCache() {
-        this._detachWebVersionCacheListener();
+        await this._detachWebVersionCacheListener();
+        this.currentIndexHtml = null;
 
         const webCacheConfig = this.options.webVersionCache || {
             type: 'none',
@@ -1586,14 +1747,26 @@ class Client extends EventEmitter {
             const page = this.pupPage;
             await page.setRequestInterception(true);
             const handler = async (req) => {
-                if (req.url() === WhatsWebURL) {
-                    req.respond({
-                        status: 200,
-                        contentType: 'text/html',
-                        body: versionContent,
-                    });
-                } else {
-                    req.continue();
+                const listener = this._webVersionCacheListener;
+                if (
+                    this.pupPage !== page ||
+                    !listener ||
+                    listener.handler !== handler
+                ) {
+                    return;
+                }
+                try {
+                    if (req.url() === WhatsWebURL) {
+                        await req.respond({
+                            status: 200,
+                            contentType: 'text/html',
+                            body: versionContent,
+                        });
+                    } else {
+                        await req.continue();
+                    }
+                } catch (ignoredError) {
+                    // Page may close or finish the request before interception.
                 }
             };
             this._webVersionCacheListener = {
@@ -1605,9 +1778,23 @@ class Client extends EventEmitter {
         } else {
             const page = this.pupPage;
             const handler = async (res) => {
-                if (res.ok() && res.url() === WhatsWebURL) {
-                    const indexHtml = await res.text();
-                    this.currentIndexHtml = indexHtml;
+                const listener = this._webVersionCacheListener;
+                if (
+                    this.pupPage !== page ||
+                    !listener ||
+                    listener.handler !== handler
+                ) {
+                    return;
+                }
+                try {
+                    if (res.ok() && res.url() === WhatsWebURL) {
+                        const indexHtml = await res.text();
+                        if (this.pupPage === page) {
+                            this.currentIndexHtml = indexHtml;
+                        }
+                    }
+                } catch (ignoredError) {
+                    // Page may close before the response body is read.
                 }
             };
             this._webVersionCacheListener = {
@@ -1624,32 +1811,51 @@ class Client extends EventEmitter {
      */
     async destroy() {
         if (this._core) this._core.destroy();
-        if (this._takeoverTimer) {
-            clearTimeout(this._takeoverTimer);
-            this._takeoverTimer = null;
+        this._clearTakeoverTimer();
+        this._clearQrLoadingListener();
+        this._detachFramenavigatedListener();
+        await this._detachWebVersionCacheListener();
+        if (this._injectAbort) {
+            const abort = this._injectAbort;
+            this._injectAbort = null;
+            abort.abort();
         }
-        if (this._qrLoadingListener && typeof this.off === 'function') {
-            this.off(Events.LOADING_SCREEN, this._qrLoadingListener);
-            this._qrLoadingListener = null;
-        }
+
+        let failure = null;
         try {
             if (this._wppBridge) await this._wppBridge.dispose();
-            if (this._injectAbort) this._injectAbort.abort();
-            this._framenavigatedRegistered = false;
-            this._detachWebVersionCacheListener();
+        } catch (error) {
+            failure = error;
+        }
 
-            const browser = this.pupBrowser;
-            const isConnected = browser?.isConnected?.();
-            if (isConnected) {
+        const browser = this.pupBrowser;
+        this.pupBrowser = null;
+        this.pupPage = null;
+        this.currentIndexHtml = null;
+        this.lastLoggedOut = false;
+        try {
+            if (
+                browser &&
+                (typeof browser.isConnected !== 'function' ||
+                    browser.isConnected())
+            ) {
                 await browser.close();
             }
-        } finally {
-            try {
-                await this.authStrategy.destroy();
-            } finally {
-                this._releaseProfileClaim();
-            }
+        } catch (error) {
+            if (!failure) failure = error;
         }
+        try {
+            if (
+                this.authStrategy &&
+                typeof this.authStrategy.destroy === 'function'
+            ) {
+                await this.authStrategy.destroy();
+            }
+        } catch (error) {
+            if (!failure) failure = error;
+        }
+        this._releaseProfileClaim();
+        if (failure) throw failure;
     }
 
     /**
@@ -1661,22 +1867,51 @@ class Client extends EventEmitter {
                 .require('WAWebBackendEventBus')
                 .BackendEventBus.triggerLogout();
         });
+
+        let failure = null;
+        const browser = this.pupBrowser;
         try {
-            await this.pupBrowser.close();
+            await browser.close();
 
             let maxDelay = 0;
-            while (this.pupBrowser.isConnected() && maxDelay < 10) {
+            while (
+                typeof browser.isConnected === 'function' &&
+                browser.isConnected() &&
+                maxDelay < 10
+            ) {
                 // waits a maximum of 1 second before calling the AuthStrategy
                 await new Promise((resolve) => setTimeout(resolve, 100));
                 maxDelay++;
             }
-        } finally {
-            try {
-                await this.authStrategy.logout();
-            } finally {
-                this._releaseProfileClaim();
-            }
+        } catch (error) {
+            failure = error;
         }
+
+        this._clearTakeoverTimer();
+        this._clearQrLoadingListener();
+        this._detachFramenavigatedListener();
+        await this._detachWebVersionCacheListener();
+        if (this._injectAbort) {
+            const abort = this._injectAbort;
+            this._injectAbort = null;
+            abort.abort();
+        }
+        this.pupBrowser = null;
+        this.pupPage = null;
+        this.currentIndexHtml = null;
+        this.lastLoggedOut = false;
+        try {
+            if (this._wppBridge) await this._wppBridge.dispose();
+        } catch (error) {
+            if (!failure) failure = error;
+        }
+        try {
+            await this.authStrategy.logout();
+        } catch (error) {
+            if (!failure) failure = error;
+        }
+        this._releaseProfileClaim();
+        if (failure) throw failure;
     }
 
     /**

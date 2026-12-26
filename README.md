@@ -108,6 +108,20 @@ new Client({
 
 By default the client does not override the browser's User-Agent (`options.userAgent` is `false`), so `navigator.userAgent`, Client Hints and the Worker realm stay consistent with the installed browser. Pass a string only when a site explicitly requires one. The launcher also keeps Chrome's default history-state rate limit by ignoring Puppeteer's `--disable-ipc-flooding-protection` flag; custom `ignoreDefaultArgs` arrays are merged with it unless set to `true`. For a regular headed browser, set `puppeteer: { headless: false }`.
 
+### Lifecycle and cleanup
+
+`client.initialize()` is single-flight: a second call rejects while initialization
+is still running, and a connected client must call `destroy()` or `logout()`
+before initializing again. If initialization fails after the browser launches,
+the client closes the browser, destroys the auth strategy, detaches page
+listeners and releases its profile claim before rethrowing the error.
+
+Call `client.destroy()` or `client.logout()` when finished. Both clear timers,
+detach page listeners, abort a pending injection, dispose the optional wa-js
+bridge and release the profile claim, so the same `Client` can be initialized
+again. Re-injection reuses per-page binding checks instead of re-querying every
+callback on each navigation.
+
 ## Multiple accounts and browser profiles
 
 Use `ProfileManager` to run several WhatsApp accounts side by side, each in its

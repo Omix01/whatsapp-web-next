@@ -209,6 +209,84 @@ describe('Client profile lifecycle wiring', function () {
         expect(isProfileInUse(profileDir)).to.equal(false);
     });
 
+    it('closes the browser and releases resources when initialization fails after launch', async function () {
+        const profileDir = path.join(root, 'session-work');
+        fs.mkdirSync(profileDir);
+        const page = new FakePage();
+        const browser = createFakeBrowser(page);
+        const close = browser.close;
+        let closes = 0;
+        browser.close = async () => {
+            closes += 1;
+            await close();
+        };
+        const auth = new LocalAuth({ clientId: 'work', dataPath: root });
+        const destroy = auth.destroy.bind(auth);
+        let destroyed = 0;
+        auth.destroy = async () => {
+            destroyed += 1;
+            await destroy();
+        };
+        const client = createProfileClient(
+            { launch: async () => browser },
+            auth,
+            { puppeteer: { executablePath: 'fake-chrome' } },
+        );
+        client.inject = async () => {
+            throw new Error('inject failed');
+        };
+
+        const error = await capture(client.initialize());
+
+        expect(error).to.be.instanceOf(Error);
+        expect(error.message).to.equal('inject failed');
+        expect(closes).to.equal(1);
+        expect(destroyed).to.equal(1);
+        expect(page.listenerCount('framenavigated')).to.equal(0);
+        expect(client.pupBrowser).to.equal(null);
+        expect(client.pupPage).to.equal(null);
+        expect(client._framenavigatedListener).to.equal(null);
+        expect(client._framenavigatedRegistered).to.equal(false);
+        expect(client._wppBridge.unavailableReason).to.equal('disposed');
+        expect(isProfileInUse(profileDir)).to.equal(false);
+    });
+
+    it('rejects duplicate initialize while connected and allows it after destroy', async function () {
+        const profileDir = path.join(root, 'session-work');
+        let launches = 0;
+        const fakePuppeteer = {
+            launch: async () => {
+                launches += 1;
+                return createFakeBrowser();
+            },
+        };
+        const client = createProfileClient(
+            fakePuppeteer,
+            new LocalAuth({ clientId: 'work', dataPath: root }),
+            { puppeteer: { executablePath: 'fake-chrome' } },
+        );
+
+        await client.initialize();
+        const error = await capture(client.initialize());
+
+        expect(error).to.be.instanceOf(Error);
+        expect(error.message).to.equal(
+            'Client is already initialized. Call destroy() before initializing again.',
+        );
+        expect(launches).to.equal(1);
+        expect(isProfileInUse(profileDir)).to.equal(true);
+
+        await client.destroy();
+        expect(isProfileInUse(profileDir)).to.equal(false);
+
+        await client.initialize();
+        expect(launches).to.equal(2);
+        expect(isProfileInUse(profileDir)).to.equal(true);
+
+        await client.destroy();
+        expect(isProfileInUse(profileDir)).to.equal(false);
+    });
+
     it('rejects a second client on the same profile before launching it', async function () {
         const profileDir = path.join(root, 'session-work');
         let launches = 0;

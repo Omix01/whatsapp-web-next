@@ -8,26 +8,72 @@ const MISSING_BROWSER_MESSAGE =
 
 const VERSION_DIRECTORY = /^(?:linux|linux_arm|mac|mac_arm|win32|win64)-(.+)$/;
 
+const exposedFunctionsByPage = new WeakMap();
+
+function exposureState(page) {
+    let state = exposedFunctionsByPage.get(page);
+    if (!state) {
+        state = new Map();
+        exposedFunctionsByPage.set(page, state);
+    }
+    return state;
+}
+
 /**
- * Expose a function to the page if it does not exist
+ * Check several page bindings in one CDP round-trip so subsequent
+ * `exposeFunctionIfAbsent` calls do not issue one evaluate per binding.
  *
- * NOTE:
- * Rewrite it to 'upsertFunction' after updating Puppeteer to 20.6 or higher
- * using page.removeExposedFunction
- * https://pptr.dev/api/puppeteer.page.removeexposedfunction
+ * @param {object} page - Puppeteer Page instance
+ * @param {string[]} names
+ * @returns {Promise<void>}
+ */
+async function prefetchExposedFunctions(page, names) {
+    if (!Array.isArray(names) || names.length === 0) return;
+    const state = exposureState(page);
+    const unchecked = names.filter((name) => !state.has(name));
+    if (unchecked.length === 0) return;
+
+    const results = await page.evaluate((names) => {
+        return names.map((name) => Boolean(window[name]));
+    }, unchecked);
+    if (!Array.isArray(results)) return;
+    for (let index = 0; index < unchecked.length; index += 1) {
+        state.set(unchecked[index], results[index] === true);
+    }
+}
+
+/**
+ * Expose a function to the page if it does not exist.
+ *
+ * Puppeteer keeps exposed bindings across navigations, so each page's
+ * inspection/exposure result is cached to avoid redundant CDP round-trips on
+ * re-injection.
  *
  * @param {object} page - Puppeteer Page instance
  * @param {string} name
  * @param {Function} fn
+ * @returns {Promise<void>}
  */
 async function exposeFunctionIfAbsent(page, name, fn) {
-    const exist = await page.evaluate((name) => {
-        return !!window[name];
-    }, name);
-    if (exist) {
-        return;
+    const state = exposureState(page);
+    if (state.get(name) === true) return;
+    if (state.get(name) !== false) {
+        const exists = await page.evaluate((name) => {
+            return !!window[name];
+        }, name);
+        if (exists) {
+            state.set(name, true);
+            return;
+        }
+        state.set(name, false);
     }
-    await page.exposeFunction(name, fn);
+    try {
+        await page.exposeFunction(name, fn);
+    } catch (error) {
+        state.delete(name);
+        throw error;
+    }
+    state.set(name, true);
 }
 
 /**
@@ -471,4 +517,5 @@ module.exports = {
     launchBrowser,
     listSystemChromeCandidates,
     locateBrowserInstall,
+    prefetchExposedFunctions,
 };
