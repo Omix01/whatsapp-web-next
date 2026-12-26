@@ -28,13 +28,13 @@ Python vs. Node.js.
 
 ## Mapping
 
-| camouchat-whatsapp module / controller (documented areas) | whatsapp-web-next equivalent (opt-in where noted)                                                       |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| WA-JS integration layer                                   | Vendored `@wppconnect/wa-js@4.4.3` bundle + opt-in `client.wpp` (live-checked read-only; sends pending) |
-| Chat API controllers                                      | `client.getChats()`, `client.getChatById()`, `Chat` structure                                           |
-| Message API controllers                                   | `client.on('message')`, `msg.reply()`, `client.sendMessage()`                                           |
-| Controller / dispatcher layer                             | Your Node.js handlers around `Client` events                                                            |
-| Storage layer                                             | Auth strategies + your own store for application data                                                   |
+| camouchat-whatsapp module / controller (documented areas) | whatsapp-web-next equivalent (opt-in where noted)                                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| WA-JS integration layer                                   | Vendored `@wppconnect/wa-js@4.4.3` bundle + opt-in `client.wpp` (live-validated reads + self-chat text send; fallbacks pending) |
+| Chat API controllers                                      | `client.getChats()`, `client.getChatById()`, `Chat` structure                                                                   |
+| Message API controllers                                   | `client.on('message')`, `msg.reply()`, `client.sendMessage()`                                                                   |
+| Controller / dispatcher layer                             | Your Node.js handlers around `Client` events                                                                                    |
+| Storage layer                                             | Auth strategies + your own store for application data                                                                           |
 
 If you need an exact module-by-module map, open a documentation issue with the
 module list from your version of camouchat-whatsapp.
@@ -43,9 +43,11 @@ module list from your version of camouchat-whatsapp.
 
 - No Python compatibility layer; this is a rewrite to Node.js.
 - `client.wpp` is opt-in (`options.wpp.enabled: true`, default `false`) and was
-  live-checked read-only on WhatsApp Web `2.3000.1060839729` on 2026-12-26;
-  sends and pairing-event fallback are still pending. By default only the
-  wwebjs-compatible surface is active.
+  live-validated on WhatsApp Web `2.3000.1060839729` on 2026-12-26 (reads,
+  self-chat text send, page reload re-injection, pre-auth QR typed error);
+  media/reaction sends, canonical and pairing-event fallbacks and
+  failure-driven rollback are still pending live validation. By default only
+  the wwebjs-compatible surface is active.
 - No code reuse from camouchat-whatsapp without a licence check (docs-only
   mapping by default).
 - Buttons and lists are deprecated by WhatsApp.

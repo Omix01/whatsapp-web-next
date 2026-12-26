@@ -214,7 +214,7 @@ function mappedCount(project, capabilityIds) {
 function projectFit(project) {
     if (project.status === 'native') return 'Drop-in today';
     if (project.status === 'facade-optin') {
-        return 'Opt-in facade — live-checked read-only; sends pending';
+        return 'Opt-in facade — reads and self-chat text send live-validated; fallbacks pending';
     }
     if (project.status === 'facade-planned') {
         return 'Planned facade — not shipped';
@@ -274,7 +274,7 @@ function buildSitePage(manifest, data) {
     lines.push('');
 
     lines.push(
-        '**Only `whatsapp-web.js` is drop-in today.** `wa-js` has an opt-in, offline-tested `client.wpp` facade behind a verified vendored bundle and page bridge (disabled by default via `options.wpp.enabled`). On 2026-12-26 it was live-checked read-only against WhatsApp Web `2.3000.1060839729` (loader, bridge calls, synthetic bridge event round trip, `getChats`/`getState`); sends, pairing-event fallback and rollback remain unverified. T2 and T3 rows are migration or interop documentation, not runtime adapters: their code must be rewritten or reached through a future HTTP gateway. "Mapped capabilities" counts documented mapping cells, not runtime compatibility.',
+        '**Only `whatsapp-web.js` is drop-in today.** `wa-js` has an opt-in, offline-tested `client.wpp` facade behind a verified vendored bundle and page bridge (disabled by default via `options.wpp.enabled`). On 2026-12-26 it was live-validated against WhatsApp Web `2.3000.1060839729` (loader/read paths, self-chat text send through both `client.sendMessage()` and `client.wpp.chat.sendTextMessage()`, native `chat.new_message` delivery, `getChats`/`getState`, page reload re-injection, and a pre-auth fresh-session `qr` event with typed `WPP_UNAVAILABLE`); media/reaction sends, canonical and pairing-event WPP fallbacks, failure-driven rollback and non-Windows platforms remain unverified. T2 and T3 rows are migration or interop documentation, not runtime adapters: their code must be rewritten or reached through a future HTTP gateway. "Mapped capabilities" counts documented mapping cells, not runtime compatibility.',
     );
 
     lines.push('## What whatsapp-web-next provides');
@@ -384,7 +384,7 @@ function buildSitePage(manifest, data) {
         lines.push('');
         const tierNote =
             project.status === 'facade-optin'
-                ? 'Opt-in facade — live-checked read-only on WhatsApp Web 2.3000.1060839729 on 2026-12-26 (loader, bridge calls, synthetic bridge event round trip, getChats/getState); sends and pairing-event fallback pending. `client.wpp` is always exposed, `options.wpp.enabled` defaults to `false`, and any loader or bridge failure falls back to wwebjs only.'
+                ? 'Opt-in facade — live-validated on WhatsApp Web 2.3000.1060839729 on 2026-12-26 (loader/read paths, self-chat text send via client.sendMessage and client.wpp.chat.sendTextMessage, native chat.new_message delivery, page reload re-injection, pre-auth qr event with typed WPP_UNAVAILABLE); media/reaction sends, canonical and pairing-event WPP fallbacks, failure-driven rollback and non-Windows platforms pending. `client.wpp` is always exposed, `options.wpp.enabled` defaults to `false`, and any loader or bridge failure falls back to wwebjs only.'
                 : project.status === 'facade-planned'
                   ? 'Planned facade — not shipped. Existing wa-js code does not run through client.wpp yet; the offline core only covers the planned bridge contract.'
                   : project.tier === 'T1'
@@ -457,7 +457,7 @@ function buildReadmeBlock(manifest) {
         const statusNote = {
             native: ' (drop-in today)',
             'facade-optin':
-                ' (opt-in facade — live-checked read-only; sends pending)',
+                ' (opt-in facade — live-validated reads + self-chat text send; fallbacks pending)',
             'facade-planned': ' (planned — not shipped)',
         };
         const links = projects.map(

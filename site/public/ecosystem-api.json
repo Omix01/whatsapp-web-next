@@ -179,7 +179,7 @@
         },
         "wa-js.facade": {
             "status": "partial",
-            "api": "Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; ActionQueue serializes facade calls; live-checked read-only on WhatsApp Web 2.3000.1060839729 (loader, bridge calls, synthetic bridge event round trip, getChats/getState); sends, pairing-event fallback and rollback pending",
+            "api": "Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; ActionQueue serializes facade calls; live-validated on WhatsApp Web 2.3000.1060839729 on 2026-12-26 (loader/read paths, self-chat text send via client.sendMessage and client.wpp.chat.sendTextMessage, native chat.new_message delivery, page reload re-injection, pre-auth qr event with typed WPP_UNAVAILABLE); media/reaction sends, canonical and pairing-event WPP fallbacks and failure-driven rollback pending",
             "provenance": "addition"
         }
     },
@@ -209,7 +209,7 @@
         },
         "wa-js": {
             "apiShape": "Browser bundle: WPP.<namespace>.<fn>()",
-            "notes": "Opt-in client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc remains the signature reference. Live-checked read-only on WhatsApp Web 2.3000.1060839729 on 2026-12-26; sends and pairing-event fallback are still pending.",
+            "notes": "Opt-in client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc remains the signature reference. Live-validated on WhatsApp Web 2.3000.1060839729 on 2026-12-26 (reads, self-chat text send via wwebjs and client.wpp, page reload re-injection, pre-auth QR typed error); media/reaction sends, canonical and pairing-event fallbacks and failure-driven rollback remain unverified.",
             "capabilities": {
                 "session.connect": "WPP.loader.onReady(cb) / WPP.isReady",
                 "session.persist": "Browser profile / WA Web session managed by host",
@@ -495,7 +495,7 @@
         {
             "id": "wpp-facade-runtime",
             "status": "shipped",
-            "summary": "Opt-in client.wpp facade wired into Client: SHA-256/SHA-512 verified loader for vendored @wppconnect/wa-js 4.4.3, version-gated page bridge and typed WppErrors. ActionQueue serializes facade calls. Live-checked read-only on WhatsApp Web 2.3000.1060839729 (loader, bridge calls, synthetic bridge event round trip, getChats/getState); sends and pairing-event fallback pending.",
+            "summary": "Opt-in client.wpp facade wired into Client: SHA-256/SHA-512 verified loader for vendored @wppconnect/wa-js 4.4.3, version-gated page bridge and typed WppErrors. ActionQueue serializes facade calls. Live-validated on WhatsApp Web 2.3000.1060839729 (loader/read paths, self-chat text send via wwebjs and client.wpp, native chat.new_message, page reload re-injection, pre-auth QR typed error); media/reaction sends, canonical and pairing-event fallbacks and failure-driven rollback pending.",
             "evidence": "src/Client.js, src/util/WaJsLoader.js, src/util/WppBridge.js, src/util/Injected/WppBridge.js, src/core/, tests/unit/client-wpp.js, tests/unit/wa-js-loader.js, tests/unit/wpp-bridge.js"
         },
         {

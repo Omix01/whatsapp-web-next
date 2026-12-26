@@ -1,7 +1,7 @@
 # Errors
 
 ::: info Status
-The typed error classes, recursive `WppFacade` proxy, engine loader and page bridge are wired into `Client`. `client.wpp` always exists on a `Client` instance; by default `options.wpp.enabled` is `false`, so `client.wpp.isAvailable` stays `false` and calls reject with `WppUnavailableError`. Existing wwebjs operations still throw standard JavaScript `Error` objects. The wa-js path was live-checked read-only on WhatsApp Web `2.3000.1060839729` on 2026-12-26; sends and pairing-event fallback are still pending live validation.
+The typed error classes, recursive `WppFacade` proxy, engine loader and page bridge are wired into `Client`. `client.wpp` always exists on a `Client` instance; by default `options.wpp.enabled` is `false`, so `client.wpp.isAvailable` stays `false` and calls reject with `WppUnavailableError`. Existing wwebjs operations still throw standard JavaScript `Error` objects. The wa-js path was live-validated on WhatsApp Web `2.3000.1060839729` on 2026-12-26 (reads, self-chat text send via wwebjs and `client.wpp`, page reload re-injection, and a pre-auth fresh-session QR event where `client.wpp` rejected with `WPP_UNAVAILABLE`); media/reaction sends, canonical and pairing-event fallbacks and failure-driven rollback are still pending live validation.
 :::
 
 ## What exists today
@@ -43,7 +43,7 @@ Planned, not implemented yet:
 reports ready, and calls reject with `WppUnavailableError` instead of
 `undefined is not a function`. Loader failures do not escape `initialize()`:
 the client reports `client.wpp.isAvailable === false` and stays on the wwebjs
-path. The engine path was live-checked read-only on WhatsApp Web `2.3000.1060839729` on 2026-12-26; sends and pairing-event fallback are still pending live validation.
+path. The engine path was live-validated on WhatsApp Web `2.3000.1060839729` on 2026-12-26 (reads, self-chat text send via wwebjs and `client.wpp`, page reload re-injection, and a pre-auth QR event where `client.wpp` rejected with `WPP_UNAVAILABLE`); media/reaction sends, canonical and pairing-event fallbacks and failure-driven rollback are still pending live validation.
 
 ## Upstream error names
 

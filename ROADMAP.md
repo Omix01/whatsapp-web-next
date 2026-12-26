@@ -29,11 +29,14 @@ community brings a compelling use case. Every item is tracked in
 - **wa-js engine live validation.** The opt-in `client.wpp` facade is wired
   into `Client` behind `options.wpp.enabled: true` (default `false`), using a
   verified vendored `@wppconnect/wa-js@4.4.3` bundle, version-gated loader and
-  page bridge. Offline unit tests pass and a 2026-12-26 live read-only check on
-  WhatsApp Web `2.3000.1060839729` verified loader, bridge calls, a synthetic
-  bridge event round trip, `getChats` and `getState`; sends, real pairing-event
-  fallback and rollback remain to be validated before wider rollout or a
-  default change.
+  page bridge. Offline unit tests pass and 2026-12-26 live validation on
+  WhatsApp Web `2.3000.1060839729` covered loader/read paths, self-chat text
+  sends through both `client.sendMessage()` and
+  `client.wpp.chat.sendTextMessage()`, native `chat.new_message` delivery,
+  page reload re-injection, and a pre-auth fresh-session `qr` event with typed
+  `WPP_UNAVAILABLE`. Media/reaction sends, canonical and pairing-event WPP
+  fallbacks, failure-driven rollback to a previous bundle and non-Windows
+  platforms remain to be validated before wider rollout or a default change.
 - **Compatibility HTTP gateway (optional).** Design an opt-in HTTP surface for
   open-wa/OpenWA-style interop; it is not shipped and is not an in-process
   emulation of another runtime.

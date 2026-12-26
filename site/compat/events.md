@@ -53,8 +53,9 @@ When `options.wpp.enabled` is `true` and the vendored engine is ready,
 `client.wpp.on(...)` forwards native WPP event names through the page bridge.
 Verified names from the wa-js documentation include (they are not part of
 the canonical `Client` event contract; the bridge transport was live-checked
-with a synthetic WPP event on 2026-12-26, while real WPP event delivery is
-pending):
+with a synthetic WPP event, and real `chat.new_message` delivery was observed
+once per self-chat text send on 2026-12-26, while receive-side, ack, revoke,
+reaction, group, call and pairing WPP events remain unverified live):
 
 - `conn.authenticated`, `conn.main_ready`, `conn.main_loaded`, `conn.online`,
   `conn.logout`, `conn.qrcode_change`, `conn.auth_code_change`,

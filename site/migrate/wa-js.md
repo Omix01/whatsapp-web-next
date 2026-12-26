@@ -5,12 +5,15 @@
 ::: warning Status
 `client.wpp` is wired into `Client` behind `options.wpp.enabled: true` (default
 `false`) using a verified, vendored `@wppconnect/wa-js@4.4.3` bundle and a
-version-gated page bridge. It is unit-tested offline and was live-checked
-read-only on 2026-12-26 against WhatsApp Web `2.3000.1060839729` (loader, bridge
-calls, synthetic bridge event round trip, `getChats`/`getState`). Sends, real
-pairing-event fallback and rollback are still unverified. Any loader or bridge
-failure leaves `client.wpp.isAvailable === false` and keeps the wwebjs path
-working.
+version-gated page bridge. It is unit-tested offline and was live-validated on
+2026-12-26 against WhatsApp Web `2.3000.1060839729` (loader/read paths,
+self-chat text send through both `client.sendMessage()` and
+`client.wpp.chat.sendTextMessage()`, native `chat.new_message` delivery,
+`getChats`/`getState`, page reload re-injection, and a pre-auth fresh-session
+`qr` event with typed `WPP_UNAVAILABLE`). Media/reaction sends, canonical and
+pairing-event WPP fallbacks, failure-driven rollback to a previous bundle and
+non-Windows platforms are still unverified. Any loader or bridge failure leaves
+`client.wpp.isAvailable === false` and keeps the wwebjs path working.
 :::
 
 ## Who this is for
@@ -150,9 +153,11 @@ into `Client` yet**. Native WPP events are available directly through
 
 ## Limitations
 
-- Opt-in only: `options.wpp.enabled` defaults to `false`. Read-only paths were
-  live-checked on 2026-12-26; sends, real pairing-event fallback and rollback
-  are still pending live validation.
+- Opt-in only: `options.wpp.enabled` defaults to `false`. Live-validated paths
+  on 2026-12-26 include reads, self-chat text sends, page reload re-injection
+  and the pre-auth QR typed error; media/reaction sends, canonical and
+  pairing-event fallbacks, failure-driven rollback and non-Windows platforms
+  remain pending live validation.
 - No automatic delegation or mirroring between wwebjs and WPP paths.
 - `window.WPP` cannot be unloaded in place; rollback requires a page reload.
 - Only 19 of 31 canonical events have a designed WPP mapping, and that fallback
@@ -196,15 +201,29 @@ Live WhatsApp Web check (2026-12-26, WhatsApp Web `2.3000.1060839729`,
 - [x] Defensive paths behaved live: unknown WPP path → `WPP_BRIDGE`, blocked or
       too-deep paths → `WPP_INVALID_PATH`, `waitFor` timeout → `WPP_TIMEOUT`.
 
+- [x] Self-chat text sends worked through both `client.sendMessage()` and
+      `client.wpp.chat.sendTextMessage()`: each send produced one stored
+      message, one `message_create`, one `message_ack` (ack `3`) and one native
+      `chat.new_message` event, with no `message` event for the self-sent copy.
+- [x] A page reload re-injected wwebjs and WPP (`window.WPP` ready `4.4.3`,
+      bridge present); `ready` and `authenticated` fired once each, and
+      `client.wpp.call('conn.isOnline')`, `getState()` (`CONNECTED`) and
+      `getChats()` worked again afterwards.
+- [x] A fresh `LocalAuth` session emitted the wwebjs `qr` event once with a
+      non-empty string payload (never logged); before auth,
+      `client.wpp.isAvailable`/`isReady` were `false` and a call rejected with
+      `WPP_UNAVAILABLE`.
+
 Still pending live validation:
 
-- [ ] Text, media and reaction calls work through both the wwebjs API and
-      `client.wpp` against a real session.
-- [ ] Real WhatsApp events (message, ack, revoke, reaction, group, call,
-      pairing) are verified through native `client.wpp.on(...)` and the
-      canonical fallback (not wired yet); no duplicate `message` /
-      `message_create` events are emitted.
-- [ ] Rollback/reload recovery and platforms other than Windows Chrome.
+- [ ] Media, reaction and quoted-reply sends through both APIs.
+- [ ] Receive-side, revoke, reaction, group, call and pairing events through
+      native `client.wpp.on(...)`; the canonical WPP fallback is not wired yet
+      (19 of 31 events designed), and the WPP pairing-event fallback is not
+      wired.
+- [ ] Failure-driven rollback to a previous bundle (page reload re-injection
+      was validated, but no bad or previous bundle was loaded live), the
+      pairing-code flow, and platforms other than Windows Chrome.
 - [ ] `WPP` globals are not required in your application code.
 
 ## Upstream documentation
