@@ -3,8 +3,8 @@ layout: home
 
 hero:
     name: whatsapp-web-next
-    text: One Node.js client for WhatsApp Web, and a front door to 12 ecosystems
-    tagline: Community-maintained, whatsapp-web.js-compatible, with migration guides, business-logic API mapping, and fast compatibility fixes.
+    text: A maintained whatsapp-web.js-compatible client for Node.js
+    tagline: Drop-in for whatsapp-web.js. Migration guides, honest support tiers and a business-logic API matrix for 12 WhatsApp automation projects — with no fake cross-runtime compatibility.
     actions:
         - theme: brand
           text: Get started
@@ -22,17 +22,25 @@ hero:
 features:
     - icon: 🔌
       title: whatsapp-web.js compatible
-      details: Same Client, structures, events and auth strategies. Move an existing bot by changing the package name and the import.
+      details: Same Client, structures, events and auth strategies. The only drop-in path today — move an existing whatsapp-web.js bot by changing the package name and the import.
     - icon: 🧭
       title: 12-project migration hub
-      details: Honest T1/T2/T3 support tiers, concept mapping tables, explicit non-goals and before/after examples for every project.
+      details: Honest T1/T2/T3 support tiers, concept mapping tables, explicit non-goals and before/after examples. T2/T3 guides are not runtime adapters.
     - icon: 🧩
       title: Business-logic API coverage
       details: A generated matrix of 17 capabilities across all 12 projects that separates inherited upstream behaviour from what we add.
     - icon: 🛠️
       title: Auto-heal compatibility toolkit
-      details: Read-only probing, R1-R6 classification, fingerprinted plans, registered temporary overrides and automatic retirement when upstream ships the fix.
+      details: Read-only probing, R1-R6 classification, fingerprinted plans, allowlisted apply and an overlay registry. Implemented and tested in tools/compat; scheduled automation is not active yet.
 ---
+
+::: info What works today
+
+- **Drop-in today:** `whatsapp-web.js` code. Change the package name and import.
+- **Planned, not shipped:** the `client.wpp` facade for `wa-js` (offline core only; not wired into `Client`).
+- **Guided rewrite:** T2 projects (Baileys, open-wa, WaSP, camouchat-whatsapp) get mapping tables and before/after examples; their code does not run unchanged.
+- **Concept or interop only:** T3 projects (different runtimes or gateways) have no in-process compatibility. An HTTP gateway is planned, not shipped.
+  :::
 
 ## Pick your current project
 
@@ -61,7 +69,7 @@ Read the [compatibility model](/compat/) to see what each tier promises — and 
 | ------------------------------------------------------------------------------ | ------------------------------------------------------- | --------------------------------------------------- |
 | `whatsapp-web.js` API, structures, events and auth strategies                  | Shipped — inherited                                     | [API reference](/api/) · [Events](/compat/events)   |
 | Migration guides, support tiers, generated business-logic API matrix           | Shipped — our addition                                  | [Migrate](/migrate/) · [Ecosystem API](/ecosystem/) |
-| Read-only auto-heal toolkit, plan validator, overlay registry, `compat:doctor` | Shipped — repo tooling                                  | [Auto-heal & PR radar](/contribute/compatibility)   |
+| Read-only auto-heal toolkit, plan validator, overlay registry, `compat:doctor` | Shipped — repo tooling (experimental, automation off)   | [Auto-heal & PR radar](/contribute/compatibility)   |
 | `client.wpp` wa-js facade core (`WppFacade`, `ActionQueue`, `WppErrors`)       | Offline core, unit-tested — not wired into `Client` yet | [wa-js migration](/migrate/wa-js)                   |
 | Optional HTTP gateway and scheduled automation activation                      | Planned — not shipped                                   | [OpenWA interop](/migrate/openwa-gateway)           |
 
@@ -82,4 +90,6 @@ Read the [compatibility model](/compat/) to see what each tier promises — and 
 1. **Consume upstream first.** `@wppconnect/wa-js` is updated continuously and remains the source of truth for WhatsApp Web internals.
 2. **Detect drift read-only.** A probe records binding names, module ids and presence — never chats, numbers or tokens.
 3. **Resolve safely.** Prefer an upstream fix; otherwise ship a small, tested, registered override.
-4. **Retire automatically.** When upstream contains the fix, tests prove the override redundant and it is removed.
+4. **Retire when upstream catches up.** When upstream contains the fix, tests prove the override redundant and it is removed.
+
+The read-only probe, R1–R6 classifier, fingerprinted plan validation, overlay registry and `compat:doctor` CLI are implemented and tested in `tools/compat/`. Scheduled probe, watch, retirement and upstream-radar workflows are **not active yet**, and nothing auto-merges. See [Auto-heal & PR radar](/contribute/compatibility).

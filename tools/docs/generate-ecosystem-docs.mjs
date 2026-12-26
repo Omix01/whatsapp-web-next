@@ -203,6 +203,15 @@ function mappedCount(project, capabilityIds) {
         .length;
 }
 
+function projectFit(project) {
+    if (project.status === 'native') return 'Drop-in today';
+    if (project.status === 'facade-planned') {
+        return 'Planned facade — not shipped';
+    }
+    if (project.tier === 'T2') return 'Guide only — rewrite required';
+    return 'Guide only — no in-process compatibility';
+}
+
 function buildSitePage(manifest, data) {
     const capabilities = data.capabilities;
     const capabilityIds = capabilities.map((item) => item.id);
@@ -228,9 +237,10 @@ function buildSitePage(manifest, data) {
             [
                 'Project',
                 'Tier',
+                'Status',
                 'Runtime',
                 'API shape',
-                `Mapped capabilities`,
+                'Mapped capabilities',
                 'Migration guide',
             ],
             projects.map((project) => {
@@ -239,6 +249,7 @@ function buildSitePage(manifest, data) {
                 return [
                     `[${project.name}](${project.docsUrl})`,
                     `${project.tier} — ${tier.label}`,
+                    projectFit(project),
                     project.runtime,
                     info.apiShape,
                     `${mappedCount(info, capabilityIds)}/${capabilityIds.length}`,
@@ -246,6 +257,11 @@ function buildSitePage(manifest, data) {
                 ];
             }),
         ),
+    );
+    lines.push('');
+
+    lines.push(
+        '**Only `whatsapp-web.js` is drop-in today.** `wa-js` has a designed, offline-tested `client.wpp` facade that is not wired into `Client` yet. T2 and T3 rows are migration or interop documentation, not runtime adapters: their code must be rewritten or reached through a future HTTP gateway. "Mapped capabilities" counts documented mapping cells, not runtime compatibility.',
     );
     lines.push('');
 
@@ -354,7 +370,13 @@ function buildSitePage(manifest, data) {
             `[Migration guide](${project.page}) · [Upstream docs](${project.docsUrl})${project.repoUrl ? ` · [Repository](${project.repoUrl})` : ''}`,
         );
         lines.push('');
-        lines.push(`${md(info.notes)} ${md(tier.summary)}`);
+        const tierNote =
+            project.status === 'facade-planned'
+                ? 'Planned facade — not shipped. Existing wa-js code does not run through client.wpp yet; the offline core only covers the planned bridge contract.'
+                : project.tier === 'T1'
+                  ? tier.summary
+                  : `${tier.summary} This is documentation, not a runtime adapter.`;
+        lines.push(`${md(info.notes)} ${md(tierNote)}`);
         lines.push('');
         lines.push(
             table(
@@ -418,9 +440,15 @@ function buildReadmeBlock(manifest) {
             (project) => project.tier === tierKey,
         );
         if (projects.length === 0) continue;
+        const statusNote = {
+            native: ' (drop-in today)',
+            'facade-planned': ' (planned — not shipped)',
+        };
         const links = projects.map(
             (project) =>
-                `[${project.name}](${pageUrl(manifest, project.page)})`,
+                `[${project.name}](${pageUrl(manifest, project.page)})${
+                    statusNote[project.status] ?? ''
+                }`,
         );
         lines.push(`- **${tierKey} — ${tier.label}:** ${links.join(' · ')}`);
     }

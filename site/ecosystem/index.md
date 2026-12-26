@@ -8,20 +8,22 @@ A dash (`—`) in a project column means the capability is **not mapped in this 
 
 ## At a glance
 
-| Project | Tier | Runtime | API shape | Mapped capabilities | Migration guide |
-| --- | --- | --- | --- | --- | --- |
-| [whatsapp-web.js](https://docs.wwebjs.dev/) | T1 — Native / Facade | Node.js + Puppeteer | Node.js Client + structures (window.WWebJS bridge) | 14/17 | [Guide](/migrate/whatsapp-web-js) |
-| [wa-js](https://wppconnect.io/wa-js/) | T1 — Native / Facade | Browser bundle (window.WPP) | Browser bundle: WPP.&lt;namespace&gt;.&lt;fn&gt;() | 14/17 | [Guide](/migrate/wa-js) |
-| [Baileys](https://baileys.wiki) | T2 — Migration guide + mapping | Node.js native WebSocket protocol | Node.js native WebSocket socket (sock.sendMessage, sock.ev) | 14/17 | [Guide](/migrate/baileys) |
-| [whatsmeow](https://pkg.go.dev/go.mau.fi/whatsmeow) | T3 — Guide + interop route | Go | Go client: whatsmeow.Client (SendMessage, AddEventHandler) | 14/17 | [Guide](/migrate/whatsmeow) |
-| [open-wa](https://openwa.dev) | T2 — Migration guide + mapping | HTTP API + Socket client | HTTP API server + Socket client (sendText, events) | 14/17 | [Guide](/migrate/open-wa) |
-| [astra-engine](https://astra-engine.readthedocs.io) | T3 — Guide + interop route | Python Playwright | Python Playwright browser automation | 5/17 | [Guide](/migrate/astra-engine) |
-| [aiowapy](https://yarfer800.github.io/aiowapy) | T3 — Guide + interop route | Python native protocol | Python async native-protocol client | 7/17 | [Guide](/migrate/aiowapy) |
-| [waSocket](https://pkg.go.dev/search?q=waSocket) | T3 — Guide + interop route | Go (WhatsApp Web multidevice fork) | Go WhatsApp Web multidevice API (fork lineage) | 7/17 | [Guide](/migrate/wasocket) |
-| [WaSP](https://github.com/ibrahimrajabli/wasp) | T2 — Migration guide + mapping | Unified API over Baileys/whatsmeow/Cloud API | Unified API over Baileys / whatsmeow / Cloud API | 7/17 | [Guide](/migrate/wasp) |
-| [camouchat-whatsapp](https://github.com/CamouChat-Team) | T2 — Migration guide + mapping | Python + WA-JS hybrid | Python controllers + WA-JS browser bridge | 8/17 | [Guide](/migrate/camouchat-whatsapp) |
-| [OpenWA](https://open-wa.org) | T3 — Guide + interop route | HTTP API gateway | HTTP API gateway product (Docker, TLS, API keys) | 5/17 | [Guide](/migrate/openwa-gateway) |
-| [whatsmeow_flutter_bridge](https://pub.dev/packages/whatsmeow_flutter_bridge) | T3 — Guide + interop route | Flutter/Dart FFI bridge | Flutter/Dart FFI bridge to Go whatsmeow | 5/17 | [Guide](/migrate/whatsmeow-flutter-bridge) |
+| Project | Tier | Status | Runtime | API shape | Mapped capabilities | Migration guide |
+| --- | --- | --- | --- | --- | --- | --- |
+| [whatsapp-web.js](https://docs.wwebjs.dev/) | T1 — Native / Facade | Drop-in today | Node.js + Puppeteer | Node.js Client + structures (window.WWebJS bridge) | 14/17 | [Guide](/migrate/whatsapp-web-js) |
+| [wa-js](https://wppconnect.io/wa-js/) | T1 — Native / Facade | Planned facade — not shipped | Browser bundle (window.WPP) | Browser bundle: WPP.&lt;namespace&gt;.&lt;fn&gt;() | 14/17 | [Guide](/migrate/wa-js) |
+| [Baileys](https://baileys.wiki) | T2 — Migration guide + mapping | Guide only — rewrite required | Node.js native WebSocket protocol | Node.js native WebSocket socket (sock.sendMessage, sock.ev) | 14/17 | [Guide](/migrate/baileys) |
+| [whatsmeow](https://pkg.go.dev/go.mau.fi/whatsmeow) | T3 — Guide + interop route | Guide only — no in-process compatibility | Go | Go client: whatsmeow.Client (SendMessage, AddEventHandler) | 14/17 | [Guide](/migrate/whatsmeow) |
+| [open-wa](https://openwa.dev) | T2 — Migration guide + mapping | Guide only — rewrite required | HTTP API + Socket client | HTTP API server + Socket client (sendText, events) | 14/17 | [Guide](/migrate/open-wa) |
+| [astra-engine](https://astra-engine.readthedocs.io) | T3 — Guide + interop route | Guide only — no in-process compatibility | Python Playwright | Python Playwright browser automation | 5/17 | [Guide](/migrate/astra-engine) |
+| [aiowapy](https://yarfer800.github.io/aiowapy) | T3 — Guide + interop route | Guide only — no in-process compatibility | Python native protocol | Python async native-protocol client | 7/17 | [Guide](/migrate/aiowapy) |
+| [waSocket](https://pkg.go.dev/search?q=waSocket) | T3 — Guide + interop route | Guide only — no in-process compatibility | Go (WhatsApp Web multidevice fork) | Go WhatsApp Web multidevice API (fork lineage) | 7/17 | [Guide](/migrate/wasocket) |
+| [WaSP](https://github.com/ibrahimrajabli/wasp) | T2 — Migration guide + mapping | Guide only — rewrite required | Unified API over Baileys/whatsmeow/Cloud API | Unified API over Baileys / whatsmeow / Cloud API | 7/17 | [Guide](/migrate/wasp) |
+| [camouchat-whatsapp](https://github.com/CamouChat-Team) | T2 — Migration guide + mapping | Guide only — rewrite required | Python + WA-JS hybrid | Python controllers + WA-JS browser bridge | 8/17 | [Guide](/migrate/camouchat-whatsapp) |
+| [OpenWA](https://open-wa.org) | T3 — Guide + interop route | Guide only — no in-process compatibility | HTTP API gateway | HTTP API gateway product (Docker, TLS, API keys) | 5/17 | [Guide](/migrate/openwa-gateway) |
+| [whatsmeow_flutter_bridge](https://pub.dev/packages/whatsmeow_flutter_bridge) | T3 — Guide + interop route | Guide only — no in-process compatibility | Flutter/Dart FFI bridge | Flutter/Dart FFI bridge to Go whatsmeow | 5/17 | [Guide](/migrate/whatsmeow-flutter-bridge) |
+
+**Only `whatsapp-web.js` is drop-in today.** `wa-js` has a designed, offline-tested `client.wpp` facade that is not wired into `Client` yet. T2 and T3 rows are migration or interop documentation, not runtime adapters: their code must be rewritten or reached through a future HTTP gateway. "Mapped capabilities" counts documented mapping cells, not runtime compatibility.
 
 ## What whatsapp-web-next provides
 
@@ -137,7 +139,7 @@ Direct upstream lineage: the T1 base API is preserved and additions are listed s
 
 [Migration guide](/migrate/wa-js) · [Upstream docs](https://wppconnect.io/wa-js/) · [Repository](https://github.com/wppconnect-team/wa-js)
 
-The planned client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc remains the signature reference. Existing code keeps working after a package rename and at most an import change.
+The planned client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc remains the signature reference. Planned facade — not shipped. Existing wa-js code does not run through client.wpp yet; the offline core only covers the planned bridge contract.
 
 | Capability | wa-js API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -165,7 +167,7 @@ The planned client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc
 
 [Migration guide](/migrate/baileys) · [Upstream docs](https://baileys.wiki) · [Repository](https://github.com/WhiskeySockets/Baileys)
 
-Different engine: no browser, protocol-level. Signatures follow Baileys docs; normalize JIDs at the boundary. Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe.
+Different engine: no browser, protocol-level. Signatures follow Baileys docs; normalize JIDs at the boundary. Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe. This is documentation, not a runtime adapter.
 
 | Capability | Baileys API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -193,7 +195,7 @@ Different engine: no browser, protocol-level. Signatures follow Baileys docs; no
 
 [Migration guide](/migrate/whatsmeow) · [Upstream docs](https://pkg.go.dev/go.mau.fi/whatsmeow) · [Repository](https://github.com/tulir/whatsmeow)
 
-Go runtime; docs-only mapping. Verify licence before reusing any code. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available.
+Go runtime; docs-only mapping. Verify licence before reusing any code. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available. This is documentation, not a runtime adapter.
 
 | Capability | whatsmeow API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -221,7 +223,7 @@ Go runtime; docs-only mapping. Verify licence before reusing any code. Different
 
 [Migration guide](/migrate/open-wa) · [Upstream docs](https://openwa.dev) · [Repository](https://github.com/open-wa/wa-automate-nodejs)
 
-HTTP/socket surface maps to methods on Client; no HTTP endpoint parity ships today. Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe.
+HTTP/socket surface maps to methods on Client; no HTTP endpoint parity ships today. Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe. This is documentation, not a runtime adapter.
 
 | Capability | open-wa API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -249,7 +251,7 @@ HTTP/socket surface maps to methods on Client; no HTTP endpoint parity ships tod
 
 [Migration guide](/migrate/astra-engine) · [Upstream docs](https://astra-engine.readthedocs.io) · [Repository](https://github.com/paman7647/Astra)
 
-Browser-automation philosophy matches; Python vs Node.js means no in-process compatibility. Only concepts documented in the migration guide are mapped here. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available.
+Browser-automation philosophy matches; Python vs Node.js means no in-process compatibility. Only concepts documented in the migration guide are mapped here. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available. This is documentation, not a runtime adapter.
 
 | Capability | astra-engine API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -277,7 +279,7 @@ Browser-automation philosophy matches; Python vs Node.js means no in-process com
 
 [Migration guide](/migrate/aiowapy) · [Upstream docs](https://yarfer800.github.io/aiowapy)
 
-Polls, channels and calls are explicitly not implemented upstream per its docs. No code reuse unless its licence passes the port gate. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available.
+Polls, channels and calls are explicitly not implemented upstream per its docs. No code reuse unless its licence passes the port gate. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available. This is documentation, not a runtime adapter.
 
 | Capability | aiowapy API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -305,7 +307,7 @@ Polls, channels and calls are explicitly not implemented upstream per its docs. 
 
 [Migration guide](/migrate/wasocket) · [Upstream docs](https://pkg.go.dev/search?q=waSocket)
 
-Pin the exact module path from pkg.go.dev; error categories are mapped, not exact fork-specific signatures. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available.
+Pin the exact module path from pkg.go.dev; error categories are mapped, not exact fork-specific signatures. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available. This is documentation, not a runtime adapter.
 
 | Capability | waSocket API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -333,7 +335,7 @@ Pin the exact module path from pkg.go.dev; error categories are mapped, not exac
 
 [Migration guide](/migrate/wasp) · [Upstream docs](https://github.com/ibrahimrajabli/wasp) · [Repository](https://github.com/ibrahimrajabli/wasp)
 
-No multi-engine switching and no Cloud API support in whatsapp-web-next; app-level queues and persistence stay yours. Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe.
+No multi-engine switching and no Cloud API support in whatsapp-web-next; app-level queues and persistence stay yours. Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe. This is documentation, not a runtime adapter.
 
 | Capability | WaSP API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -361,7 +363,7 @@ No multi-engine switching and no Cloud API support in whatsapp-web-next; app-lev
 
 [Migration guide](/migrate/camouchat-whatsapp) · [Upstream docs](https://github.com/CamouChat-Team) · [Repository](https://github.com/CamouChat-Team/camouchat-whatsapp)
 
-Closest conceptually to the planned wa-js facade because both rely on window.WPP; runtime stays Python vs Node.js. Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe.
+Closest conceptually to the planned wa-js facade because both rely on window.WPP; runtime stays Python vs Node.js. Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe. This is documentation, not a runtime adapter.
 
 | Capability | camouchat-whatsapp API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -389,7 +391,7 @@ Closest conceptually to the planned wa-js facade because both rely on window.WPP
 
 [Migration guide](/migrate/openwa-gateway) · [Upstream docs](https://open-wa.org)
 
-Gateway product vs embedded library: no in-process compatibility. Own-service operations checklist lives on the migration page. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available.
+Gateway product vs embedded library: no in-process compatibility. Own-service operations checklist lives on the migration page. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available. This is documentation, not a runtime adapter.
 
 | Capability | OpenWA API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |
@@ -417,7 +419,7 @@ Gateway product vs embedded library: no in-process compatibility. Own-service op
 
 [Migration guide](/migrate/whatsmeow-flutter-bridge) · [Upstream docs](https://pub.dev/packages/whatsmeow_flutter_bridge)
 
-Recommended integration is a Node.js backend service behind HTTPS/WebSocket; no Dart binding or on-device runtime. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available.
+Recommended integration is a Node.js backend service behind HTTPS/WebSocket; no Dart binding or on-device runtime. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available. This is documentation, not a runtime adapter.
 
 | Capability | whatsmeow_flutter_bridge API / approach | whatsapp-web-next | Our status |
 | --- | --- | --- | --- |

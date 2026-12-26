@@ -18,7 +18,7 @@ type RequestInit = {
 
 declare namespace WAWebJS {
     export class Client extends EventEmitter {
-        constructor(options: ClientOptions);
+        constructor(options?: ClientOptions);
 
         /** Current connection information */
         public info: ClientInfo;
@@ -721,9 +721,10 @@ declare namespace WAWebJS {
         /** function to be evaluated On New Document
          * @default undefined */
         evalOnNewDoc?: Function;
-        /** Puppeteer launch options. View docs here: https://github.com/puppeteer/puppeteer/ */
+        /** Puppeteer launch options. View docs here: https://github.com/puppeteer/puppeteer/
+         * Set `repairMissingBrowser` to false to disable automatic browser recovery. */
         puppeteer?: puppeteer.PuppeteerNodeLaunchOptions &
-            puppeteer.ConnectOptions;
+            puppeteer.ConnectOptions & { repairMissingBrowser?: boolean };
         /** Determines how to save and restore sessions. Will use LegacySessionAuth if options.session is set. Otherwise, NoAuth will be used. */
         authStrategy?: AuthStrategy;
         /** The version of WhatsApp Web to use. Use options.webVersionCache to configure how the version is retrieved. */

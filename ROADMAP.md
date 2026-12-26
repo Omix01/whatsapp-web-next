@@ -8,8 +8,15 @@ community brings a compelling use case. Every item is tracked in
 
 ## Now
 
-- **Keep compatibility green.** Run the weekly WhatsApp Web version check, test
-  new builds, and ship fixes promptly.
+- **Keep `whatsapp-web.js` compatibility green.** Run the weekly WhatsApp Web
+  version check, test new builds, and ship fixes promptly.
+- **Maintain the documentation hub and ecosystem API matrix.** Keep the 12
+  migration guides, generated capability/provenance matrix and stale-asset
+  checks in sync with `compat/manifest.json` and `compat/ecosystem-api.json`.
+- **Keep the compatibility toolkit tested.** The read-only probe, classifier,
+  plan validator/applier, overlay registry and `compat:doctor` live in
+  `tools/compat/`; scheduled probe, watch, retirement and upstream-radar
+  workflows stay inactive until the runner, labels and token decisions are made.
 - **Make contributions easy.** Maintain templates, a fast CI check, and a
   review turnaround target of five business days.
 - **Harden the supply chain.** CodeQL, dependency review, OpenSSF Scorecard,
@@ -19,19 +26,25 @@ community brings a compelling use case. Every item is tracked in
 
 ## Next
 
+- **wa-js engine layer.** Resolve the version gate (bump the WhatsApp Web pin
+  with live validation or bundle a compatible wa-js release), then wire the
+  existing offline `WppFacade`/`ActionQueue`/`WppErrors` core into `Client`
+  behind the page bridge. Until then `client.wpp` is planned and not exposed.
+- **Compatibility HTTP gateway (optional).** Design an opt-in HTTP surface for
+  open-wa/OpenWA-style interop; it is not shipped and is not an in-process
+  emulation of another runtime.
 - **Communities support.** Complete the remaining community-related client
   features and document their limits.
 - **Better typing coverage.** Audit `index.d.ts` against the runtime API and add
-  type tests for public structures.
+  type tests for public structures and client options.
 - **Test depth.** Expand unit coverage for message serialization, media
   handling, and authentication strategies that do not require a live account.
-- **Migration notes.** Document differences from `whatsapp-web.js` for users
-  moving an existing bot.
-- **Documentation site.** Publish generated API docs from CI instead of
-  committing generated HTML.
 
 ## Later
 
+- **Compatibility adapter feasibility.** Evaluate per-project shims for Node
+  projects only where the mapping can be maintained honestly; do not promise
+  drop-in execution for different runtimes or SDKs.
 - **Plugin hooks.** Explore a small, documented extension surface for message
   middleware without coupling it to internal WhatsApp Web objects.
 - **Observability.** Consider opt-in structured logging and metrics for

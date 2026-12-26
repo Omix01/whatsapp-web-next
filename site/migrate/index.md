@@ -22,9 +22,10 @@ coverage across all 12 projects, see [Ecosystem API coverage](/ecosystem/).
 
 ## Honest expectations
 
-- **T1** projects keep their existing code. `whatsapp-web.js` users change the
-  package name and import; `wa-js` users keep the same namespace names through
-  the planned `client.wpp` facade.
+- **T1** projects are the drop-in tier by design. Only `whatsapp-web.js` is
+  drop-in today: change the package name and import. `wa-js` users keep the same
+  namespace names only once the planned `client.wpp` facade ships; today it is
+  an offline core that is not wired into `Client`.
 - **T2** projects are Node/JS-adjacent, but the engine or API shape differs.
   Expect real rewrite work: use the mapping table, then the verification
   checklist.
@@ -32,6 +33,27 @@ coverage across all 12 projects, see [Ecosystem API coverage](/ecosystem/).
   gateways. `whatsapp-web-next` is a Node.js library and does **not** reimplement
   those runtimes. The guides map concepts and keep the door open for an
   HTTP-gateway interop route once it exists.
+- **None of these guides is a runtime adapter.** Code from another project does
+  not execute unchanged inside `whatsapp-web-next`; port it to the `Client` API
+  using the mapping tables.
 
 If a mapping table entry is missing or wrong for your migration, open a
 documentation issue with the call you are porting.
+
+## Bringing code from another project into this repo
+
+There is no mechanism today that runs another project's code unchanged inside
+`whatsapp-web-next`. A contribution from another project must fit one of these
+paths:
+
+1. **Documentation and mapping (works today):** update the project's migration
+   guide and `compat/ecosystem-api.json`, then run `npm run ecosystem:generate`
+   and `npm run docs:check`.
+2. **Port a capability to the `Client` API (works today):** rewrite the logic
+   behind `Client` and its structures, add offline unit tests, and record it in
+   the addition ledger. Check the upstream licence first; copyleft or unverified
+   licences block copying code.
+3. **Runtime adapter or facade (design only, except native `whatsapp-web.js`):**
+   requires an owner, a version gate, offline tests and live validation. The
+   `wa-js` `client.wpp` facade is the first planned adapter and is not wired into
+   `Client` yet. T2 and T3 projects do not get copy-paste adapters.

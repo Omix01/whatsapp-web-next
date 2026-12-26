@@ -1,7 +1,7 @@
 {
     "name": "whatsapp-web-next",
     "version": "1.0.0",
-    "description": "An actively maintained, community-driven WhatsApp Web client library for Node.js with fast compatibility updates and open contribution workflows.",
+    "description": "Maintained, whatsapp-web.js-compatible WhatsApp Web client for Node.js with migration guides and API maps for 12 WhatsApp automation projects.",
     "main": "./index.js",
     "typings": "./index.d.ts",
     "scripts": {

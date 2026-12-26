@@ -7,11 +7,11 @@ in this site.
 
 ## Tiers
 
-| Tier                     | Promise                                                                                                   | Projects                                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| **T1 — Native / Facade** | Existing code keeps working after a package rename and at most an import change.                          | whatsapp-web.js (native), wa-js (`client.wpp` facade, planned)              |
-| **T2 — Guide + mapping** | Node/JS-adjacent runtime. Mapping tables, before/after examples, limitations and an interop recipe.       | Baileys, open-wa, WaSP, camouchat-whatsapp                                  |
-| **T3 — Guide + interop** | Different runtime (Go/Python/Dart) or gateway. Concept map, explicit non-goals, HTTP gateway route later. | whatsmeow, aiwapy, astra-engine, waSocket, OpenWA, whatsmeow_flutter_bridge |
+| Tier                     | Promise                                                                                                   | Projects                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **T1 — Native / Facade** | Existing code keeps working after a package rename and at most an import change.                          | whatsapp-web.js (native), wa-js (`client.wpp` facade, planned)               |
+| **T2 — Guide + mapping** | Node/JS-adjacent runtime. Mapping tables, before/after examples, limitations and an interop recipe.       | Baileys, open-wa, WaSP, camouchat-whatsapp                                   |
+| **T3 — Guide + interop** | Different runtime (Go/Python/Dart) or gateway. Concept map, explicit non-goals, HTTP gateway route later. | whatsmeow, aiowapy, astra-engine, waSocket, OpenWA, whatsmeow_flutter_bridge |
 
 ## Support matrix
 
