@@ -7,9 +7,9 @@
  * version, applies cleanly to a throwaway copy of the touched files, and
  * records deterministic SHA-256 hashes for the patch and the staged files.
  *
- * This repository does not vendor wa-js yet, so no bundle is produced here.
- * The report states `bundleBuilt: false` explicitly; bundle regeneration is
- * deferred until the engine wiring PR adds a pinned wa-js dependency.
+ * This gate verifies overlay patches against a pinned wa-js source checkout;
+ * it does not rebuild the vendored browser bundle. The report states
+ * `bundleBuilt: false` explicitly until bundle regeneration is wired in.
  */
 
 const fs = require('node:fs');
@@ -30,7 +30,7 @@ const {
 } = require('./patch-utils.cjs');
 
 const BUNDLE_NOTE =
-    'wa-js is not vendored in this package; this gate verifies the overlay against the pinned source and records SHA-256 hashes. Bundle regeneration runs once the engine wiring lands.';
+    'This gate verifies the overlay against the pinned wa-js source and records SHA-256 hashes; it does not rebuild the vendored browser bundle.';
 
 function readPackageVersion(waJsRoot) {
     try {

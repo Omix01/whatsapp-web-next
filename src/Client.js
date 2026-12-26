@@ -119,6 +119,8 @@ class Client extends EventEmitter {
 
         this.currentIndexHtml = null;
         this.lastLoggedOut = false;
+        this._qrLoadingListener = null;
+        this._takeoverTimer = null;
 
         Util.setFfmpegPath(this.options.ffmpegPath);
     }
@@ -282,9 +284,20 @@ class Client extends EventEmitter {
                 } else {
                     let qrRetries = 0;
 
-                    this.on(Events.LOADING_SCREEN, () => {
+                    if (
+                        this._qrLoadingListener &&
+                        typeof this.off === 'function'
+                    ) {
+                        this.off(
+                            Events.LOADING_SCREEN,
+                            this._qrLoadingListener,
+                        );
+                    }
+                    const resetQrRetries = () => {
                         qrRetries = 0;
-                    });
+                    };
+                    this._qrLoadingListener = resetQrRetries;
+                    this.on(Events.LOADING_SCREEN, resetQrRetries);
 
                     await exposeFunctionIfAbsent(
                         this.pupPage,
@@ -456,7 +469,11 @@ class Client extends EventEmitter {
                      * @event Client#ready
                      */
                     this._emitEvent(Events.READY);
-                    this.authStrategy.afterAuthReady();
+                    Promise.resolve()
+                        .then(() => this.authStrategy.afterAuthReady())
+                        .catch(() => {
+                            // Backup scheduling failures must not break ready.
+                        });
                     await this._loadWppEngine();
                 },
             );
@@ -1018,13 +1035,28 @@ class Client extends EventEmitter {
                     ACCEPTED_STATES.push(WAState.CONFLICT);
 
                     if (state === WAState.CONFLICT) {
-                        setTimeout(() => {
-                            this.pupPage.evaluate(() =>
-                                window
-                                    .require('WAWebSocketModel')
-                                    .Socket.takeover(),
-                            );
+                        if (this._takeoverTimer)
+                            clearTimeout(this._takeoverTimer);
+                        this._takeoverTimer = setTimeout(() => {
+                            this._takeoverTimer = null;
+                            const page = this.pupPage;
+                            if (!page || typeof page.evaluate !== 'function')
+                                return;
+                            Promise.resolve()
+                                .then(() =>
+                                    page.evaluate(() =>
+                                        window
+                                            .require('WAWebSocketModel')
+                                            .Socket.takeover(),
+                                    ),
+                                )
+                                .catch(() => {
+                                    // Page may have closed before takeover ran.
+                                });
                         }, this.options.takeoverTimeoutMs);
+                        if (typeof this._takeoverTimer.unref === 'function') {
+                            this._takeoverTimer.unref();
+                        }
                     }
                 }
 
@@ -1503,17 +1535,28 @@ class Client extends EventEmitter {
      */
     async destroy() {
         if (this._core) this._core.destroy();
-        if (this._wppBridge) await this._wppBridge.dispose();
-        if (this._injectAbort) this._injectAbort.abort();
-        this._framenavigatedRegistered = false;
-        this._detachWebVersionCacheListener();
-
-        const browser = this.pupBrowser;
-        const isConnected = browser?.isConnected?.();
-        if (isConnected) {
-            await browser.close();
+        if (this._takeoverTimer) {
+            clearTimeout(this._takeoverTimer);
+            this._takeoverTimer = null;
         }
-        await this.authStrategy.destroy();
+        if (this._qrLoadingListener && typeof this.off === 'function') {
+            this.off(Events.LOADING_SCREEN, this._qrLoadingListener);
+            this._qrLoadingListener = null;
+        }
+        try {
+            if (this._wppBridge) await this._wppBridge.dispose();
+            if (this._injectAbort) this._injectAbort.abort();
+            this._framenavigatedRegistered = false;
+            this._detachWebVersionCacheListener();
+
+            const browser = this.pupBrowser;
+            const isConnected = browser?.isConnected?.();
+            if (isConnected) {
+                await browser.close();
+            }
+        } finally {
+            await this.authStrategy.destroy();
+        }
     }
 
     /**
@@ -1525,16 +1568,18 @@ class Client extends EventEmitter {
                 .require('WAWebBackendEventBus')
                 .BackendEventBus.triggerLogout();
         });
-        await this.pupBrowser.close();
+        try {
+            await this.pupBrowser.close();
 
-        let maxDelay = 0;
-        while (this.pupBrowser.isConnected() && maxDelay < 10) {
-            // waits a maximum of 1 second before calling the AuthStrategy
-            await new Promise((resolve) => setTimeout(resolve, 100));
-            maxDelay++;
+            let maxDelay = 0;
+            while (this.pupBrowser.isConnected() && maxDelay < 10) {
+                // waits a maximum of 1 second before calling the AuthStrategy
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                maxDelay++;
+            }
+        } finally {
+            await this.authStrategy.logout();
         }
-
-        await this.authStrategy.logout();
     }
 
     /**

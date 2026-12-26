@@ -16,6 +16,7 @@ const { validateOverlays } = require('./overlays.cjs');
 
 const WA_JS_PACKAGE = '@wppconnect/wa-js';
 const SAFE_TOKEN = /^[0-9A-Za-z.+_-]{1,64}$/;
+const SAFE_VERSION = /^[0-9A-Za-z][0-9A-Za-z.+-]{0,63}$/;
 const SAFE_RANGE = /^[0-9A-Za-z.+_^~<>=| -]{1,128}$/;
 const FINGERPRINT_PATTERN = /^[0-9a-f]{12,64}$/;
 const EXIT_CODES = new Set([0, 1, 2]);
@@ -56,6 +57,40 @@ function readWhatsAppPin(root) {
     }
 }
 
+function readVendoredEngine(root) {
+    const vendorRoot = path.join(root, 'vendor', 'wppconnect-wa');
+    const manifest = readJson(path.join(vendorRoot, 'MANIFEST.json'));
+    if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
+        return null;
+    }
+    const versions = manifest.versions;
+    const version = manifest.defaultVersion;
+    if (
+        !versions ||
+        typeof versions !== 'object' ||
+        Array.isArray(versions) ||
+        typeof version !== 'string' ||
+        !SAFE_VERSION.test(version) ||
+        !Object.prototype.hasOwnProperty.call(versions, version)
+    ) {
+        return null;
+    }
+    const meta = versions[version];
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+        return null;
+    }
+    const bundle = path.join(vendorRoot, version, 'wppconnect-wa.js');
+    try {
+        if (!fs.statSync(bundle).isFile()) return null;
+    } catch (ignoredError) {
+        return null;
+    }
+    return {
+        version,
+        supportedWhatsappWeb: safeRange(meta.waWeb),
+    };
+}
+
 function readEngine(root, pkg) {
     let declared = null;
     if (pkg) {
@@ -80,14 +115,18 @@ function readEngine(root, pkg) {
             ? installedPkg
             : null;
     const engines = installedMeta && installedMeta.engines;
+    const installedRange =
+        engines && typeof engines === 'object'
+            ? safeRange(engines['whatsapp-web'])
+            : null;
+    const vendored = readVendoredEngine(root);
     return {
         name: WA_JS_PACKAGE,
         declared,
         installed: installedMeta ? safeToken(installedMeta.version) : null,
+        vendored: vendored ? vendored.version : null,
         supportedWhatsappWeb:
-            engines && typeof engines === 'object'
-                ? safeRange(engines['whatsapp-web'])
-                : null,
+            installedRange || (vendored ? vendored.supportedWhatsappWeb : null),
     };
 }
 

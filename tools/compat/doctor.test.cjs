@@ -50,6 +50,7 @@ test('builds a sanitized snapshot with no report or installed engine', () => {
             name: '@wppconnect/wa-js',
             declared: '4.4.3',
             installed: null,
+            vendored: null,
             supportedWhatsappWeb: null,
         });
         assert.deepEqual(report.overlays, {
@@ -58,6 +59,74 @@ test('builds a sanitized snapshot with no report or installed engine', () => {
             active: [],
         });
         assert.equal(report.audit, null);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('reports the vendored wa-js bundle from the sanitized manifest', () => {
+    const root = createRepo();
+    try {
+        writeJson(root, 'vendor/wppconnect-wa/MANIFEST.json', {
+            defaultVersion: '4.4.3',
+            versions: {
+                '4.4.3': {
+                    waWeb: '>=2.2326.10-beta',
+                    extra: 'do-not-leak',
+                },
+            },
+        });
+        writeFile(
+            root,
+            'vendor/wppconnect-wa/4.4.3/wppconnect-wa.js',
+            '// fixture bundle\n',
+        );
+        const report = buildDoctorReport({ root });
+        assert.deepEqual(report.engine, {
+            name: '@wppconnect/wa-js',
+            declared: '4.4.3',
+            installed: null,
+            vendored: '4.4.3',
+            supportedWhatsappWeb: '>=2.2326.10-beta',
+        });
+        assert.ok(!JSON.stringify(report).includes('do-not-leak'));
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('drops unsafe or incomplete vendored engine metadata', () => {
+    const root = createRepo();
+    try {
+        writeJson(root, 'vendor/wppconnect-wa/MANIFEST.json', {
+            defaultVersion: '../outside',
+            versions: {
+                '../outside': { waWeb: '>=2.2326.10-beta' },
+            },
+        });
+        let report = buildDoctorReport({ root });
+        assert.equal(report.engine.vendored, null);
+        assert.equal(report.engine.supportedWhatsappWeb, null);
+
+        writeJson(root, 'vendor/wppconnect-wa/MANIFEST.json', {
+            defaultVersion: '4.4.3',
+            versions: {
+                '4.4.3': { waWeb: '>=2.0\n1234567890@c.us' },
+            },
+        });
+        report = buildDoctorReport({ root });
+        assert.equal(report.engine.vendored, null);
+        assert.equal(report.engine.supportedWhatsappWeb, null);
+
+        writeFile(
+            root,
+            'vendor/wppconnect-wa/4.4.3/wppconnect-wa.js',
+            '// fixture bundle\n',
+        );
+        report = buildDoctorReport({ root });
+        assert.equal(report.engine.vendored, '4.4.3');
+        assert.equal(report.engine.supportedWhatsappWeb, null);
+        assert.ok(!JSON.stringify(report).includes('1234567890@c.us'));
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }

@@ -67,6 +67,11 @@ class RemoteAuth extends BaseAuthStrategy {
         this.store = store;
         this.clientId = clientId;
         this.backupSyncIntervalMs = backupSyncIntervalMs;
+        this.backupSync = null;
+        this._backupInFlight = null;
+        this._backupGeneration = 0;
+        this._initialBackupTimer = null;
+        this._initialBackupCancel = null;
         this.dataPath = path.resolve(dataPath || './.wwebjs_auth/');
         this.tempDir = `${this.dataPath}/wwebjs_temp_session_${this.clientId}`;
         this.requiredDirs = [
@@ -109,10 +114,11 @@ class RemoteAuth extends BaseAuthStrategy {
     }
 
     async destroy() {
-        clearInterval(this.backupSync);
+        this._stopBackupSync();
     }
 
     async disconnect() {
+        this._stopBackupSync();
         await this.deleteRemoteSession();
 
         let pathExists = await this.isValidPath(this.userDataDir);
@@ -125,23 +131,28 @@ class RemoteAuth extends BaseAuthStrategy {
                 })
                 .catch(() => {});
         }
-        clearInterval(this.backupSync);
     }
 
     async afterAuthReady() {
+        this._stopBackupSync();
+        const generation = this._backupGeneration;
         const sessionExists = await this.store.sessionExists({
             session: this.sessionName,
         });
+        if (generation !== this._backupGeneration) return;
         if (!sessionExists) {
-            await this.delay(
+            await this._waitBeforeInitialBackup(
                 60000,
             ); /* Initial delay sync required for session to be stable enough to recover */
+            if (generation !== this._backupGeneration) return;
+            if (this._backupInFlight) {
+                await this._backupInFlight;
+                if (generation !== this._backupGeneration) return;
+            }
             await this.storeRemoteSession({ emit: true });
+            if (generation !== this._backupGeneration) return;
         }
-        var self = this;
-        this.backupSync = setInterval(async function () {
-            await self.storeRemoteSession();
-        }, this.backupSyncIntervalMs);
+        this._startBackupSync(generation);
     }
 
     async storeRemoteSession(options) {
@@ -260,6 +271,65 @@ class RemoteAuth extends BaseAuthStrategy {
                     errorOnExist: false,
                 });
             }
+        }
+    }
+
+    _stopBackupSync() {
+        this._backupGeneration += 1;
+        if (this.backupSync) {
+            clearInterval(this.backupSync);
+            this.backupSync = null;
+        }
+        if (this._initialBackupTimer) {
+            clearTimeout(this._initialBackupTimer);
+            this._initialBackupTimer = null;
+        }
+        if (this._initialBackupCancel) {
+            const cancel = this._initialBackupCancel;
+            this._initialBackupCancel = null;
+            cancel();
+        }
+    }
+
+    _waitBeforeInitialBackup(ms) {
+        return new Promise((resolve) => {
+            const finish = () => {
+                if (this._initialBackupTimer) {
+                    clearTimeout(this._initialBackupTimer);
+                    this._initialBackupTimer = null;
+                }
+                if (this._initialBackupCancel === finish) {
+                    this._initialBackupCancel = null;
+                }
+                resolve();
+            };
+            this._initialBackupCancel = finish;
+            this._initialBackupTimer = setTimeout(finish, ms);
+            if (typeof this._initialBackupTimer.unref === 'function') {
+                this._initialBackupTimer.unref();
+            }
+        });
+    }
+
+    _startBackupSync(generation) {
+        this.backupSync = setInterval(() => {
+            if (generation !== this._backupGeneration) return;
+            if (this._backupInFlight) return;
+            const run = Promise.resolve()
+                .then(() => this.storeRemoteSession())
+                .catch(() => {
+                    // A failed periodic backup must not crash the process;
+                    // the next interval retries.
+                })
+                .finally(() => {
+                    if (this._backupInFlight === run) {
+                        this._backupInFlight = null;
+                    }
+                });
+            this._backupInFlight = run;
+        }, this.backupSyncIntervalMs);
+        if (typeof this.backupSync.unref === 'function') {
+            this.backupSync.unref();
         }
     }
 

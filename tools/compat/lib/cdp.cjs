@@ -36,22 +36,31 @@ function normalizeCdpUrl(value) {
 function openSocket(url, timeoutMs) {
     return new Promise((resolve, reject) => {
         const ws = new WebSocket(url);
-        const timer = setTimeout(() => {
-            try {
-                ws.close();
-            } catch (ignoredError) {
-                // ignore close failure after timeout
+        let settled = false;
+        let timer = null;
+        const finish = (error) => {
+            if (settled) return;
+            settled = true;
+            if (timer) clearTimeout(timer);
+            if (error) {
+                try {
+                    ws.close();
+                } catch (ignoredError) {
+                    // ignore close failure after open failure
+                }
+                reject(error);
+            } else {
+                resolve(ws);
             }
-            reject(new Error('CDP websocket open timed out'));
-        }, timeoutMs);
-        ws.onopen = () => {
-            clearTimeout(timer);
-            resolve(ws);
         };
-        ws.onerror = () => {
-            clearTimeout(timer);
-            reject(new Error('CDP websocket connection failed'));
-        };
+        timer = setTimeout(
+            () => finish(new Error('CDP websocket open timed out')),
+            timeoutMs,
+        );
+        ws.onopen = () => finish(null);
+        ws.onerror = () => finish(new Error('CDP websocket connection failed'));
+        ws.onclose = () =>
+            finish(new Error('CDP websocket closed before opening'));
     });
 }
 
@@ -76,9 +85,7 @@ async function evalInCdp(script, options = {}) {
     const { page, pages } = selectWhatsAppPage(targets);
     if (!page) {
         throw new Error(
-            `No web.whatsapp.com page target at ${cdpUrl} (pages: ${pages
-                .map((target) => target.url || '?')
-                .join(', ')})`,
+            `No web.whatsapp.com page target at ${cdpUrl} (${pages.length} page target(s) open)`,
         );
     }
     if (typeof WebSocket === 'undefined') {

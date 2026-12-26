@@ -79,7 +79,8 @@ Every overlay must have:
 Offline maintainer gates (no automation is enabled yet):
 `node tools/compat/overlay-build.cjs --id <id> --wa-js <wa-js checkout> --require-sha`
 verifies a patch overlay against a throwaway copy of the pinned base and
-records SHA-256 hashes (`bundleBuilt: false` until wa-js is vendored);
+records SHA-256 hashes (`bundleBuilt: false`; it does not rebuild the vendored
+browser bundle);
 `node tools/compat/overlay-retire.cjs --wa-js <wa-js checkout>` is read-only,
 exits `2` when an active overlay is already upstream or needs a refresh, and
 never edits the registry or merges.

@@ -13,7 +13,11 @@ const { buildPlan, validatePlan } = require('./lib/plan.cjs');
 const { applyKnownModuleIdUpdates } = require('./lib/apply-known-ids.cjs');
 const { buildProbeScript } = require('./lib/probe.cjs');
 const { classifyCommit } = require('./churn-report.cjs');
-const { isWhatsAppWebUrl, selectWhatsAppPage } = require('./lib/cdp.cjs');
+const {
+    evalInCdp,
+    isWhatsAppWebUrl,
+    selectWhatsAppPage,
+} = require('./lib/cdp.cjs');
 
 function fixtureModel() {
     return {
@@ -553,4 +557,84 @@ test('DevTools page selection requires the exact HTTPS WhatsApp Web origin', () 
     ]);
     assert.equal(selected.page, realPage);
     assert.equal(selected.pages.length, wrongPages.length + 1);
+});
+
+test('CDP missing-page error does not echo unrelated page URLs', async () => {
+    const originalFetch = global.fetch;
+    global.fetch = async () => ({
+        ok: true,
+        json: async () => [
+            {
+                type: 'page',
+                url: 'https://mail.example.test/inbox?token=SUPER_SECRET_TOKEN',
+            },
+            { type: 'page', url: 'https://web.whatsapp.com.evil.test/' },
+        ],
+    });
+    try {
+        await assert.rejects(
+            () =>
+                evalInCdp('(() => JSON.stringify({}))()', {
+                    cdpUrl: 'http://127.0.0.1:1',
+                }),
+            (error) => {
+                assert.match(
+                    error.message,
+                    /No web\.whatsapp\.com page target/,
+                );
+                assert.match(error.message, /2 page target\(s\) open/);
+                assert.ok(!error.message.includes('SUPER_SECRET_TOKEN'));
+                assert.ok(!error.message.includes('mail.example.test'));
+                assert.ok(
+                    !error.message.includes('web.whatsapp.com.evil.test'),
+                );
+                return true;
+            },
+        );
+    } finally {
+        global.fetch = originalFetch;
+    }
+});
+
+test('CDP socket close before open fails fast without waiting for timeout', async () => {
+    const originalFetch = global.fetch;
+    const originalWebSocket = global.WebSocket;
+    global.fetch = async () => ({
+        ok: true,
+        json: async () => [
+            {
+                type: 'page',
+                url: 'https://web.whatsapp.com/',
+                webSocketDebuggerUrl: 'ws://127.0.0.1:1/devtools/page/1',
+            },
+        ],
+    });
+    class ClosingWebSocket {
+        constructor() {
+            queueMicrotask(() => {
+                if (typeof this.onclose === 'function') this.onclose();
+            });
+        }
+        close() {}
+    }
+    global.WebSocket = ClosingWebSocket;
+    try {
+        const startedAt = Date.now();
+        await assert.rejects(
+            () =>
+                evalInCdp('(() => JSON.stringify({}))()', {
+                    cdpUrl: 'http://127.0.0.1:1',
+                    timeoutMs: 5000,
+                }),
+            /CDP websocket closed before opening/,
+        );
+        assert.ok(Date.now() - startedAt < 3000);
+    } finally {
+        global.fetch = originalFetch;
+        if (originalWebSocket === undefined) {
+            delete global.WebSocket;
+        } else {
+            global.WebSocket = originalWebSocket;
+        }
+    }
 });

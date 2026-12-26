@@ -88,7 +88,7 @@ Exit codes:
 - `validate-plan.cjs`: `0` plan is valid and narrowly scoped to R1 `knownModuleIds`; non-zero invalid or widened plan.
 - `apply-safe.cjs`: `0` clean/applied, `1` changes pending in dry-run, `2` skipped, conflicting or invalid plan. It refuses the entire plan without writing when any entry is skipped. Never open a PR when apply exits `2`.
 - `validate-overlays.cjs`: `0` registry valid (or empty), `1` malformed, conflicting or unevidenced overlay entry.
-- `overlay-build.cjs`: `0` patch applies cleanly to a staging copy of the pinned wa-js base and hashes were recorded; `1` invalid metadata, base version mismatch, unsafe or non-applying patch. It never modifies the wa-js checkout and emits `bundleBuilt: false` because wa-js is not vendored yet.
+- `overlay-build.cjs`: `0` patch applies cleanly to a staging copy of the pinned wa-js base and hashes were recorded; `1` invalid metadata, base version mismatch, unsafe or non-applying patch. It never modifies the wa-js checkout and emits `bundleBuilt: false` because it verifies source patches only and does not rebuild the vendored browser bundle.
 - `overlay-retire.cjs`: `0` no active patch overlay needs action, `2` at least one active patch overlay is already upstream (`retire`) or no longer applies (`refresh`), `1` invalid arguments/registry/checkout. It is read-only and never edits the registry.
 
 Generated `reports/` and `.runtime/` files are ignored. The validator rejects
@@ -103,7 +103,7 @@ target id, and only emits low-risk metadata changes.
 
 `npm run compat:doctor` prints a compact JSON snapshot for
 `.github/ISSUE_TEMPLATE/compatibility_report.md`: package version, Node
-version, pinned WhatsApp Web version, declared/installed wa-js metadata,
+version, pinned WhatsApp Web version, declared/installed/vendored wa-js metadata,
 overlay-registry status and the saved audit fingerprint/exit code. It is
 read-only and allowlists every field, so identifiers and raw report
 contents cannot leak into the output. It never needs a browser or live

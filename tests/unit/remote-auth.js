@@ -5,7 +5,10 @@ const Module = require('node:module');
 const os = require('node:os');
 const path = require('node:path');
 
+const RemoteAuth = require('../../src/authStrategies/RemoteAuth');
 const REMOTE_AUTH_PATH = require.resolve('../../src/authStrategies/RemoteAuth');
+const originalSetInterval = global.setInterval;
+const originalClearInterval = global.clearInterval;
 
 /**
  * Loads RemoteAuth with a stubbed `archiver` module. `archiver` is captured at
@@ -86,7 +89,7 @@ async function compressWith(archiverStub) {
     }
 }
 
-describe('RemoteAuth archive creation', function () {
+describe('RemoteAuth', function () {
     it('falls back to the archiver factory when ZipArchive is unavailable', async function () {
         const calls = {};
         const archiverFactory = function (format) {
@@ -123,5 +126,137 @@ describe('RemoteAuth archive creation', function () {
         expect(calls.factoryFormat).to.equal(undefined);
         expect(calls.finalized).to.equal(true);
         expect(result.content).to.equal('zip');
+    });
+
+    function stubIntervals() {
+        const intervals = [];
+        global.setInterval = (fn, ms) => {
+            const handle = {
+                fn,
+                ms,
+                cleared: false,
+                unrefCalled: false,
+                unref() {
+                    this.unrefCalled = true;
+                },
+            };
+            intervals.push(handle);
+            return handle;
+        };
+        global.clearInterval = (handle) => {
+            if (handle) handle.cleared = true;
+        };
+        return intervals;
+    }
+
+    function restoreIntervals() {
+        global.setInterval = originalSetInterval;
+        global.clearInterval = originalClearInterval;
+    }
+
+    function createRemote(workspace, sessionExists) {
+        const remote = new RemoteAuth({
+            clientId: 'unit',
+            dataPath: workspace,
+            store: { sessionExists },
+            backupSyncIntervalMs: 60000,
+        });
+        remote.sessionName = 'RemoteAuth-unit';
+        remote.userDataDir = path.join(workspace, 'session');
+        return remote;
+    }
+
+    it('replaces the previous backup interval on re-ready and clears it on destroy', async function () {
+        const workspace = fs.mkdtempSync(
+            path.join(os.tmpdir(), 'wwebjs-remote-auth-'),
+        );
+        const intervals = stubIntervals();
+        try {
+            const remote = createRemote(workspace, async () => true);
+
+            await remote.afterAuthReady();
+            await remote.afterAuthReady();
+
+            expect(intervals).to.have.length(2);
+            expect(intervals[0].cleared).to.equal(true);
+            expect(intervals[0].unrefCalled).to.equal(true);
+            expect(intervals[1].cleared).to.equal(false);
+            expect(intervals[1].unrefCalled).to.equal(true);
+            expect(remote.backupSync).to.equal(intervals[1]);
+
+            await remote.destroy();
+
+            expect(intervals[1].cleared).to.equal(true);
+            expect(remote.backupSync).to.equal(null);
+        } finally {
+            restoreIntervals();
+            fs.rmSync(workspace, { recursive: true, force: true });
+        }
+    });
+
+    it('does not overlap periodic backups while one is still running', async function () {
+        const workspace = fs.mkdtempSync(
+            path.join(os.tmpdir(), 'wwebjs-remote-auth-'),
+        );
+        const intervals = stubIntervals();
+        try {
+            const remote = createRemote(workspace, async () => true);
+            let resolveBackup;
+            let calls = 0;
+            remote.storeRemoteSession = () => {
+                calls += 1;
+                return new Promise((resolve) => {
+                    resolveBackup = resolve;
+                });
+            };
+
+            await remote.afterAuthReady();
+            const interval = intervals[0];
+            interval.fn();
+            interval.fn();
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(calls).to.equal(1);
+
+            resolveBackup();
+            await new Promise((resolve) => setImmediate(resolve));
+            interval.fn();
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(calls).to.equal(2);
+
+            resolveBackup();
+            await new Promise((resolve) => setImmediate(resolve));
+            await remote.destroy();
+        } finally {
+            restoreIntervals();
+            fs.rmSync(workspace, { recursive: true, force: true });
+        }
+    });
+
+    it('cancels a pending initial backup delay when destroyed', async function () {
+        const workspace = fs.mkdtempSync(
+            path.join(os.tmpdir(), 'wwebjs-remote-auth-'),
+        );
+        const intervals = stubIntervals();
+        try {
+            const remote = createRemote(workspace, async () => false);
+            let saves = 0;
+            remote.storeRemoteSession = async () => {
+                saves += 1;
+            };
+
+            const pending = remote.afterAuthReady();
+            await new Promise((resolve) => setImmediate(resolve));
+            expect(remote._initialBackupTimer).to.not.equal(null);
+
+            await remote.destroy();
+            await pending;
+
+            expect(remote._initialBackupTimer).to.equal(null);
+            expect(intervals).to.have.length(0);
+            expect(saves).to.equal(0);
+        } finally {
+            restoreIntervals();
+            fs.rmSync(workspace, { recursive: true, force: true });
+        }
     });
 });

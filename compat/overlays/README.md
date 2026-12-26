@@ -88,9 +88,9 @@ node tools/compat/overlay-retire.cjs --wa-js <wa-js checkout>
 
 CI runs the registry validation on every push and fails on malformed,
 conflicting or unevidenced entries. `overlay-build` never modifies the wa-js
-checkout and records `bundleBuilt: false` until wa-js is vendored; it checks
-the patch applies to a throwaway copy of the touched files and hashes the
-result. `overlay-retire` reports each active overlay as `needed`, `retire`
-(patch already present upstream), `refresh` (patch no longer applies) or
-`manual-review` (non-patch kinds). Retirement still requires a human PR; the
-check never edits the registry or auto-merges.
+checkout and records `bundleBuilt: false` (it does not rebuild the vendored
+browser bundle); it checks the patch applies to a throwaway copy of the touched
+files and hashes the result. `overlay-retire` reports each active overlay as
+`needed`, `retire` (patch already present upstream), `refresh` (patch no longer
+applies) or `manual-review` (non-patch kinds). Retirement still requires a
+human PR; the check never edits the registry or auto-merges.
