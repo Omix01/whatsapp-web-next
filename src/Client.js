@@ -1360,7 +1360,21 @@ class Client extends EventEmitter {
         });
     }
 
+    _detachWebVersionCacheListener() {
+        const listener = this._webVersionCacheListener;
+        if (!listener) return;
+        this._webVersionCacheListener = null;
+        const { page, event, handler } = listener;
+        if (page && typeof page.off === 'function') {
+            page.off(event, handler);
+        } else if (page && typeof page.removeListener === 'function') {
+            page.removeListener(event, handler);
+        }
+    }
+
     async initWebVersionCache() {
+        this._detachWebVersionCacheListener();
+
         const { type: webCacheType, ...webCacheOptions } =
             this.options.webVersionCache;
         const webCache = WebCacheFactory.createWebCache(
@@ -1372,8 +1386,9 @@ class Client extends EventEmitter {
         const versionContent = await webCache.resolve(requestedVersion);
 
         if (versionContent) {
-            await this.pupPage.setRequestInterception(true);
-            this.pupPage.on('request', async (req) => {
+            const page = this.pupPage;
+            await page.setRequestInterception(true);
+            const handler = async (req) => {
                 if (req.url() === WhatsWebURL) {
                     req.respond({
                         status: 200,
@@ -1383,14 +1398,27 @@ class Client extends EventEmitter {
                 } else {
                     req.continue();
                 }
-            });
+            };
+            this._webVersionCacheListener = {
+                page,
+                event: 'request',
+                handler,
+            };
+            page.on('request', handler);
         } else {
-            this.pupPage.on('response', async (res) => {
+            const page = this.pupPage;
+            const handler = async (res) => {
                 if (res.ok() && res.url() === WhatsWebURL) {
                     const indexHtml = await res.text();
                     this.currentIndexHtml = indexHtml;
                 }
-            });
+            };
+            this._webVersionCacheListener = {
+                page,
+                event: 'response',
+                handler,
+            };
+            page.on('response', handler);
         }
     }
 
@@ -1401,6 +1429,7 @@ class Client extends EventEmitter {
         if (this._core) this._core.destroy();
         if (this._injectAbort) this._injectAbort.abort();
         this._framenavigatedRegistered = false;
+        this._detachWebVersionCacheListener();
 
         const browser = this.pupBrowser;
         const isConnected = browser?.isConnected?.();
