@@ -53,7 +53,6 @@ wa-js bundle; use `--cdp <url>` or `AUTOHEAL_CDP_URL` (default
 ```sh
 # Unit tests (metadata parser fixture, classifier, plan, applier, CDP guard, overlays, doctor)
 npm run test:compat
-
 # Live read-only probe -> tools/compat/reports/
 node tools/compat/sense.cjs --live --cdp http://127.0.0.1:9222 --wa-js <wa-js checkout>
 
@@ -73,6 +72,12 @@ node tools/compat/churn-report.cjs --repo <wa-js checkout> --since 2026-01-01
 # Validate temporary override metadata
 npm run compat:check
 
+# Check a patch overlay against a pinned wa-js checkout (staging copy only)
+node tools/compat/overlay-build.cjs --id <overlay-id> --wa-js <wa-js checkout> --require-sha
+
+# Check whether active overlays are still needed (read-only; exit 2 means action needed)
+node tools/compat/overlay-retire.cjs --wa-js <wa-js checkout>
+
 # Sanitized compatibility snapshot (JSON) for issue reports
 npm run compat:doctor
 ```
@@ -83,6 +88,8 @@ Exit codes:
 - `validate-plan.cjs`: `0` plan is valid and narrowly scoped to R1 `knownModuleIds`; non-zero invalid or widened plan.
 - `apply-safe.cjs`: `0` clean/applied, `1` changes pending in dry-run, `2` skipped, conflicting or invalid plan. It refuses the entire plan without writing when any entry is skipped. Never open a PR when apply exits `2`.
 - `validate-overlays.cjs`: `0` registry valid (or empty), `1` malformed, conflicting or unevidenced overlay entry.
+- `overlay-build.cjs`: `0` patch applies cleanly to a staging copy of the pinned wa-js base and hashes were recorded; `1` invalid metadata, base version mismatch, unsafe or non-applying patch. It never modifies the wa-js checkout and emits `bundleBuilt: false` because wa-js is not vendored yet.
+- `overlay-retire.cjs`: `0` no active patch overlay needs action, `2` at least one active patch overlay is already upstream (`retire`) or no longer applies (`refresh`), `1` invalid arguments/registry/checkout. It is read-only and never edits the registry.
 
 Generated `reports/` and `.runtime/` files are ignored. The validator rejects
 plans with unexpected target files, `fallback_*` targets, unsafe module ids,
@@ -108,7 +115,10 @@ Temporary overrides live in [`compat/overlays/`](../../compat/overlays/README.md
 `npm run compat:check` validates that every registered overlay names its wa-js
 base and SHA, affected WhatsApp Web versions, `upstreamRef`, probe fingerprint,
 `retireWhen` condition and tests; active overlays must have their recorded
-evidence files present.
+evidence files present. `overlay-build.cjs` verifies a patch overlay against a
+throwaway copy of the pinned wa-js source and records deterministic SHA-256
+hashes; `overlay-retire.cjs` checks active overlays for retirement or refresh
+without modifying either tree.
 
 ## Workflow activation (upstream template)
 

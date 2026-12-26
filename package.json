@@ -20,7 +20,7 @@
         "media:check": "node tools/media/generate-animations.mjs --check",
         "compat:check": "node tools/compat/validate-overlays.cjs",
         "compat:doctor": "node tools/compat/doctor.cjs",
-        "test:compat": "node --test tools/compat/autoheal.test.cjs tools/compat/overlay-registry.test.cjs tools/compat/doctor.test.cjs",
+        "test:compat": "node --test tools/compat/autoheal.test.cjs tools/compat/overlay-registry.test.cjs tools/compat/overlay-build-retire.test.cjs tools/compat/doctor.test.cjs",
         "test:types": "tsc -p tests/types/tsconfig.json",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",

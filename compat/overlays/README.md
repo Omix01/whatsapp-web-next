@@ -72,13 +72,25 @@ lowercase slugs and must match their directory name.
 4. When the wa-js dependency pin changes, re-run the probe and retire any
    overlay whose fix is now upstream. Never auto-merge.
 
-## Validate
+## Validate, build and retire
 
 ```sh
 npm run compat:check
 # or
 node tools/compat/validate-overlays.cjs
+
+# Verify a patch overlay against a pinned wa-js checkout (staging copy only)
+node tools/compat/overlay-build.cjs --id <id> --wa-js <wa-js checkout> --require-sha
+
+# Check whether active overlays are still needed (read-only, exit 2 = action needed)
+node tools/compat/overlay-retire.cjs --wa-js <wa-js checkout>
 ```
 
-CI runs the same check and fails on malformed, conflicting or unevidenced
-entries.
+CI runs the registry validation on every push and fails on malformed,
+conflicting or unevidenced entries. `overlay-build` never modifies the wa-js
+checkout and records `bundleBuilt: false` until wa-js is vendored; it checks
+the patch applies to a throwaway copy of the touched files and hashes the
+result. `overlay-retire` reports each active overlay as `needed`, `retire`
+(patch already present upstream), `refresh` (patch no longer applies) or
+`manual-review` (non-patch kinds). Retirement still requires a human PR; the
+check never edits the registry or auto-merges.

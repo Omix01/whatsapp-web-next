@@ -72,10 +72,17 @@ Every overlay must have:
 - a fingerprint and WA Web version list;
 - a test that fails without the overlay and passes with it;
 - a lifecycle: `open` → `validated` → `active` → `retired`.
+  When the engine pin changes, the retirement check proves whether the overlay is
+  still needed; if upstream contains the fix, a retirement PR removes the patch
+  and registry entry. Overlays are listed in release notes.
 
-When the engine pin changes, the retirement check proves whether the overlay is
-still needed; if upstream contains the fix, a retirement PR removes the patch
-and registry entry. Overlays are listed in release notes.
+Offline maintainer gates (no automation is enabled yet):
+`node tools/compat/overlay-build.cjs --id <id> --wa-js <wa-js checkout> --require-sha`
+verifies a patch overlay against a throwaway copy of the pinned base and
+records SHA-256 hashes (`bundleBuilt: false` until wa-js is vendored);
+`node tools/compat/overlay-retire.cjs --wa-js <wa-js checkout>` is read-only,
+exits `2` when an active overlay is already upstream or needs a refresh, and
+never edits the registry or merges.
 
 ## User-facing compatibility loop
 
