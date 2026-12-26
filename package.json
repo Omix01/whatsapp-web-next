@@ -9,7 +9,11 @@
         "test:unit": "mocha tests/unit --timeout 5000",
         "test-single": "mocha",
         "shell": "node --experimental-repl-await ./shell.js",
-        "generate-docs": "npx jsdoc --configure .jsdoc.json --verbose",
+        "generate-docs": "node -e \"require('node:fs').mkdirSync('site/public/api',{recursive:true})\" && npx jsdoc --configure .jsdoc.json --verbose",
+        "docs:dev": "vitepress dev site",
+        "docs:build": "npm run generate-docs && vitepress build site",
+        "docs:preview": "vitepress preview site",
+        "docs:check": "node tools/docs/check-docs.mjs",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
@@ -64,7 +68,8 @@
         "lint-staged": "^17.6.3",
         "mocha": "^12.0.3",
         "prettier": "^3.10.2",
-        "sinon": "^21.0.2"
+        "sinon": "^21.0.2",
+        "vitepress": "^1.6.4"
     },
     "engines": {
         "node": ">=22.22.1"

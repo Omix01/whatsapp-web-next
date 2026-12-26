@@ -20,7 +20,7 @@ coverage
 # nyc test coverage
 .nyc_output
 
-# Grunt intermediate storage (http://gruntjs.com/creating-plugins#storing-task-files)
+# Grunt intermediate storage (http://gruntjs.com/creating-plugins/storing-grunt-files)
 .grunt
 
 # Bower dependency directory (https://bower.io/)
@@ -78,3 +78,8 @@ typings/
 # IDE's
 .idea
 .vscode
+
+# Generated documentation output
+site/.vitepress/cache/
+site/.vitepress/dist/
+site/public/api/

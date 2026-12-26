@@ -1,0 +1,210 @@
+{
+    "version": 1,
+    "updated": "2026-12-26",
+    "hub": "https://omix01.github.io/whatsapp-web-next/",
+    "engine": {
+        "current": "whatsapp-web.js bridge (window.WWebJS)",
+        "planned": "@wppconnect/wa-js via client.wpp facade",
+        "status": "facade-planned"
+    },
+    "tiers": {
+        "T1": {
+            "label": "Native / Facade",
+            "summary": "Existing code keeps working after a package rename and at most an import change."
+        },
+        "T2": {
+            "label": "Migration guide + mapping",
+            "summary": "Node/JS-adjacent runtime, different engine or API shape. Docs provide mapping tables, before/after examples, limitations and an interop recipe."
+        },
+        "T3": {
+            "label": "Guide + interop route",
+            "summary": "Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available."
+        }
+    },
+    "projects": [
+        {
+            "id": "whatsapp-web.js",
+            "name": "whatsapp-web.js",
+            "docsUrl": "https://docs.wwebjs.dev/",
+            "repoUrl": "https://github.com/wwebjs/whatsapp-web.js",
+            "runtime": "Node.js + Puppeteer",
+            "tier": "T1",
+            "status": "native",
+            "page": "/migrate/whatsapp-web-js",
+            "docsFocus": [
+                "package rename and Node.js 22 floor",
+                "deprecated buttons/lists",
+                "contact LID hardening",
+                "event parity"
+            ]
+        },
+        {
+            "id": "wa-js",
+            "name": "wa-js",
+            "docsUrl": "https://wppconnect.io/wa-js/",
+            "repoUrl": "https://github.com/wppconnect-team/wa-js",
+            "runtime": "Browser bundle (window.WPP)",
+            "tier": "T1",
+            "status": "facade-planned",
+            "page": "/migrate/wa-js",
+            "docsFocus": [
+                "WPP namespace to client.wpp mapping",
+                "loader readiness handshake",
+                "version gate against supportedWhatsappWeb",
+                "bundle pinning and overrides"
+            ]
+        },
+        {
+            "id": "baileys",
+            "name": "Baileys",
+            "docsUrl": "https://baileys.wiki",
+            "repoUrl": "https://github.com/WhiskeySockets/Baileys",
+            "runtime": "Node.js native WebSocket protocol",
+            "tier": "T2",
+            "status": "guide",
+            "page": "/migrate/baileys",
+            "docsFocus": [
+                "auth state to LocalAuth/RemoteAuth",
+                "message key and JID shape differences",
+                "configuration table (reconnect, cache, browser)",
+                "no protocol layer in whatsapp-web-next"
+            ]
+        },
+        {
+            "id": "whatsmeow",
+            "name": "whatsmeow",
+            "docsUrl": "https://pkg.go.dev/go.mau.fi/whatsmeow",
+            "repoUrl": "https://github.com/tulir/whatsmeow",
+            "runtime": "Go",
+            "tier": "T3",
+            "status": "guide",
+            "page": "/migrate/whatsmeow",
+            "docsFocus": [
+                "concept mapping",
+                "explicit non-goals",
+                "sidecar/HTTP interop route",
+                "license check before any code reuse"
+            ]
+        },
+        {
+            "id": "open-wa",
+            "name": "open-wa",
+            "docsUrl": "https://openwa.dev",
+            "repoUrl": "https://github.com/open-wa/wa-automate-nodejs",
+            "runtime": "HTTP API + Socket client",
+            "tier": "T2",
+            "status": "guide",
+            "page": "/migrate/open-wa",
+            "docsFocus": [
+                "parameter and alias tables (to, chatId, messageId)",
+                "endpoint to method mapping",
+                "session and deployment notes"
+            ]
+        },
+        {
+            "id": "astra-engine",
+            "name": "astra-engine",
+            "docsUrl": "https://astra-engine.readthedocs.io",
+            "repoUrl": "https://github.com/paman7647/Astra",
+            "runtime": "Python Playwright",
+            "tier": "T3",
+            "status": "guide",
+            "page": "/migrate/astra-engine",
+            "docsFocus": [
+                "feature status table",
+                "concept mapping",
+                "browser automation parity notes"
+            ]
+        },
+        {
+            "id": "aiowapy",
+            "name": "aiowapy",
+            "docsUrl": "https://yarfer800.github.io/aiowapy",
+            "repoUrl": null,
+            "runtime": "Python native protocol",
+            "tier": "T3",
+            "status": "guide",
+            "page": "/migrate/aiowapy",
+            "docsFocus": [
+                "implemented vs unimplemented features",
+                "concept map",
+                "explicit limits"
+            ]
+        },
+        {
+            "id": "wasocket",
+            "name": "waSocket",
+            "docsUrl": "https://pkg.go.dev/search?q=waSocket",
+            "repoUrl": null,
+            "runtime": "Go (WhatsApp Web multidevice fork)",
+            "tier": "T3",
+            "status": "guide",
+            "page": "/migrate/wasocket",
+            "docsFocus": [
+                "error variable table mapped to typed errors",
+                "method mapping",
+                "runtime difference"
+            ]
+        },
+        {
+            "id": "wasp",
+            "name": "WaSP",
+            "docsUrl": "https://github.com/ibrahimrajabli/wasp",
+            "repoUrl": "https://github.com/ibrahimrajabli/wasp",
+            "runtime": "Unified API over Baileys/whatsmeow/Cloud API",
+            "tier": "T2",
+            "status": "guide",
+            "page": "/migrate/wasp",
+            "docsFocus": [
+                "cross-engine comparison",
+                "queue and anti-ban limitations",
+                "Redis/Postgres persistence recipes mapped to auth strategies"
+            ]
+        },
+        {
+            "id": "camouchat-whatsapp",
+            "name": "camouchat-whatsapp",
+            "docsUrl": "https://github.com/CamouChat-Team",
+            "repoUrl": "https://github.com/CamouChat-Team/camouchat-whatsapp",
+            "runtime": "Python + WA-JS hybrid",
+            "tier": "T2",
+            "status": "guide",
+            "page": "/migrate/camouchat-whatsapp",
+            "docsFocus": [
+                "shared WA-JS architecture",
+                "controller and API mapping",
+                "Python surface differences"
+            ]
+        },
+        {
+            "id": "openwa-gateway",
+            "name": "OpenWA",
+            "docsUrl": "https://open-wa.org",
+            "repoUrl": null,
+            "runtime": "HTTP API gateway",
+            "tier": "T3",
+            "status": "guide",
+            "page": "/migrate/openwa-gateway",
+            "docsFocus": [
+                "deployment and operations (Docker, TLS, API keys)",
+                "health checks and troubleshooting",
+                "gateway interop path"
+            ]
+        },
+        {
+            "id": "whatsmeow-flutter-bridge",
+            "name": "whatsmeow_flutter_bridge",
+            "docsUrl": "https://pub.dev/packages/whatsmeow_flutter_bridge",
+            "repoUrl": null,
+            "runtime": "Flutter/Dart FFI bridge",
+            "tier": "T3",
+            "status": "guide",
+            "page": "/migrate/whatsmeow-flutter-bridge",
+            "docsFocus": [
+                "platform support matrix",
+                "native build notes",
+                "HTTP gateway recommendation instead of FFI"
+            ]
+        }
+    ]
+}

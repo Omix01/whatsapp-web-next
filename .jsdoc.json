@@ -6,7 +6,7 @@
     "source": {
         "include": ["src", "package.json", "README.md"],
         "includePattern": ".js$",
-        "excludePattern": "(node_modules/|docs)"
+        "excludePattern": "(node_modules/|docs|site)"
     },
     "plugins": ["plugins/markdown"],
     "templates": {
@@ -16,7 +16,7 @@
         "showInheritedInNav": true
     },
     "opts": {
-        "destination": "./docs/",
+        "destination": "./site/public/api/",
         "encoding": "utf8",
         "recurse": true,
         "template": "./node_modules/jsdoc-baseline"

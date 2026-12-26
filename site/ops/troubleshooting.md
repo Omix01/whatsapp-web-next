@@ -1,0 +1,44 @@
+# Troubleshooting
+
+First checks for common failures. Never paste phone numbers, WhatsApp IDs
+(LID/PN/JID), QR payloads, pairing codes, session files, `apiHash`, tokens or the
+contents of `.wwebjs_auth/` into an issue.
+
+| Symptom                                  | First check                                                                                               |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `auth timeout` during `initialize()`     | Is WhatsApp Web loading at all? Increase `authTimeoutMs`; check the pinned `webVersion` and network/proxy |
+| QR event never fires                     | Existing session in `.wwebjs_auth/` for that `clientId`; delete it or use a new id                        |
+| `Cannot find module 'archiver'`          | Optional dependency not installed; `npm install archiver` or avoid `RemoteAuth`                           |
+| `require() of ES Module … not supported` | Running Node.js below 22.22.1; check `node -v` and the `engines` floor                                    |
+| Media download fails                     | Is global `fetch` reachable? Custom `RequestInit` options are passed through; check proxy/TLS             |
+| Video send fails                         | Known codec limitation; use Google Chrome                                                                 |
+| Browser fails to launch                  | Puppeteer's cached Chrome is missing/partial; recovery should find system Chrome, or set `executablePath` |
+| Contact lookup returns `null`            | Expected for stale ids; guard for `null` and do not treat it as an exception                              |
+| Buttons or lists do not render           | Deprecated by WhatsApp; prefer text, media and polls                                                      |
+| `npm audit` wants a downgrade            | Expected for `archiver`; read the advisory chain before applying                                          |
+| QR event fires but login loops           | Session directory may be corrupted or reused by another process; one process per `userDataDir`            |
+
+## Browser recovery
+
+The client launches the Chrome build that Puppeteer installs. If that build is
+missing or only partially extracted, the client first tries an already installed
+Chrome and only re-downloads the pinned build when no system browser exists.
+Control it with:
+
+```js
+new Client({
+    puppeteer: {
+        // Disable automatic recovery and fail fast instead.
+        repairMissingBrowser: false,
+        // Or point at a specific browser yourself.
+        // executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    },
+});
+```
+
+## Getting help
+
+- Search [existing issues](https://github.com/Omix01/whatsapp-web-next/issues).
+- Open a [new issue](https://github.com/Omix01/whatsapp-web-next/issues/new/choose)
+  with a minimal reproduction and sanitized logs.
+- Read the [Events reference](/compat/events) when an expected event never fires.

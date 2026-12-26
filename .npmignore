@@ -1,4 +1,5 @@
-docs/*
+site/
+compat/
 .github/*
 
 .eslintrc.json
