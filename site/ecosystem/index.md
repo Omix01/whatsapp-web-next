@@ -8,20 +8,20 @@ A dash (`—`) in a project column means the capability is **not mapped in this 
 
 ## At a glance
 
-| Project | Tier | Status | Runtime | API shape | Mapped capabilities | Migration guide |
-| --- | --- | --- | --- | --- | --- | --- |
-| [whatsapp-web.js](https://docs.wwebjs.dev/) | T1 — Native / Facade | Drop-in today | Node.js + Puppeteer | Node.js Client + structures (window.WWebJS bridge) | 14/17 | [Guide](/migrate/whatsapp-web-js) |
-| [wa-js](https://wppconnect.io/wa-js/) | T1 — Native / Facade | Planned facade — not shipped | Browser bundle (window.WPP) | Browser bundle: WPP.&lt;namespace&gt;.&lt;fn&gt;() | 14/17 | [Guide](/migrate/wa-js) |
-| [Baileys](https://baileys.wiki) | T2 — Migration guide + mapping | Guide only — rewrite required | Node.js native WebSocket protocol | Node.js native WebSocket socket (sock.sendMessage, sock.ev) | 14/17 | [Guide](/migrate/baileys) |
-| [whatsmeow](https://pkg.go.dev/go.mau.fi/whatsmeow) | T3 — Guide + interop route | Guide only — no in-process compatibility | Go | Go client: whatsmeow.Client (SendMessage, AddEventHandler) | 14/17 | [Guide](/migrate/whatsmeow) |
-| [open-wa](https://openwa.dev) | T2 — Migration guide + mapping | Guide only — rewrite required | HTTP API + Socket client | HTTP API server + Socket client (sendText, events) | 14/17 | [Guide](/migrate/open-wa) |
-| [astra-engine](https://astra-engine.readthedocs.io) | T3 — Guide + interop route | Guide only — no in-process compatibility | Python Playwright | Python Playwright browser automation | 5/17 | [Guide](/migrate/astra-engine) |
-| [aiowapy](https://yarfer800.github.io/aiowapy) | T3 — Guide + interop route | Guide only — no in-process compatibility | Python native protocol | Python async native-protocol client | 7/17 | [Guide](/migrate/aiowapy) |
-| [waSocket](https://pkg.go.dev/search?q=waSocket) | T3 — Guide + interop route | Guide only — no in-process compatibility | Go (WhatsApp Web multidevice fork) | Go WhatsApp Web multidevice API (fork lineage) | 7/17 | [Guide](/migrate/wasocket) |
-| [WaSP](https://github.com/ibrahimrajabli/wasp) | T2 — Migration guide + mapping | Guide only — rewrite required | Unified API over Baileys/whatsmeow/Cloud API | Unified API over Baileys / whatsmeow / Cloud API | 7/17 | [Guide](/migrate/wasp) |
-| [camouchat-whatsapp](https://github.com/CamouChat-Team) | T2 — Migration guide + mapping | Guide only — rewrite required | Python + WA-JS hybrid | Python controllers + WA-JS browser bridge | 8/17 | [Guide](/migrate/camouchat-whatsapp) |
-| [OpenWA](https://open-wa.org) | T3 — Guide + interop route | Guide only — no in-process compatibility | HTTP API gateway | HTTP API gateway product (Docker, TLS, API keys) | 5/17 | [Guide](/migrate/openwa-gateway) |
-| [whatsmeow_flutter_bridge](https://pub.dev/packages/whatsmeow_flutter_bridge) | T3 — Guide + interop route | Guide only — no in-process compatibility | Flutter/Dart FFI bridge | Flutter/Dart FFI bridge to Go whatsmeow | 5/17 | [Guide](/migrate/whatsmeow-flutter-bridge) |
+| Project | Tier | Status | Licence | Runtime | API shape | Mapped capabilities | Migration guide |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [whatsapp-web.js](https://docs.wwebjs.dev/) | T1 — Native / Facade | Drop-in today | Apache-2.0 | Node.js + Puppeteer | Node.js Client + structures (window.WWebJS bridge) | 14/17 | [Guide](/migrate/whatsapp-web-js) |
+| [wa-js](https://wppconnect.io/wa-js/) | T1 — Native / Facade | Planned facade — not shipped | Apache-2.0 | Browser bundle (window.WPP) | Browser bundle: WPP.&lt;namespace&gt;.&lt;fn&gt;() | 14/17 | [Guide](/migrate/wa-js) |
+| [Baileys](https://baileys.wiki) | T2 — Migration guide + mapping | Guide only — rewrite required | MIT | Node.js native WebSocket protocol | Node.js native WebSocket socket (sock.sendMessage, sock.ev) | 14/17 | [Guide](/migrate/baileys) |
+| [whatsmeow](https://pkg.go.dev/go.mau.fi/whatsmeow) | T3 — Guide + interop route | Guide only — no in-process compatibility | MPL-2.0 | Go | Go client: whatsmeow.Client (SendMessage, AddEventHandler) | 14/17 | [Guide](/migrate/whatsmeow) |
+| [open-wa](https://openwa.dev) | T2 — Migration guide + mapping | Guide only — rewrite required | H-DNH-1.1 (source-available) | HTTP API + Socket client | HTTP API server + Socket client (sendText, events) | 14/17 | [Guide](/migrate/open-wa) |
+| [astra-engine](https://astra-engine.readthedocs.io) | T3 — Guide + interop route | Guide only — no in-process compatibility | Apache-2.0 | Python Playwright | Python Playwright browser automation | 5/17 | [Guide](/migrate/astra-engine) |
+| [aiowapy](https://aiowapy.github.io/aiowapy/) | T3 — Guide + interop route | Guide only — no in-process compatibility | MIT | Python native protocol | Python async native-protocol client | 7/17 | [Guide](/migrate/aiowapy) |
+| [waSocket](https://pkg.go.dev/search?q=waSocket) | T3 — Guide + interop route | Guide only — no in-process compatibility | Fork-dependent | Go (WhatsApp Web multidevice fork) | Go WhatsApp Web multidevice API (fork lineage) | 7/17 | [Guide](/migrate/wasocket) |
+| [WaSP](https://github.com/ibrahimrajabli/wasp) | T2 — Migration guide + mapping | Guide only — rewrite required | MIT | Unified API over Baileys/whatsmeow/Cloud API | Unified API over Baileys / whatsmeow / Cloud API | 7/17 | [Guide](/migrate/wasp) |
+| [camouchat-whatsapp](https://github.com/CamouChat-Team) | T2 — Migration guide + mapping | Guide only — rewrite required | MIT | Python + WA-JS hybrid | Python controllers + WA-JS browser bridge | 8/17 | [Guide](/migrate/camouchat-whatsapp) |
+| [OpenWA](https://open-wa.org) | T3 — Guide + interop route | Guide only — no in-process compatibility | MIT | HTTP API gateway | HTTP API gateway product (Docker, TLS, API keys) | 5/17 | [Guide](/migrate/openwa-gateway) |
+| [whatsmeow_flutter_bridge](https://pub.dev/packages/whatsmeow_flutter_bridge) | T3 — Guide + interop route | Guide only — no in-process compatibility | MIT | Flutter/Dart FFI bridge | Flutter/Dart FFI bridge to Go whatsmeow | 5/17 | [Guide](/migrate/whatsmeow-flutter-bridge) |
 
 **Only `whatsapp-web.js` is drop-in today.** `wa-js` has a designed, offline-tested `client.wpp` facade that is not wired into `Client` yet. T2 and T3 rows are migration or interop documentation, not runtime adapters: their code must be rewritten or reached through a future HTTP gateway. "Mapped capabilities" counts documented mapping cells, not runtime compatibility.
 
@@ -277,7 +277,7 @@ Browser-automation philosophy matches; Python vs Node.js means no in-process com
 
 **Tier:** T3 — Guide + interop route · **Runtime:** Python native protocol · **API shape:** Python async native-protocol client
 
-[Migration guide](/migrate/aiowapy) · [Upstream docs](https://yarfer800.github.io/aiowapy)
+[Migration guide](/migrate/aiowapy) · [Upstream docs](https://aiowapy.github.io/aiowapy/) · [Repository](https://github.com/aiowapy/aiowapy)
 
 Polls, channels and calls are explicitly not implemented upstream per its docs. No code reuse unless its licence passes the port gate. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available. This is documentation, not a runtime adapter.
 
@@ -389,7 +389,7 @@ Closest conceptually to the planned wa-js facade because both rely on window.WPP
 
 **Tier:** T3 — Guide + interop route · **Runtime:** HTTP API gateway · **API shape:** HTTP API gateway product (Docker, TLS, API keys)
 
-[Migration guide](/migrate/openwa-gateway) · [Upstream docs](https://open-wa.org)
+[Migration guide](/migrate/openwa-gateway) · [Upstream docs](https://open-wa.org) · [Repository](https://github.com/rmyndharis/OpenWA)
 
 Gateway product vs embedded library: no in-process compatibility. Own-service operations checklist lives on the migration page. Different runtime (Go/Python/Dart) or gateway product. Docs map concepts, list non-goals and point to the HTTP gateway route once available. This is documentation, not a runtime adapter.
 

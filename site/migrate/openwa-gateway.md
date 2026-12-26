@@ -50,8 +50,8 @@ keep an HTTP contract need to wrap the library themselves.
 
 - No multi-engine support.
 - No built-in HTTP server, API keys, TLS or health endpoints.
-- No code reuse from OpenWA without a licence check (documentation-only mapping
-  by default).
+- OpenWA is licensed under **MIT**. This guide is documentation-only; do not
+  copy its code without a licence review.
 
 ## Verification checklist
 
@@ -64,3 +64,4 @@ keep an HTTP contract need to wrap the library themselves.
 ## Upstream documentation
 
 - OpenWA site: <https://open-wa.org>
+- OpenWA repository: <https://github.com/rmyndharis/OpenWA>

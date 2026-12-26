@@ -62,6 +62,9 @@ await client.sendMessage('000000000000000@c.us', 'hello');
   optional later-phase item; do not assume open-wa paths will exist.
 - No anti-ban or bulk-sending features.
 - Buttons and lists are deprecated by WhatsApp.
+- open-wa is distributed under the source-available **H-DNH-1.1** licence, not
+  an OSI licence. This guide is documentation-only; do not copy its code without
+  a licence review.
 
 ## Verification checklist
 

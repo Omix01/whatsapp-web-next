@@ -114,6 +114,9 @@ if (manifest) {
 
         if (!tiers[project.tier]) fail(`Project ${label}: unknown tier ${project.tier}`);
         if (!isString(project.status)) fail(`Project ${label}: status is required`);
+        if (!isString(project.license)) {
+            fail(`Project ${label}: license is required`);
+        }
         if (!isString(project.docsUrl) || !/^https:\/\//.test(project.docsUrl)) {
             fail(`Project ${label}: docsUrl must be an https URL`);
         }

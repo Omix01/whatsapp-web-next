@@ -36,7 +36,8 @@
                 "deprecated buttons/lists",
                 "contact LID hardening",
                 "event parity"
-            ]
+            ],
+            "license": "Apache-2.0"
         },
         {
             "id": "wa-js",
@@ -52,7 +53,8 @@
                 "loader readiness handshake",
                 "version gate against supportedWhatsappWeb",
                 "bundle pinning and overrides"
-            ]
+            ],
+            "license": "Apache-2.0"
         },
         {
             "id": "baileys",
@@ -68,7 +70,8 @@
                 "message key and JID shape differences",
                 "configuration table (reconnect, cache, browser)",
                 "no protocol layer in whatsapp-web-next"
-            ]
+            ],
+            "license": "MIT"
         },
         {
             "id": "whatsmeow",
@@ -84,7 +87,8 @@
                 "explicit non-goals",
                 "sidecar/HTTP interop route",
                 "license check before any code reuse"
-            ]
+            ],
+            "license": "MPL-2.0"
         },
         {
             "id": "open-wa",
@@ -99,7 +103,8 @@
                 "parameter and alias tables (to, chatId, messageId)",
                 "endpoint to method mapping",
                 "session and deployment notes"
-            ]
+            ],
+            "license": "H-DNH-1.1 (source-available)"
         },
         {
             "id": "astra-engine",
@@ -114,13 +119,14 @@
                 "feature status table",
                 "concept mapping",
                 "browser automation parity notes"
-            ]
+            ],
+            "license": "Apache-2.0"
         },
         {
             "id": "aiowapy",
             "name": "aiowapy",
-            "docsUrl": "https://yarfer800.github.io/aiowapy",
-            "repoUrl": null,
+            "docsUrl": "https://aiowapy.github.io/aiowapy/",
+            "repoUrl": "https://github.com/aiowapy/aiowapy",
             "runtime": "Python native protocol",
             "tier": "T3",
             "status": "guide",
@@ -129,7 +135,8 @@
                 "implemented vs unimplemented features",
                 "concept map",
                 "explicit limits"
-            ]
+            ],
+            "license": "MIT"
         },
         {
             "id": "wasocket",
@@ -144,7 +151,8 @@
                 "error variable table mapped to typed errors",
                 "method mapping",
                 "runtime difference"
-            ]
+            ],
+            "license": "Fork-dependent"
         },
         {
             "id": "wasp",
@@ -159,7 +167,8 @@
                 "cross-engine comparison",
                 "queue and anti-ban limitations",
                 "Redis/Postgres persistence recipes mapped to auth strategies"
-            ]
+            ],
+            "license": "MIT"
         },
         {
             "id": "camouchat-whatsapp",
@@ -174,13 +183,14 @@
                 "shared WA-JS architecture",
                 "controller and API mapping",
                 "Python surface differences"
-            ]
+            ],
+            "license": "MIT"
         },
         {
             "id": "openwa-gateway",
             "name": "OpenWA",
             "docsUrl": "https://open-wa.org",
-            "repoUrl": null,
+            "repoUrl": "https://github.com/rmyndharis/OpenWA",
             "runtime": "HTTP API gateway",
             "tier": "T3",
             "status": "guide",
@@ -189,7 +199,8 @@
                 "deployment and operations (Docker, TLS, API keys)",
                 "health checks and troubleshooting",
                 "gateway interop path"
-            ]
+            ],
+            "license": "MIT"
         },
         {
             "id": "whatsmeow-flutter-bridge",
@@ -204,7 +215,8 @@
                 "platform support matrix",
                 "native build notes",
                 "HTTP gateway recommendation instead of FFI"
-            ]
+            ],
+            "license": "MIT"
         }
     ]
 }

@@ -52,7 +52,7 @@ features:
 | [whatsmeow](https://pkg.go.dev/go.mau.fi/whatsmeow)                           | Go                            | T3 — Concept map      | [Migrate](/migrate/whatsmeow)                |
 | [open-wa](https://openwa.dev)                                                 | HTTP API + Socket             | T2 — Guide + mapping  | [Migrate](/migrate/open-wa)                  |
 | [astra-engine](https://astra-engine.readthedocs.io)                           | Python Playwright             | T3 — Concept map      | [Migrate](/migrate/astra-engine)             |
-| [aiowapy](https://yarfer800.github.io/aiowapy)                                | Python native protocol        | T3 — Concept map      | [Migrate](/migrate/aiowapy)                  |
+| [aiowapy](https://aiowapy.github.io/aiowapy/)                                 | Python native protocol        | T3 — Concept map      | [Migrate](/migrate/aiowapy)                  |
 | [waSocket](https://pkg.go.dev/search?q=waSocket)                              | Go                            | T3 — Concept map      | [Migrate](/migrate/wasocket)                 |
 | [WaSP](https://github.com/ibrahimrajabli/wasp)                                | Unified API over engines      | T2 — Guide + mapping  | [Migrate](/migrate/wasp)                     |
 | [camouchat-whatsapp](https://github.com/CamouChat-Team)                       | Python + WA-JS hybrid         | T2 — Guide + mapping  | [Migrate](/migrate/camouchat-whatsapp)       |

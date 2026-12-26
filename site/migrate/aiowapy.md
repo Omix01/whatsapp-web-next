@@ -2,7 +2,7 @@
 
 **Support level: T3 — Concept map.**
 
-[aiowapy](https://yarfer800.github.io/aiowapy) is a Python native-protocol
+[aiowapy](https://aiowapy.github.io/aiowapy/) is a Python native-protocol
 implementation (Noise + Signal). Its documentation is transparent about which
 features are **not** implemented (calls, channels, polls, and others).
 
@@ -21,8 +21,8 @@ who need an honest comparison before choosing.
 - **No Python API** and no plan to ship one.
 - **No native protocol layer**: if you depend on raw Noise/Signal frames or
   offline protocol behaviour, this migration is not a fit.
-- **No code reuse** from aiowapy unless its licence passes the port gate; treat
-  this page as documentation-only.
+- **No code reuse** from aiowapy (MIT) without a licence review; treat this
+  page as documentation-only.
 - **Browser required**: a Puppeteer-managed Chrome instance runs per client.
 
 ## Concept mapping
@@ -67,4 +67,5 @@ design around it as if it were shipped.
 
 ## Upstream documentation
 
-- aiowapy documentation: <https://yarfer800.github.io/aiowapy>
+- aiowapy documentation: <https://aiowapy.github.io/aiowapy/>
+- aiowapy repository: <https://github.com/aiowapy/aiowapy>

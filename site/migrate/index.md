@@ -13,12 +13,17 @@ coverage across all 12 projects, see [Ecosystem API coverage](/ecosystem/).
 | whatsmeow                | Go                            | T3 — Concept map      | [Migrate](/migrate/whatsmeow)                | [pkg.go.dev](https://pkg.go.dev/go.mau.fi/whatsmeow)          |
 | open-wa                  | HTTP API + Socket             | T2 — Guide + mapping  | [Migrate](/migrate/open-wa)                  | [openwa.dev](https://openwa.dev)                              |
 | astra-engine             | Python Playwright             | T3 — Concept map      | [Migrate](/migrate/astra-engine)             | [astra-engine docs](https://astra-engine.readthedocs.io)      |
-| aiowapy                  | Python native protocol        | T3 — Concept map      | [Migrate](/migrate/aiowapy)                  | [aiowapy docs](https://yarfer800.github.io/aiowapy)           |
+| aiowapy                  | Python native protocol        | T3 — Concept map      | [Migrate](/migrate/aiowapy)                  | [aiowapy docs](https://aiowapy.github.io/aiowapy/)            |
 | waSocket                 | Go                            | T3 — Concept map      | [Migrate](/migrate/wasocket)                 | [pkg.go.dev](https://pkg.go.dev/search?q=waSocket)            |
 | WaSP                     | Unified API over engines      | T2 — Guide + mapping  | [Migrate](/migrate/wasp)                     | [ibrahimrajabli/wasp](https://github.com/ibrahimrajabli/wasp) |
 | camouchat-whatsapp       | Python + WA-JS hybrid         | T2 — Guide + mapping  | [Migrate](/migrate/camouchat-whatsapp)       | [CamouChat-Team](https://github.com/CamouChat-Team)           |
 | OpenWA                   | HTTP API gateway              | T3 — Interop route    | [Migrate](/migrate/openwa-gateway)           | [open-wa.org](https://open-wa.org)                            |
 | whatsmeow_flutter_bridge | Flutter/Dart FFI bridge       | T3 — Interop route    | [Migrate](/migrate/whatsmeow-flutter-bridge) | [pub.dev](https://pub.dev/packages/whatsmeow_flutter_bridge)  |
+
+Upstream licences in the generated [ecosystem matrix](/ecosystem/) were checked
+against each repository or package archive on 2026-12-26. Note that open-wa uses
+the source-available H-DNH-1.1 licence and waSocket licences vary by fork; none
+of the T2/T3 guides grants code-reuse rights.
 
 ## Honest expectations
 

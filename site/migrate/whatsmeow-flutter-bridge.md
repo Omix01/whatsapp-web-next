@@ -60,7 +60,9 @@ Flutter app  ──HTTPS/WebSocket──►  Your Node.js service (whatsapp-web-
 
 - No Dart/Flutter package, no FFI bridge, no mobile embedded runtime.
 - Not suitable for offline-first on-device automation.
-- No code reuse from the bridge package; documentation-only mapping.
+- The bridge package is licensed under **MIT** (checked in the pub.dev package
+  archive on 2026-12-26; its pubspec lists no repository URL). This guide is
+  documentation-only; do not copy its code without a licence review.
 
 ## Verification checklist
 

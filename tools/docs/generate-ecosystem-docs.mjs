@@ -92,6 +92,13 @@ function validate(manifest, data) {
     }
 
     const manifestIds = manifest.projects.map((project) => project.id);
+    for (const project of manifest.projects) {
+        if (typeof project.license !== 'string' || !project.license.trim()) {
+            errors.push(
+                `compat/manifest.json project ${project.id ?? '<missing>'}: license is required`,
+            );
+        }
+    }
     const capabilityIds = data.capabilities.map((item) => item.id);
     const capabilitySet = new Set(capabilityIds);
 
@@ -238,6 +245,7 @@ function buildSitePage(manifest, data) {
                 'Project',
                 'Tier',
                 'Status',
+                'Licence',
                 'Runtime',
                 'API shape',
                 'Mapped capabilities',
@@ -250,6 +258,7 @@ function buildSitePage(manifest, data) {
                     `[${project.name}](${project.docsUrl})`,
                     `${project.tier} — ${tier.label}`,
                     projectFit(project),
+                    project.license,
                     project.runtime,
                     info.apiShape,
                     `${mappedCount(info, capabilityIds)}/${capabilityIds.length}`,
