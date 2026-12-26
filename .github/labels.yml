@@ -5,6 +5,9 @@
 - name: 'feature request'
   color: '#a2eeef'
   description: 'Request for a new feature'
+- name: 'compatibility'
+  color: '#1d76db'
+  description: 'WhatsApp Web or wa-js engine compatibility report'
 
 # Status Labels
 - name: 'in progress'

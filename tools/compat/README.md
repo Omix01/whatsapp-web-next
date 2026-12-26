@@ -51,7 +51,7 @@ wa-js bundle; use `--cdp <url>` or `AUTOHEAL_CDP_URL` (default
 ## Commands
 
 ```sh
-# Unit tests (metadata parser fixture, classifier, plan, applier, CDP guard, overlays)
+# Unit tests (metadata parser fixture, classifier, plan, applier, CDP guard, overlays, doctor)
 npm run test:compat
 
 # Live read-only probe -> tools/compat/reports/
@@ -72,6 +72,9 @@ node tools/compat/churn-report.cjs --repo <wa-js checkout> --since 2026-01-01
 
 # Validate temporary override metadata
 npm run compat:check
+
+# Sanitized compatibility snapshot (JSON) for issue reports
+npm run compat:doctor
 ```
 
 Exit codes:
@@ -88,6 +91,16 @@ missing blocking issue drafts. `apply-safe` only edits exact AST positions in
 `src/loader/knownModuleIds.ts`, refuses the whole plan when any entry is a
 duplicate/missing key, current-value mismatch, `fallback_*` target or unsafe
 target id, and only emits low-risk metadata changes.
+
+## Issue reports
+
+`npm run compat:doctor` prints a compact JSON snapshot for
+`.github/ISSUE_TEMPLATE/compatibility_report.md`: package version, Node
+version, pinned WhatsApp Web version, declared/installed wa-js metadata,
+overlay-registry status and the saved audit fingerprint/exit code. It is
+read-only and allowlists every field, so identifiers and raw report
+contents cannot leak into the output. It never needs a browser or live
+session.
 
 ## Temporary overrides
 

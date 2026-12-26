@@ -1,10 +1,10 @@
 # Auto-heal and upstream PR radar
 
 ::: info Status
-The read-only probe/classifier/plan/apply toolkit and overlay-registry
-validator are ported under `tools/compat/` (experimental). No scheduled
-automation is active yet; workflows will be enabled only after maintainers
-approve the runner, labels and GitHub App token described below.
+The read-only probe/classifier/plan/apply toolkit, `doctor` snapshot CLI and
+overlay-registry validator are ported under `tools/compat/` (experimental). No
+scheduled automation is active yet; workflows will be enabled only after
+maintainers approve the runner, labels and GitHub App token described below.
 :::
 
 ## Why
@@ -79,8 +79,10 @@ and registry entry. Overlays are listed in release notes.
 
 ## User-facing compatibility loop
 
-1. Open a **Compatibility report** issue with sanitized output only (WA version,
-   engine version, active overlay id, audit fingerprint/exit code).
+1. Open a **Compatibility report** issue (from the repository issue templates)
+   with sanitized output only. Run `npm run compat:doctor` from a repository
+   clone to print the allowlisted JSON (WA version, engine version, active
+   overlay ids, audit fingerprint/exit code).
 2. Maintainer reproduces with the read-only probe.
 3. Drift is classified R1 or R2.
 4. Resolve with an upstream bump, or an overlay if upstream is blocked.
