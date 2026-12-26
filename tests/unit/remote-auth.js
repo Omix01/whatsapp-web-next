@@ -9,6 +9,14 @@ const RemoteAuth = require('../../src/authStrategies/RemoteAuth');
 const REMOTE_AUTH_PATH = require.resolve('../../src/authStrategies/RemoteAuth');
 const originalSetInterval = global.setInterval;
 const originalClearInterval = global.clearInterval;
+async function captureRejection(promise) {
+    try {
+        await promise;
+    } catch (error) {
+        return error;
+    }
+    return null;
+}
 
 /**
  * Loads RemoteAuth with a stubbed `archiver` module. `archiver` is captured at
@@ -256,6 +264,47 @@ describe('RemoteAuth', function () {
             expect(saves).to.equal(0);
         } finally {
             restoreIntervals();
+            fs.rmSync(workspace, { recursive: true, force: true });
+        }
+    });
+
+    it('rejects invalid archives and removes the temporary session zip', async function () {
+        const workspace = fs.mkdtempSync(
+            path.join(os.tmpdir(), 'wwebjs-remote-auth-'),
+        );
+        try {
+            const remote = createRemote(workspace, async () => true);
+            fs.mkdirSync(remote.userDataDir, { recursive: true });
+            const archivePath = path.join(workspace, 'invalid.zip');
+            fs.writeFileSync(archivePath, 'not a zip archive');
+
+            const error = await captureRejection(
+                remote.unCompressSession(archivePath),
+            );
+
+            expect(error).to.be.instanceOf(Error);
+            expect(fs.existsSync(archivePath)).to.equal(false);
+        } finally {
+            fs.rmSync(workspace, { recursive: true, force: true });
+        }
+    });
+
+    it('reports read stream errors instead of leaving them unhandled', async function () {
+        const workspace = fs.mkdtempSync(
+            path.join(os.tmpdir(), 'wwebjs-remote-auth-'),
+        );
+        try {
+            const remote = createRemote(workspace, async () => true);
+            fs.mkdirSync(remote.userDataDir, { recursive: true });
+            const missing = path.join(workspace, 'missing.zip');
+
+            const error = await captureRejection(
+                remote.unCompressSession(missing),
+            );
+
+            expect(error).to.be.instanceOf(Error);
+            expect(error.code).to.equal('ENOENT');
+        } finally {
             fs.rmSync(workspace, { recursive: true, force: true });
         }
     });

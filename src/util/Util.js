@@ -95,43 +95,46 @@ class Util {
         stream.push(buffer);
         stream.push(null);
 
-        await new Promise((resolve, reject) => {
-            ffmpeg(stream)
-                .inputFormat(videoType)
-                .on('error', reject)
-                .on('end', () => resolve(true))
-                .addOutputOptions([
-                    '-vcodec',
-                    'libwebp',
-                    '-vf',
-                    // eslint-disable-next-line no-useless-escape
-                    "scale='iw*min(300/iw\,300/ih)':'ih*min(300/iw\,300/ih)',format=rgba,pad=300:300:'(300-iw)/2':'(300-ih)/2':'#00000000',setsar=1,fps=10",
-                    '-loop',
-                    '0',
-                    '-ss',
-                    '00:00:00.0',
-                    '-t',
-                    '00:00:05.0',
-                    '-preset',
-                    'default',
-                    '-an',
-                    '-vsync',
-                    '0',
-                    '-s',
-                    '512:512',
-                ])
-                .toFormat('webp')
-                .save(tempFile);
-        });
+        try {
+            await new Promise((resolve, reject) => {
+                ffmpeg(stream)
+                    .inputFormat(videoType)
+                    .on('error', reject)
+                    .on('end', () => resolve(true))
+                    .addOutputOptions([
+                        '-vcodec',
+                        'libwebp',
+                        '-vf',
+                        // eslint-disable-next-line no-useless-escape
+                        "scale='iw*min(300/iw\,300/ih)':'ih*min(300/iw\,300/ih)',format=rgba,pad=300:300:'(300-iw)/2':'(300-ih)/2':'#00000000',setsar=1,fps=10",
+                        '-loop',
+                        '0',
+                        '-ss',
+                        '00:00:00.0',
+                        '-t',
+                        '00:00:05.0',
+                        '-preset',
+                        'default',
+                        '-an',
+                        '-vsync',
+                        '0',
+                        '-s',
+                        '512:512',
+                    ])
+                    .toFormat('webp')
+                    .save(tempFile);
+            });
 
-        const data = await fs.readFile(tempFile, 'base64');
-        await fs.unlink(tempFile);
+            const data = await fs.readFile(tempFile, 'base64');
 
-        return {
-            mimetype: 'image/webp',
-            data: data,
-            filename: media.filename,
-        };
+            return {
+                mimetype: 'image/webp',
+                data: data,
+                filename: media.filename,
+            };
+        } finally {
+            await fs.unlink(tempFile).catch(() => {});
+        }
     }
 
     /**

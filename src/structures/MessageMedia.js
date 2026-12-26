@@ -78,8 +78,20 @@ class MessageMedia {
                 options,
             );
             const response = await fetch(url, reqOptions);
+            if (!response.ok) {
+                const status = [response.status, response.statusText]
+                    .filter(Boolean)
+                    .join(' ');
+                throw new Error(`Failed to fetch media: ${status}`);
+            }
             const mime = response.headers.get('Content-Type');
-            const size = response.headers.get('Content-Length');
+            const contentLength = Number(
+                response.headers.get('Content-Length'),
+            );
+            const size =
+                Number.isFinite(contentLength) && contentLength > 0
+                    ? contentLength
+                    : null;
 
             const contentDisposition = response.headers.get(
                 'Content-Disposition',
@@ -89,11 +101,15 @@ class MessageMedia {
                 : null;
 
             const bArray = new Uint8Array(await response.arrayBuffer());
-            let data = '';
-            bArray.forEach((b) => {
-                data += String.fromCharCode(b);
-            });
-            data = btoa(data);
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let offset = 0; offset < bArray.length; offset += chunkSize) {
+                binary += String.fromCharCode.apply(
+                    null,
+                    bArray.subarray(offset, offset + chunkSize),
+                );
+            }
+            const data = btoa(binary);
 
             return { data, mime, name, size };
         }
@@ -112,7 +128,7 @@ class MessageMedia {
 
         if (!mimetype) mimetype = res.mime;
 
-        return new MessageMedia(mimetype, res.data, filename, res.size || null);
+        return new MessageMedia(mimetype, res.data, filename, res.size ?? null);
     }
 }
 

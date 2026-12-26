@@ -42,6 +42,26 @@ async function typeCheck(): Promise<void> {
     void blocked;
     void mapped;
     void devices;
+    const authStrategy: WAWebJS.AuthStrategy = client.authStrategy;
+
+    const list = new WAWebJS.List('Choose an option', 'Open', [
+        { title: 'Section', rows: [{ id: 'row', title: 'Row' }] },
+    ]);
+    const listDescription: string = list.description;
+    // @ts-expect-error List exposes description, not body, at runtime
+    const listBody = list.body;
+
+    const selectedOption: WAWebJS.SelectedPollOption = {
+        localId: 1,
+        name: 'Option A',
+    };
+    const selectedOptionId: number = selectedOption.localId;
+    void authStrategy;
+    void list;
+    void listDescription;
+    void listBody;
+    void selectedOption;
+    void selectedOptionId;
 
     const wppOptions: WAWebJS.WppOptions = { enabled: false };
     const withWpp = new WAWebJS.Client({ ...options, wpp: wppOptions });

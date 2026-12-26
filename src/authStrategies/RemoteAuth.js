@@ -245,19 +245,42 @@ class RemoteAuth extends BaseAuthStrategy {
     }
 
     async unCompressSession(compressedSessionPath) {
-        var stream = fs.createReadStream(compressedSessionPath);
-        await new Promise((resolve, reject) => {
-            stream
-                .pipe(
-                    unzipper.Extract({
-                        path: this.userDataDir,
-                        concurrency: 10,
-                    }),
-                )
-                .on('error', (err) => reject(err))
-                .on('finish', () => resolve());
+        const stream = fs.createReadStream(compressedSessionPath);
+        const extract = unzipper.Extract({
+            path: this.userDataDir,
+            concurrency: 10,
         });
-        await fs.promises.unlink(compressedSessionPath);
+        let failed = false;
+        try {
+            await new Promise((resolve, reject) => {
+                let settled = false;
+                const fail = (err) => {
+                    if (settled) return;
+                    settled = true;
+                    reject(err);
+                    stream.unpipe(extract);
+                    stream.destroy();
+                    extract.destroy();
+                };
+                stream.once('error', fail);
+                extract.once('error', fail);
+                extract.once('finish', () => {
+                    if (settled) return;
+                    settled = true;
+                    resolve();
+                });
+                stream.pipe(extract);
+            });
+        } catch (err) {
+            failed = true;
+            throw err;
+        } finally {
+            await fs.promises
+                .rm(compressedSessionPath, { force: true })
+                .catch((cleanupError) => {
+                    if (!failed) throw cleanupError;
+                });
+        }
     }
 
     async copyByRequiredDirs(from, to) {

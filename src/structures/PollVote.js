@@ -34,13 +34,13 @@ class PollVote extends Base {
          * may occur when they deselected all poll options
          * @type {SelectedPollOption[]}
          */
-        if (data.selectedOptionLocalIds.length > 0) {
+        if (data.selectedOptionLocalIds?.length > 0) {
             if (data.parentMessage) {
                 // temporary failsafe
                 this.selectedOptions = data.selectedOptionLocalIds.map((e) => ({
-                    name: data.parentMessage.pollOptions.find(
+                    name: data.parentMessage.pollOptions?.find(
                         (x) => x.localId === e,
-                    ).name,
+                    )?.name,
                     localId: e,
                 }));
             } else {

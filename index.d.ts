@@ -37,6 +37,8 @@ declare namespace WAWebJS {
 
         /** Alias of `wpp` */
         public wppConnect: WppFacade;
+        /** Authentication strategy used by this client */
+        public authStrategy: AuthStrategy;
 
         /**Accepts an invitation to join a group */
         acceptInvite(inviteCode: string): Promise<string>;
@@ -1690,10 +1692,10 @@ declare namespace WAWebJS {
     /** Selected poll option structure */
     export interface SelectedPollOption {
         /** The local selected option ID */
-        id: number;
+        localId: number;
 
         /** The option name */
-        name: string;
+        name: string | undefined;
     }
 
     export interface Label {
@@ -2629,7 +2631,7 @@ declare namespace WAWebJS {
 
     /** Message type List */
     export class List {
-        body: string;
+        description: string;
         buttonText: string;
         sections: Array<any>;
         title?: string | null;
