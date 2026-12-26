@@ -1,4 +1,5 @@
 const { expect } = require('chai');
+const os = require('os');
 const path = require('path');
 
 const {
@@ -291,9 +292,8 @@ describe('core BrowserLifecycle', function () {
             expect(caught.code).to.equal('PROFILE_LOCK_REMOVE_FAILED');
         });
 
-        it('resolves Windows paths with spaces correctly', async function () {
-            const profile =
-                'C:\\Users\\Test User\\AppData\\Local\\wwebjs\\profile';
+        it('resolves profile paths with spaces on the current platform', async function () {
+            const profile = path.join(os.tmpdir(), 'wwjs test user', 'profile');
             const seen = [];
             const fsImpl = {
                 lstatSync: () => ({ isSymbolicLink: () => false }),
@@ -314,7 +314,7 @@ describe('core BrowserLifecycle', function () {
                 true,
             );
             expect(
-                seen.some((target) => target.includes('Test User')),
+                seen.some((target) => target.includes('wwjs test user')),
             ).to.equal(true);
         });
 
