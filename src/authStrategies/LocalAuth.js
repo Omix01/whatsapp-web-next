@@ -33,10 +33,9 @@ class LocalAuth extends BaseAuthStrategy {
             ? `session-${this.clientId}`
             : 'session';
         const dirPath = path.join(this.dataPath, sessionDirName);
-
         if (
             puppeteerOpts.userDataDir &&
-            puppeteerOpts.userDataDir !== dirPath
+            path.resolve(puppeteerOpts.userDataDir) !== path.resolve(dirPath)
         ) {
             throw new Error(
                 'LocalAuth is not compatible with a user-supplied userDataDir.',

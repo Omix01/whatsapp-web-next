@@ -71,4 +71,40 @@ async function typeCheck(): Promise<void> {
     void errorCode;
 }
 
+const profiles = new WAWebJS.ProfileManager({
+    root: './.wwebjs_auth',
+    rmMaxRetries: 4,
+});
+const profileDir: string = profiles.dirFor('support');
+const profileExists: boolean = profiles.exists('support');
+const profileInfo: WAWebJS.ProfileInfo | null = profiles.get('support');
+const profileList: WAWebJS.ProfileInfo[] = profiles.list();
+const createdProfile: WAWebJS.ProfileInfo = profiles.create('support');
+const profileAuth: WAWebJS.LocalAuth = profiles.auth('support', {
+    rmMaxRetries: 2,
+});
+const profileClient: WAWebJS.Client = profiles.client('support', {
+    puppeteer: { headless: true },
+});
+const profileError = new WAWebJS.ProfileError('Profile is locked', {
+    code: 'PROFILE_LOCKED',
+    dir: profileDir,
+});
+const profileErrorCode: string = profileError.code;
+
+async function profileChecks(): Promise<void> {
+    const removed: boolean = await profiles.remove('support');
+    const cleaned: string[] = await profiles.cleanupLocks('support');
+    void removed;
+    void cleaned;
+}
+
+void profileExists;
+void profileInfo;
+void profileList;
+void createdProfile;
+void profileAuth;
+void profileClient;
+void profileErrorCode;
+void profileChecks;
 void typeCheck;

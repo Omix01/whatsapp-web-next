@@ -19,6 +19,8 @@ contents of `.wwebjs_auth/` into an issue.
 | QR event fires but login loops           | Session directory may be corrupted or reused by another process; one process per `userDataDir`                                                                                                                   |
 | `client.wpp.isAvailable` stays `false`   | `options.wpp.enabled` defaults to `false`; when enabled check the WhatsApp Web version range, bundle integrity, and `.wwebjs_cache/wa-js/active.json` failure marker. Loader/bridge failures keep wwebjs working |
 | `WppUnavailableError` from `client.wpp`  | Call made while the engine is disabled, not attached (loader/bridge unavailable), or after a page generation change; check `client.wpp.isAvailable`                                                              |
+| `PROFILE_IN_USE` on `initialize()`       | One live client per Chrome profile directory in a process; call `destroy()` on the other client or use a different `ProfileManager` name                                                                         |
+| `PROFILE_LOCKED` before launch           | A Chromium lock is held by a live process on this host; close that browser or choose another profile. Stale lock files are cleared automatically                                                                 |
 
 ## WhatsApp Web version pin
 

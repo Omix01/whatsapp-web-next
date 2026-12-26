@@ -945,6 +945,98 @@ declare namespace WAWebJS {
     }
 
     /**
+     * Metadata for a named Chromium profile managed by `ProfileManager`.
+     */
+    export interface ProfileInfo {
+        /** Profile name as passed to `ProfileManager`. */
+        name: string;
+        /** Absolute path of the profile's user-data directory. */
+        dir: string;
+        /** Always true for a returned entry. */
+        exists: true;
+        /** True while a client in this process holds the profile. */
+        inUse: boolean;
+        /** True when Chromium session data (Local State or Default) exists. */
+        hasSession: boolean;
+        /** Chromium lock files currently present at the profile root. */
+        lockFiles: string[];
+        /** Last modification time reported by the filesystem. */
+        updatedAt: Date | null;
+    }
+
+    export interface ProfileManagerOptions {
+        /** Root directory for named profiles. Defaults to `./.wwebjs_auth`. */
+        root?: string;
+        /** Alias for `root`. */
+        dataPath?: string;
+        /** Retries when removing a profile directory. Defaults to 4. */
+        rmMaxRetries?: number;
+    }
+
+    export interface ProfileAuthOptions {
+        /** Retries when removing the profile directory on logout. */
+        rmMaxRetries?: number;
+    }
+
+    /** Typed error thrown by `ProfileManager` and profile claim checks. */
+    export class ProfileError extends Error {
+        /** Machine-readable code such as `PROFILE_IN_USE` or `PROFILE_LOCKED`. */
+        code: string;
+        /** Profile directory involved in the failure, when known. */
+        dir?: string;
+        /** Owner of an in-use profile, when known. */
+        owner?: string;
+        constructor(
+            message?: string,
+            options?: {
+                code?: string;
+                cause?: any;
+                dir?: string;
+                owner?: string;
+            },
+        );
+    }
+
+    /**
+     * Manage named, isolated Chromium profiles for multiple WhatsApp accounts.
+     *
+     * Each profile maps to `<root>/session-<name>`, the same layout used by
+     * `LocalAuth({ dataPath: root, clientId: name })`, so existing sessions
+     * continue to work. One live client per profile directory is allowed in a
+     * process; stale Chromium lock files are cleared before a client launches,
+     * and a lock held by a live process on the same host rejects with
+     * `PROFILE_LOCKED`.
+     */
+    export class ProfileManager {
+        /** Absolute root directory for named profiles. */
+        root: string;
+        /** Retries used when removing a profile directory. */
+        rmMaxRetries: number;
+        constructor(options?: ProfileManagerOptions);
+        /** Absolute directory for a named profile. */
+        dirFor(name: string): string;
+        /** True when the named profile directory exists. */
+        exists(name: string): boolean;
+        /** Profile metadata, or null when the profile directory is absent. */
+        get(name: string): ProfileInfo | null;
+        /** List existing named profiles sorted by name. */
+        list(): ProfileInfo[];
+        /** Create the profile directory if missing and return its metadata. */
+        create(name: string): ProfileInfo;
+        /** Remove a profile directory; refuses while it is in use. */
+        remove(name: string): Promise<boolean>;
+        /** Clear stale Chromium lock files in a profile. */
+        cleanupLocks(name: string): Promise<string[]>;
+        /** Build a `LocalAuth` strategy bound to this profile. */
+        auth(name: string, options?: ProfileAuthOptions): LocalAuth;
+        /** Build a `Client` configured with a `LocalAuth` for this profile. */
+        client(
+            name: string,
+            options?: Omit<ClientOptions, 'authStrategy'>,
+        ): Client;
+    }
+
+    /**
      * @deprecated
      */
     export interface BatteryInfo {

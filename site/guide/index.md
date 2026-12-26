@@ -58,6 +58,29 @@ Sessions are persisted with an auth strategy: `LocalAuth` (filesystem),
 `RemoteAuth` (remote store, requires the optional `archiver` dependency) or
 `NoAuth`.
 
+## Multiple accounts and profiles
+
+`ProfileManager` runs several accounts side by side, each in its own Chrome
+profile:
+
+```js
+const { ProfileManager } = require('whatsapp-web-next');
+
+const profiles = new ProfileManager(); // root defaults to ./.wwebjs_auth
+const first = profiles.client('personal');
+const second = profiles.client('work');
+
+await first.initialize();
+await second.initialize();
+```
+
+Profiles use the `session-<name>` directories already used by `LocalAuth`, so
+existing sessions keep working, and can be inspected with `profiles.list()`.
+Only one live client per profile is allowed in a process (`PROFILE_IN_USE`);
+stale Chromium lock files are cleared before launch, while a live host lock
+rejects with `PROFILE_LOCKED`. Call `client.destroy()` or `client.logout()` to
+release the profile. See [Troubleshooting](/ops/troubleshooting) for recovery.
+
 ## How the pieces fit
 
 ```text

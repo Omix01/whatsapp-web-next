@@ -108,6 +108,34 @@ new Client({
 
 By default the client does not override the browser's User-Agent (`options.userAgent` is `false`), so `navigator.userAgent`, Client Hints and the Worker realm stay consistent with the installed browser. Pass a string only when a site explicitly requires one. The launcher also keeps Chrome's default history-state rate limit by ignoring Puppeteer's `--disable-ipc-flooding-protection` flag; custom `ignoreDefaultArgs` arrays are merged with it unless set to `true`. For a regular headed browser, set `puppeteer: { headless: false }`.
 
+## Multiple accounts and browser profiles
+
+Use `ProfileManager` to run several WhatsApp accounts side by side, each in its
+own Chrome `userDataDir`:
+
+```js
+const { ProfileManager } = require('whatsapp-web-next');
+
+const profiles = new ProfileManager({ root: './.wwebjs_auth' });
+const personal = profiles.client('personal');
+const work = profiles.client('work', { puppeteer: { headless: false } });
+
+await personal.initialize();
+await work.initialize();
+// Keep each client alive; call destroy() when done.
+```
+
+Each name maps to `<root>/session-<name>`, the same layout as
+`LocalAuth({ dataPath: root, clientId: name })`, so existing sessions keep
+working. `profiles.list()`, `get(name)`, `create(name)` and `remove(name)` manage
+profiles; `profiles.auth(name)` returns a bound `LocalAuth` strategy and
+`profiles.cleanupLocks(name)` clears stale Chromium lock files. Only one live
+client per profile is allowed in a process: a second client rejects with
+`PROFILE_IN_USE`, and `remove()` refuses to delete an in-use profile. Before
+launch, stale Chromium lock files are cleared automatically; a lock held by a
+live process on the same host rejects with `PROFILE_LOCKED`. Call
+`client.destroy()` or `client.logout()` to release the profile.
+
 ## Migrate from your current project
 
 Each project gets a support tier, a migration guide, a business-logic API mapping and explicit non-goals. **Only `whatsapp-web.js` is drop-in today** — [see the fit for every project](#will-my-project-work-out-of-the-box). Full matrix, provenance and auto-generated gap review: **[Ecosystem API coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/)**.

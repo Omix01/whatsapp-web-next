@@ -1,6 +1,7 @@
 'use strict';
 
 const Constants = require('./src/util/Constants');
+const ProfileManager = require('./src/util/ProfileManager');
 
 module.exports = {
     Client: require('./src/Client'),
@@ -30,6 +31,10 @@ module.exports = {
     NoAuth: require('./src/authStrategies/NoAuth'),
     LocalAuth: require('./src/authStrategies/LocalAuth'),
     RemoteAuth: require('./src/authStrategies/RemoteAuth'),
+
+    // Named Chromium profiles for multiple accounts
+    ProfileManager,
+    ProfileError: ProfileManager.ProfileError,
 
     // Optional wa-js facade errors (client.wpp)
     ...require('./src/core/WppErrors'),

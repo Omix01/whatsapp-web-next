@@ -91,7 +91,7 @@ class RemoteAuth extends BaseAuthStrategy {
 
         if (
             puppeteerOpts.userDataDir &&
-            puppeteerOpts.userDataDir !== dirPath
+            path.resolve(puppeteerOpts.userDataDir) !== path.resolve(dirPath)
         ) {
             throw new Error(
                 'RemoteAuth is not compatible with a user-supplied userDataDir.',

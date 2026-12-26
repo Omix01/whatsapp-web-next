@@ -39,6 +39,12 @@ const { CoreEngine } = require('./core/CoreEngine');
 const { createWppFacade } = require('./core/WppFacade');
 const { WppBridge } = require('./util/WppBridge');
 const WaJsLoader = require('./util/WaJsLoader');
+const { BrowserLifecycle } = require('./util/BrowserLifecycle');
+const {
+    claimProfile,
+    profileKey,
+    releaseProfileClaim,
+} = require('./util/ProfileLocks');
 
 /**
  * Starting point for interacting with the WhatsApp Web API
@@ -121,6 +127,7 @@ class Client extends EventEmitter {
         this.lastLoggedOut = false;
         this._qrLoadingListener = null;
         this._takeoverTimer = null;
+        this._profileClaim = null;
 
         Util.setFfmpegPath(this.options.ffmpegPath);
     }
@@ -588,6 +595,44 @@ class Client extends EventEmitter {
     }
 
     /**
+     * Claim a browser profile directory so only one live client in this
+     * process can launch with it.
+     *
+     * @private
+     * @param {string} userDataDir
+     * @returns {boolean} true when a new claim was acquired
+     */
+    _claimProfile(userDataDir) {
+        if (typeof userDataDir !== 'string' || userDataDir.length === 0) {
+            return false;
+        }
+        const key = profileKey(userDataDir);
+        if (this._profileClaim && this._profileClaim.key === key) {
+            return false;
+        }
+        this._releaseProfileClaim();
+        const token = claimProfile(userDataDir, 'Client');
+        this._profileClaim = { dir: userDataDir, key, token };
+        return true;
+    }
+
+    /**
+     * Release this client's profile claim, if any.
+     *
+     * @private
+     */
+    _releaseProfileClaim() {
+        const claim = this._profileClaim;
+        if (!claim) return;
+        this._profileClaim = null;
+        try {
+            releaseProfileClaim(claim.dir, claim.token);
+        } catch (ignoredError) {
+            // Never mask the original lifecycle failure with a release error.
+        }
+    }
+
+    /**
      * Sets up events and requirements, kicks off authentication request
      */
     async initialize() {
@@ -615,20 +660,43 @@ class Client extends EventEmitter {
             browser = await puppeteer.connect(puppeteerOpts);
             page = await browser.newPage();
         } else {
-            const browserArgs = [...(puppeteerOpts.args || [])];
-            if (
-                this.options.userAgent !== false &&
-                !browserArgs.find((arg) => arg.includes('--user-agent'))
-            ) {
-                browserArgs.push(`--user-agent=${this.options.userAgent}`);
-            }
-            // navigator.webdriver fix
-            browserArgs.push('--disable-blink-features=AutomationControlled');
-
-            browser = await launchBrowser(puppeteer, {
-                ...puppeteerOpts,
-                args: browserArgs,
+            const userDataDir =
+                puppeteerOpts && typeof puppeteerOpts.userDataDir === 'string'
+                    ? puppeteerOpts.userDataDir
+                    : null;
+            const lifecycle = new BrowserLifecycle({
+                userDataDir: userDataDir || undefined,
             });
+            let freshClaim = false;
+            let launched = false;
+            try {
+                if (userDataDir) {
+                    freshClaim = this._claimProfile(userDataDir);
+                    // Recover from a crashed browser's stale lock files before
+                    // Chromium refuses the profile. A lock held by a live
+                    // process on this host is reported instead.
+                    await lifecycle.cleanupProfileLocks();
+                }
+
+                const browserArgs = [
+                    ...((puppeteerOpts && puppeteerOpts.args) || []),
+                ];
+                if (
+                    this.options.userAgent !== false &&
+                    !browserArgs.find((arg) => arg.includes('--user-agent'))
+                ) {
+                    browserArgs.push(`--user-agent=${this.options.userAgent}`);
+                }
+
+                browser = await launchBrowser(puppeteer, {
+                    ...puppeteerOpts,
+                    args: lifecycle.buildLaunchArgs(browserArgs),
+                });
+                launched = true;
+            } catch (error) {
+                if (freshClaim && !launched) this._releaseProfileClaim();
+                throw error;
+            }
             page = (await browser.pages())[0];
         }
 
@@ -1569,7 +1637,11 @@ class Client extends EventEmitter {
                 await browser.close();
             }
         } finally {
-            await this.authStrategy.destroy();
+            try {
+                await this.authStrategy.destroy();
+            } finally {
+                this._releaseProfileClaim();
+            }
         }
     }
 
@@ -1592,7 +1664,11 @@ class Client extends EventEmitter {
                 maxDelay++;
             }
         } finally {
-            await this.authStrategy.logout();
+            try {
+                await this.authStrategy.logout();
+            } finally {
+                this._releaseProfileClaim();
+            }
         }
     }
 

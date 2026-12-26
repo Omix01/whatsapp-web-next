@@ -5,8 +5,8 @@
  *
  * Keeps launch-argument hardening, profile lock inspection/cleanup and recycle
  * single-flight behavior independent of `Client` so each rule can be unit
- * tested offline. The module does not launch or close a browser by itself; the
- * future Client integration supplies the recycle handler and generation hook.
+ * tested offline. `Client.initialize()` uses launch-argument hardening and
+ * stale-lock cleanup; the recycle handler remains opt-in for future wiring.
  */
 
 const fs = require('node:fs');

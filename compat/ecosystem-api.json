@@ -504,6 +504,12 @@
             "evidence": "tools/media/, docs/media/, site/public/media/"
         },
         {
+            "id": "named-profile-manager",
+            "status": "shipped",
+            "summary": "ProfileManager and ProfileLocks add named, isolated Chromium profiles on the existing LocalAuth session-<name> layout: list/create/remove metadata, stale lock cleanup before launch, in-process one-live-client claims (PROFILE_IN_USE/PROFILE_LOCKED), bound auth/client factories and per-client claim release. Offline unit-tested; live multi-profile validation pending.",
+            "evidence": "src/util/ProfileLocks.js, src/util/ProfileManager.js, src/Client.js, src/authStrategies/LocalAuth.js, src/authStrategies/RemoteAuth.js, tests/unit/profile-manager.js"
+        },
+        {
             "id": "http-gateway",
             "status": "planned",
             "summary": "Optional compatibility HTTP gateway for non-Node clients and gateway-style migration routes.",
