@@ -43,6 +43,12 @@ jobs:
             - name: Validate docs manifest and links
               run: npm run docs:check
 
+            - name: Validate overlay registry
+              run: npm run compat:check
+
+            - name: Run compatibility toolkit tests
+              run: npm run test:compat
+
             - name: Run unit tests
               run: npm run test:unit
 

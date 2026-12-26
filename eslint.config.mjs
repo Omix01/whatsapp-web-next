@@ -57,6 +57,7 @@ export default [
             'dist',
             'coverage',
             'docs',
+            'site',
             '*.min.js',
             '.wa-version',
             '.wwebjs_auth',

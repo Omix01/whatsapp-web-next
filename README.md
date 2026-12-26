@@ -37,6 +37,7 @@ The project exists to keep the library moving:
 
 - [Documentation hub][docs] — guides, migration pages for 12 projects, compatibility model
 - [API reference](https://omix01.github.io/whatsapp-web-next/api/)
+- [Compatibility toolkit](tools/compat/README.md) — read-only probe, plan validator and temporary override registry
 - [GitHub repository][repo]
 - [Issues][issues] · [Discussions][discussions] · [Releases][releases]
 - [Roadmap](ROADMAP.md) · [Governance](GOVERNANCE.md)

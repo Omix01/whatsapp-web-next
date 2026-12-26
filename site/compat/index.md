@@ -32,14 +32,14 @@ in this site.
 
 ## Current engine status
 
-| Layer                                  | Status                                                          |
-| -------------------------------------- | --------------------------------------------------------------- |
-| `window.WWebJS` bridge                 | Shipped in v1.0.0                                               |
-| whatsapp-web.js-compatible API         | Shipped in v1.0.0                                               |
-| `client.wpp` / pinned wa-js engine     | Planned — see [Migrate from wa-js](/migrate/wa-js)              |
-| Typed error catalog                    | Planned — see [Errors](/compat/errors)                          |
-| Auto-heal probe / override registry    | Planned — see [Auto-heal & PR radar](/contribute/compatibility) |
-| HTTP gateway (open-wa / OpenWA-shaped) | Optional later phase, not shipped                               |
+| Layer                                  | Status                                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `window.WWebJS` bridge                 | Shipped in v1.0.0                                                                                                        |
+| whatsapp-web.js-compatible API         | Shipped in v1.0.0                                                                                                        |
+| `client.wpp` / pinned wa-js engine     | Planned — see [Migrate from wa-js](/migrate/wa-js)                                                                       |
+| Typed error catalog                    | Planned — see [Errors](/compat/errors)                                                                                   |
+| Auto-heal toolkit / override registry  | Ported in `tools/compat/` (experimental, no scheduled automation); see [Auto-heal & PR radar](/contribute/compatibility) |
+| HTTP gateway (open-wa / OpenWA-shaped) | Optional later phase, not shipped                                                                                        |
 
 ## Explicit non-goals
 
@@ -58,9 +58,10 @@ what is a plan:
 - **Verified** statements come from the repository source, the pinned
   `whatsapp-web-next` package metadata, or the upstream documentation linked on
   each page.
-- **Planned** statements describe the designed wa-js facade, typed errors,
-  auto-heal toolkit and HTTP gateway. They are not available in v1.0.0 unless a
-  page says otherwise.
+- **Planned** statements describe the designed wa-js facade, typed errors and
+  HTTP gateway. They are not available in v1.0.0 unless a page says otherwise.
+  The compatibility toolkit in `tools/compat/` is experimental and has no
+  scheduled automation yet.
 
 If you find a mismatch between a page and the actual behavior, open an issue on
 [GitHub](https://github.com/Omix01/whatsapp-web-next/issues).

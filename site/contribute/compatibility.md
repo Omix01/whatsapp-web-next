@@ -1,7 +1,8 @@
 # Auto-heal and upstream PR radar
 
 ::: info Status
-This page describes the compatibility process **being built**. No scheduled
+The read-only probe/classifier/plan/apply toolkit and overlay-registry
+validator are ported under `tools/compat/` (experimental). No scheduled
 automation is active yet; workflows will be enabled only after maintainers
 approve the runner, labels and GitHub App token described below.
 :::

@@ -14,6 +14,8 @@
         "docs:build": "npm run generate-docs && vitepress build site",
         "docs:preview": "vitepress preview site",
         "docs:check": "node tools/docs/check-docs.mjs",
+        "compat:check": "node tools/compat/validate-overlays.cjs",
+        "test:compat": "node --test tools/compat/autoheal.test.cjs tools/compat/overlay-registry.test.cjs",
         "lint": "eslint .",
         "lint:fix": "eslint . --fix",
         "format": "prettier --write .",
@@ -69,6 +71,7 @@
         "mocha": "^12.0.3",
         "prettier": "^3.10.2",
         "sinon": "^21.0.2",
+        "typescript": "^6.0.3",
         "vitepress": "^1.6.4"
     },
     "engines": {

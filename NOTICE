@@ -15,4 +15,10 @@ affiliated with, endorsed by, or sponsored by the whatsapp-web.js maintainers,
 WhatsApp LLC, or Meta Platforms, Inc. "WhatsApp" and related marks are
 trademarks of their respective owners.
 
+The compatibility toolkit under `tools/compat/` is adapted from the
+WA-JS auto-heal toolkit in wppconnect-team/wa-js
+(https://github.com/wppconnect-team/wa-js/pull/3886), Copyright WPPConnect
+contributors, licensed under the Apache License, Version 2.0. It has been
+modified for use with a separate wa-js checkout.
+
 See the LICENSE file for the complete Apache License, Version 2.0 text.

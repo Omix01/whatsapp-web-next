@@ -83,3 +83,7 @@ typings/
 site/.vitepress/cache/
 site/.vitepress/dist/
 site/public/api/
+
+# Compatibility toolkit runtime output
+tools/compat/reports/
+tools/compat/.runtime/
