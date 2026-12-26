@@ -1,6 +1,7 @@
 const { expect } = require('chai');
 
 const Client = require('../../src/Client');
+const { Events } = require('../../src/util/Constants');
 
 /**
  * Builds a Client without connecting to WhatsApp. `evaluate` runs the page
@@ -15,6 +16,10 @@ function createClient(evaluate) {
     client.client = client;
     client.pupPage = { evaluate };
     return client;
+}
+
+function evaluateInProcess(fn, ...args) {
+    return fn(...args);
 }
 
 describe('Client contact lookups', function () {
@@ -59,5 +64,183 @@ describe('Client contact lookups', function () {
 
         expect(blocked).to.have.length(1);
         expect(blocked[0].id._serialized).to.equal('5511999999999@c.us');
+    });
+
+    describe('getContactLidAndPhone', function () {
+        it('maps lid and phone values from serialized ids and raw $1 fields', async function () {
+            const seen = [];
+            global.window = {
+                WWebJS: {
+                    enforceLidAndPnRetrieval: async (userId) => {
+                        seen.push(userId);
+                        if (userId === '111@c.us') {
+                            return {
+                                lid: { _serialized: '111@lid' },
+                                phone: { _serialized: '111@c.us' },
+                            };
+                        }
+                        return {
+                            lid: { $1: '222@lid' },
+                            phone: { $1: '222@c.us' },
+                        };
+                    },
+                },
+            };
+            const client = createClient(evaluateInProcess);
+
+            const result = await client.getContactLidAndPhone([
+                '111@c.us',
+                '222@c.us',
+            ]);
+
+            expect(seen).to.deep.equal(['111@c.us', '222@c.us']);
+            expect(result).to.deep.equal([
+                { lid: '111@lid', pn: '111@c.us' },
+                { lid: '222@lid', pn: '222@c.us' },
+            ]);
+        });
+
+        it('wraps a single id and exposes unresolved fields as undefined', async function () {
+            const seen = [];
+            global.window = {
+                WWebJS: {
+                    enforceLidAndPnRetrieval: async (userId) => {
+                        seen.push(userId);
+                        return {};
+                    },
+                },
+            };
+            const client = createClient(evaluateInProcess);
+
+            const result = await client.getContactLidAndPhone('111@c.us');
+
+            expect(seen).to.deep.equal(['111@c.us']);
+            expect(result).to.deep.equal([{ lid: undefined, pn: undefined }]);
+        });
+
+        it('propagates lookup failures', async function () {
+            global.window = {
+                WWebJS: {
+                    enforceLidAndPnRetrieval: async () => {
+                        throw new Error('lookup failed');
+                    },
+                },
+            };
+            const client = createClient(evaluateInProcess);
+
+            let error;
+            try {
+                await client.getContactLidAndPhone(['111@c.us']);
+            } catch (err) {
+                error = err;
+            }
+
+            expect(error).to.be.an('error');
+            expect(error.message).to.equal('lookup failed');
+        });
+    });
+
+    describe('getContactDeviceCount', function () {
+        function widen() {
+            global.window = {
+                require: (name) => {
+                    if (name === 'WAWebWidFactory') {
+                        return {
+                            createWid: (userId) => ({ userId }),
+                        };
+                    }
+                    return {
+                        getDeviceIds: async () => [],
+                    };
+                },
+            };
+        }
+
+        it('returns the number of devices for a valid result', async function () {
+            const created = [];
+            const queried = [];
+            global.window = {
+                require: (name) => {
+                    if (name === 'WAWebWidFactory') {
+                        return {
+                            createWid: (userId) => {
+                                created.push(userId);
+                                return { userId };
+                            },
+                        };
+                    }
+                    if (name === 'WAWebApiDeviceList') {
+                        return {
+                            getDeviceIds: async (wids) => {
+                                queried.push(wids);
+                                return [{ devices: ['device-1', 'device-2'] }];
+                            },
+                        };
+                    }
+                    throw new Error(`unexpected module: ${name}`);
+                },
+            };
+            const client = createClient(evaluateInProcess);
+
+            const count = await client.getContactDeviceCount('111@c.us');
+
+            expect(count).to.equal(2);
+            expect(created).to.deep.equal(['111@c.us']);
+            expect(queried).to.deep.equal([[{ userId: '111@c.us' }]]);
+        });
+
+        it('returns 0 for empty, missing or malformed device entries', async function () {
+            const responses = [
+                [],
+                [null],
+                [{ devices: null }],
+                [{ devices: 'not-an-array' }],
+            ];
+            for (const response of responses) {
+                widen();
+                global.window.require = (name) => {
+                    if (name === 'WAWebWidFactory') {
+                        return { createWid: (userId) => userId };
+                    }
+                    return { getDeviceIds: async () => response };
+                };
+                const client = createClient(evaluateInProcess);
+
+                const count = await client.getContactDeviceCount('111@c.us');
+
+                expect(count).to.equal(0);
+            }
+        });
+
+        it('propagates device lookup failures', async function () {
+            global.window = {
+                require: (name) => {
+                    if (name === 'WAWebWidFactory') {
+                        return { createWid: (userId) => userId };
+                    }
+                    return {
+                        getDeviceIds: async () => {
+                            throw new Error('device lookup failed');
+                        },
+                    };
+                },
+            };
+            const client = createClient(evaluateInProcess);
+
+            let error;
+            try {
+                await client.getContactDeviceCount('111@c.us');
+            } catch (err) {
+                error = err;
+            }
+
+            expect(error).to.be.an('error');
+            expect(error.message).to.equal('device lookup failed');
+        });
+    });
+
+    it('keeps the runtime event catalog free of the removed CALL alias', function () {
+        expect(Events.INCOMING_CALL).to.equal('call');
+        expect(Events.CALL).to.equal(undefined);
     });
 });

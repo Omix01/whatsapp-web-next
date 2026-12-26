@@ -3262,6 +3262,7 @@ class Client extends EventEmitter {
                 devices &&
                 devices.length &&
                 devices[0] != null &&
+                devices[0].devices != null &&
                 typeof devices[0].devices == 'object'
             ) {
                 return devices[0].devices.length;

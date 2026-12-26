@@ -40,6 +40,9 @@ jobs:
             - name: Run lint and format checks
               run: npm run check
 
+            - name: Run type tests
+              run: npm run test:types
+
             - name: Validate docs manifest and links
               run: npm run docs:check
 

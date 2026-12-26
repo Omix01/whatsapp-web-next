@@ -6,7 +6,7 @@ import configEslintConfigPrettier from 'eslint-plugin-prettier/recommended';
 export default [
     pluginEslintJs.configs.recommended,
     {
-        name: 'whatsapp-web.js/default/rules',
+        name: 'whatsapp-web-next/default/rules',
         plugins: {
             mocha: pluginMocha,
         },
@@ -46,12 +46,12 @@ export default [
         // you REPLACE the "recommended" value.
         // If you want to PATCH it - consider nested "..." spread operator
         ...pluginMocha.configs.recommended,
-        name: 'whatsapp-web.js/default/mocha',
+        name: 'whatsapp-web-next/default/mocha',
 
         files: ['tests/**/*'],
     },
     {
-        name: 'whatsapp-web.js/default/ignores',
+        name: 'whatsapp-web-next/default/ignores',
         ignores: [
             'node_modules',
             'dist',
