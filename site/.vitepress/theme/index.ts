@@ -3,6 +3,7 @@ import type { Theme } from 'vitepress';
 import { h } from 'vue';
 import AnimatedPicture from './components/AnimatedPicture.vue';
 import ThreadRule from './components/ThreadRule.vue';
+import ExplainerTour from './components/ExplainerTour.vue';
 import './custom.css';
 
 export default {
@@ -23,5 +24,6 @@ export default {
     enhanceApp({ app }) {
         app.component('AnimatedPicture', AnimatedPicture);
         app.component('ThreadRule', ThreadRule);
+        app.component('ExplainerTour', ExplainerTour);
     },
 } satisfies Theme;

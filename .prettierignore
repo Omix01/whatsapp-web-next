@@ -12,3 +12,4 @@ site/.vitepress/dist
 site/public/api
 site/ecosystem/index.md
 site/public/ecosystem-api.json
+site/public/media/tour.html

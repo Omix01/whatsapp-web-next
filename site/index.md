@@ -4,7 +4,7 @@ layout: home
 hero:
     name: whatsapp-web-next
     text: Keep your whatsapp-web.js code.
-    tagline: A maintained, drop-in Client for Node.js — plus honest migration guides, a 17-capability API map and open compatibility work across 12 WhatsApp automation projects. No fake cross-runtime compatibility.
+    tagline: A maintained, drop-in Client for Node.js — plus honest migration guides, a 17-capability API map and open compatibility work across 12 WhatsApp automation projects. No fake cross-runtime compatibility. Watch the 12-second tour below.
     actions:
         - theme: brand
           text: Get started
@@ -33,6 +33,25 @@ features:
       title: Auto-heal, in the open
       details: Read-only probe, R1-R6 classification, fingerprinted plans, allowlisted apply and an overlay registry — implemented and tested in tools/compat. Scheduled automation is not active yet.
 ---
+
+<ThreadRule />
+
+## The 12-second tour {#tour}
+
+Six chapters in one 12-second loop — what stays compatible today, what every other project honestly gets, and how the work is proven offline. Let it play, or jump to any chapter.
+
+<ExplainerTour />
+
+| Chapter                             | What it shows                                                                                                                                                                                                                           |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 · Drop-in continuity              | Change the package name and the import in `whatsapp-web.js` code — `Client`, structures, events and auth strategies stay the same.                                                                                                      |
+| 2 · 12 projects, three honest tiers | T1 works today (`whatsapp-web.js` native; `wa-js` opt-in facade). T2 is a guide + mapping for a real rewrite. T3 is concept or interop only.                                                                                            |
+| 3 · Ecosystem API map               | Generated from `compat/ecosystem-api.json`: 17 capabilities × 12 projects = 204 cells, 114 mapped and 90 open gaps, with upstream vs added provenance. A gap means not mapped in this matrix — not proof a feature is missing upstream. |
+| 4 · Profiles and lifecycle          | `ProfileManager` named accounts on the `session-<name>` layout, stale-lock cleanup, `PROFILE_IN_USE` / `PROFILE_LOCKED` guards, single-flight `initialize()` and cleanup on `destroy()` / `logout()`.                                   |
+| 5 · Read-only auto-heal             | Probe, R1–R6 classifier, fingerprinted plan validation, allowlisted apply and overlay registry in `tools/compat`. Scheduled automation is **OFF** and nothing auto-merges.                                                              |
+| 6 · Offline proof                   | `npm run self-check` runs all 8 stages — syntax, lint + format, types, leak-checked unit tests, compat tests, docs check, compat check and the docs build — without network access.                                                     |
+
+The same loop is committed as generated GIFs (`docs/media/tour-light.gif`, `docs/media/tour-dark.gif`) for README and offline previews.
 
 <ThreadRule />
 

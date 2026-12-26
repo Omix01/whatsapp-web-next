@@ -180,3 +180,110 @@
         transform: none;
     }
 }
+
+.wwn-tour {
+    margin: 24px 0 8px;
+}
+
+.wwn-tour-frame {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 16px;
+    background: var(--vp-c-bg-soft);
+    box-shadow: 0 18px 50px var(--wwn-glow);
+}
+
+.wwn-tour-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.wwn-tour-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.wwn-tour-chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.wwn-tour-chip,
+.wwn-tour-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 999px;
+    background: var(--vp-c-bg-soft);
+    color: var(--vp-c-text-1);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        color 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.wwn-tour-chip span {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--vp-c-text-3);
+}
+
+.wwn-tour-chip:hover,
+.wwn-tour-toggle:hover {
+    border-color: var(--vp-c-brand-1);
+    color: var(--vp-c-brand-1);
+}
+
+.wwn-tour-chip.is-active {
+    border-color: var(--vp-c-brand-1);
+    background: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
+}
+
+.wwn-tour-chip.is-active span {
+    color: inherit;
+}
+
+.wwn-tour-toggle {
+    min-width: 72px;
+    justify-content: center;
+}
+
+.wwn-tour-chip:focus-visible,
+.wwn-tour-toggle:focus-visible {
+    outline: 2px solid var(--vp-c-brand-1);
+    outline-offset: 2px;
+}
+
+.wwn-tour-transport {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wwn-tour-status {
+    font-size: 13px;
+    color: var(--vp-c-text-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.wwn-tour-note {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--vp-c-text-2);
+}

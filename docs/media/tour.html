@@ -1,0 +1,1898 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>whatsapp-web-next — the 12-second tour</title>
+<meta name="description" content="A 12-second animated tour of whatsapp-web-next: drop-in whatsapp-web.js continuity, honest migration tiers for 12 projects, a 17-capability API map, named profiles, read-only auto-heal and offline self-check proof.">
+<style>
+:root {
+    color-scheme: light;
+    --page: #e8ede7;
+    --bg: #f5f7f3;
+    --dot: rgba(15, 107, 66, 0.1);
+    --glow-1: rgba(23, 138, 87, 0.12);
+    --glow-2: rgba(42, 120, 214, 0.08);
+    --panel: #ffffff;
+    --panel-2: #f0f3ee;
+    --border: #dde3db;
+    --border-strong: #c6cfc4;
+    --text: #10150f;
+    --text-2: #3f4a41;
+    --muted: #68736a;
+    --accent: #178a57;
+    --accent-strong: #0f6b42;
+    --accent-soft: #e2f3ea;
+    --accent-border: #b4dfc8;
+    --on-accent: #ffffff;
+    --blue: #2a78d6;
+    --blue-soft: #e8f2fd;
+    --blue-border: #c1dbf7;
+    --warn: #9a5209;
+    --warn-soft: #fbf0de;
+    --warn-border: #edd3ad;
+    --old: #9c3a34;
+    --old-soft: #fbecea;
+    --shadow: 0 14px 32px rgba(18, 45, 28, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+    --sans:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+        sans-serif;
+    --mono:
+        ui-monospace, SFMono-Regular, 'Cascadia Code', Consolas,
+        'Liberation Mono', monospace;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --page: #08100c;
+    --bg: #0d1512;
+    --dot: rgba(61, 220, 132, 0.12);
+    --glow-1: rgba(61, 220, 132, 0.11);
+    --glow-2: rgba(106, 167, 240, 0.1);
+    --panel: #121d18;
+    --panel-2: #182720;
+    --border: #263a30;
+    --border-strong: #375246;
+    --text: #edf5ef;
+    --text-2: #c2d2c6;
+    --muted: #94a99b;
+    --accent: #3ddc84;
+    --accent-strong: #7de8ad;
+    --accent-soft: rgba(61, 220, 132, 0.12);
+    --accent-border: rgba(61, 220, 132, 0.4);
+    --on-accent: #07150d;
+    --blue: #6aa7f0;
+    --blue-soft: rgba(106, 167, 240, 0.14);
+    --blue-border: rgba(106, 167, 240, 0.42);
+    --warn: #f0b35a;
+    --warn-soft: rgba(240, 179, 90, 0.12);
+    --warn-border: rgba(240, 179, 90, 0.4);
+    --old: #ff9d95;
+    --old-soft: rgba(255, 130, 120, 0.12);
+    --shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+}
+
+body {
+    background: var(--page);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+}
+
+.tour {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 640 / 360;
+    overflow: hidden;
+}
+
+.stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 640px;
+    height: 360px;
+    transform-origin: top left;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.backdrop {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(circle at 88% 8%, var(--glow-1), transparent 44%),
+        radial-gradient(circle at 6% 96%, var(--glow-2), transparent 42%),
+        radial-gradient(circle, var(--dot) 1px, transparent 1px);
+    background-size:
+        100% 100%,
+        100% 100%,
+        18px 18px;
+}
+
+.hud {
+    position: absolute;
+    top: 14px;
+    left: 22px;
+    right: 22px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+}
+
+.brand-mark svg {
+    width: 13px;
+    height: 13px;
+}
+
+.step {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+}
+
+.step #step-now {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.step-sep {
+    margin: 0 3px;
+    opacity: 0.6;
+}
+
+.progress {
+    position: absolute;
+    top: 45px;
+    left: 22px;
+    right: 22px;
+    z-index: 3;
+    display: flex;
+    gap: 4px;
+    height: 3px;
+}
+
+.progress .seg {
+    flex: 1;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress .seg i {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+}
+
+.chapters {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+
+.chapter {
+    position: absolute;
+    inset: 0;
+    padding: 60px 24px 12px;
+    display: flex;
+    flex-direction: column;
+    visibility: hidden;
+    opacity: 0;
+}
+
+.ch-kicker {
+    font-size: 10px;
+    line-height: 1.3;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 2px;
+}
+
+.ch-title {
+    margin: 0;
+    font-size: 25px;
+    line-height: 1.15;
+    font-weight: 750;
+    letter-spacing: -0.022em;
+}
+
+.hl {
+    color: var(--accent);
+}
+
+.visual {
+    flex: 1;
+    min-height: 0;
+    margin-top: 8px;
+    display: flex;
+}
+
+.takeaway {
+    margin: 6px 0 0;
+    padding-left: 11px;
+    position: relative;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--text-2);
+}
+
+.takeaway::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 2px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+/* Chapter 1 — drop-in continuity */
+.c1-visual {
+    display: grid;
+    grid-template-columns: 1fr 174px;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.code-card,
+.keep-col {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.code-card {
+    position: relative;
+    overflow: hidden;
+    padding: 10px 12px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.code-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 2px;
+}
+
+.code-head .file {
+    margin-left: 4px;
+    font-family: var(--mono);
+}
+
+.code-head .tag {
+    margin-left: auto;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 9.5px;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.dot.r {
+    background: #ec6a5e;
+}
+
+.dot.y {
+    background: #f4bf4f;
+}
+
+.dot.g {
+    background: #61c554;
+}
+
+.code-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.code-line .ln {
+    font-weight: 800;
+    width: 9px;
+    flex: none;
+}
+
+.code-line code {
+    font: inherit;
+}
+
+.code-line.old {
+    background: var(--old-soft);
+    color: var(--old);
+}
+
+.code-line.new {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.keep-col {
+    padding: 9px 9px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: none;
+}
+
+.keep-title {
+    margin: 0 0 1px 2px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.keep-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.keep-chip::before {
+    content: '✓';
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 10px;
+}
+
+.keep-note {
+    margin-top: 1px;
+    text-align: center;
+    font-size: 9.5px;
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* Chapter 2 — honest tiers */
+.c2-visual {
+    flex-direction: column;
+    gap: 7px;
+    justify-content: center;
+}
+
+.tier {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 11px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.tier-t1 {
+    border-color: var(--accent-border);
+    background: linear-gradient(90deg, var(--accent-soft), var(--panel) 62%);
+}
+
+.tier-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 156px;
+    flex: none;
+}
+
+.tier-badge {
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    flex: none;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 800;
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.tier-t2 .tier-badge {
+    background: var(--blue-soft);
+    color: var(--blue);
+    border: 1px solid var(--blue-border);
+}
+
+.tier-t3 .tier-badge {
+    background: var(--panel-2);
+    color: var(--text-2);
+    border: 1px solid var(--border-strong);
+}
+
+.tier-text b {
+    display: block;
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+.tier-text small {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 1px;
+}
+
+.tier-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: 1;
+}
+
+.proj {
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    font-size: 10px;
+    white-space: nowrap;
+    color: var(--text-2);
+}
+
+.proj em {
+    font-style: normal;
+    margin-left: 3px;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.proj-hot {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+}
+
+.proj-hot em {
+    color: inherit;
+    opacity: 0.82;
+}
+
+.proj-opt {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.proj-opt em {
+    color: inherit;
+    opacity: 0.82;
+}
+
+/* Chapter 3 — capability matrix */
+.c3-visual {
+    align-items: center;
+    gap: 14px;
+}
+
+.matrix-wrap {
+    flex: none;
+    padding: 8px 10px 9px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.matrix-caption {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.matrix {
+    display: grid;
+    grid-template-columns: repeat(17, 8px);
+    grid-auto-rows: 8px;
+    gap: 3px 4px;
+}
+
+.cell {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    opacity: 0;
+}
+
+.cell.on {
+    background: var(--accent);
+}
+
+.cell.off {
+    background: var(--panel-2);
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.matrix-stats {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 9px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.stat strong {
+    min-width: 56px;
+    text-align: right;
+    font-size: 17px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat.gap strong {
+    color: var(--warn);
+}
+
+.stat.note strong {
+    font-size: 13px;
+    color: var(--blue);
+}
+
+.stat span b {
+    display: block;
+    font-size: 10.5px;
+    line-height: 1.2;
+}
+
+.stat span small {
+    display: block;
+    font-size: 9px;
+    line-height: 1.25;
+    color: var(--muted);
+    margin-top: 1px;
+}
+
+/* Chapter 4 — profiles and lifecycle */
+.c4-visual {
+    flex-direction: column;
+    gap: 9px;
+    justify-content: center;
+}
+
+.profiles {
+    display: flex;
+    gap: 9px;
+    align-items: stretch;
+}
+
+.profile {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.profile-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 3px;
+}
+
+.profile-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.profile.alt .profile-dot {
+    background: var(--blue);
+}
+
+.profile-head strong {
+    font-size: 11.5px;
+}
+
+.lock {
+    margin-left: auto;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.profile code {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.profile-bar {
+    height: 3px;
+    margin-top: 6px;
+    border-radius: 2px;
+    background: var(--panel-2);
+    overflow: hidden;
+}
+.profile-bar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+}
+
+.guards {
+    width: 142px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+}
+
+.guard-code {
+    padding: 5px 6px;
+    border-radius: 7px;
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    color: var(--warn);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.lifecycle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.life-step {
+    flex: 1;
+    padding: 6px 9px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+}
+
+.life-step.is-lit {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+}
+
+.life-step b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.life-step span {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 1px;
+}
+
+.life-link {
+    flex: none;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* Chapter 5 — read-only auto-heal */
+.c5-visual {
+    flex-direction: column;
+    gap: 10px;
+    justify-content: center;
+}
+
+.pipe {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+}
+
+.pipe-node {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    padding: 8px 7px 7px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    opacity: 0.5;
+}
+
+.pipe-node.is-lit {
+    opacity: 1;
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    box-shadow: 0 6px 16px var(--glow-1);
+}
+
+.pipe-idx {
+    display: grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.pipe-node.is-lit .pipe-idx {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.pipe-node b {
+    display: block;
+    font-size: 10.5px;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+
+.pipe-node small {
+    display: block;
+    font-size: 8.5px;
+    line-height: 1.3;
+    color: var(--muted);
+}
+
+.pipe-sweep {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    left: 6%;
+    z-index: 2;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(
+        180deg,
+        transparent,
+        var(--accent),
+        transparent
+    );
+    box-shadow: 0 0 10px var(--accent);
+}
+
+.autoheal-flags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.flag-off {
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: var(--warn-soft);
+    border: 1px solid var(--warn-border);
+    color: var(--warn);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
+.flag-plain {
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 9.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.flag-plain::before {
+    content: '✓ ';
+    color: var(--accent);
+    font-weight: 800;
+}
+
+/* Chapter 6 — offline proof */
+.c6-visual {
+    align-items: center;
+    gap: 11px;
+}
+
+.terminal {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+}
+
+.term-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 9.5px;
+    color: var(--muted);
+}
+
+.term-head span:last-child {
+    margin-left: 4px;
+    font-family: var(--mono);
+}
+
+.term-cmd {
+    padding: 7px 10px 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.term-cmd .prompt {
+    margin-right: 3px;
+    color: var(--accent);
+    font-weight: 800;
+}
+
+.term-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 8px;
+    padding: 4px 10px 9px;
+}
+
+.term-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+}
+
+.term-line i {
+    font-style: normal;
+    color: var(--accent);
+    font-weight: 800;
+}
+
+.proof-badge {
+    flex: none;
+    width: 126px;
+    min-height: 124px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+}
+
+.proof-badge strong {
+    font-size: 31px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+}
+
+.proof-badge span {
+    margin-top: 5px;
+    font-size: 10px;
+    line-height: 1.3;
+    color: var(--text-2);
+    font-weight: 600;
+}
+
+.proof-badge em {
+    margin-top: 5px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--panel);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-style: normal;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Controls (standalone / docs page only; hidden in embeds and captures) */
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 2px 4px;
+}
+
+.chapters-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.chip,
+.transport button {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+.chip.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.transport {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.transport button {
+    min-width: 62px;
+}
+
+.tour-status {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.chip:focus-visible,
+.transport button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+html.is-embed .controls,
+html.is-capture .controls {
+    display: none !important;
+}
+
+html.is-embed body,
+html.is-capture body {
+    background: var(--bg);
+}
+
+html.is-capture .tour {
+    max-width: none;
+    width: 640px;
+}
+
+html.is-capture .viewport {
+    width: 640px;
+    height: 360px;
+    aspect-ratio: auto;
+}
+
+html.is-capture .stage {
+    transform: none !important;
+}
+</style>
+</head>
+<body>
+<main class="tour" id="tour">
+    <div class="viewport" id="viewport">
+        <div class="stage" id="stage">
+            <div class="backdrop" aria-hidden="true"></div>
+            <header class="hud">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path
+                                d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 20l1.4-4.3A7.5 7.5 0 1 1 20 11.5Z"
+                            />
+                            <path d="M8.5 10.5h7M8.5 13.5h4" />
+                        </svg>
+                    </span>
+                    <span class="brand-name">whatsapp-web-next</span>
+                </div>
+                <div class="step">
+                    <span id="step-now">01</span><span class="step-sep">/</span
+                    ><span>06</span>
+                </div>
+            </header>
+            <div class="progress" id="progress" aria-hidden="true">
+                <span class="seg"><i></i></span>
+                <span class="seg"><i></i></span>
+                <span class="seg"><i></i></span>
+                <span class="seg"><i></i></span>
+                <span class="seg"><i></i></span>
+                <span class="seg"><i></i></span>
+            </div>
+
+            <div class="chapters" id="chapters">
+                <section
+                    class="chapter"
+                    data-chapter="0"
+                    aria-label="Chapter 1: Drop-in continuity"
+                >
+                    <div class="ch-kicker">01 · Drop-in continuity</div>
+                    <h2 class="ch-title">
+                        Keep your <span class="hl">whatsapp-web.js</span> code.
+                    </h2>
+                    <div class="visual c1-visual">
+                        <div class="code-card">
+                            <div class="code-head">
+                                <span class="dot r"></span
+                                ><span class="dot y"></span
+                                ><span class="dot g"></span>
+                                <span class="file">bot.js</span>
+                                <span class="tag">1-line change</span>
+                            </div>
+                            <div class="code-line old" data-reveal="0.08,0.24">
+                                <span class="ln">-</span
+                                ><code>require('whatsapp-web.js')</code>
+                            </div>
+                            <div class="code-line new" data-reveal="0.22,0.4">
+                                <span class="ln">+</span
+                                ><code>require('whatsapp-web-next')</code>
+                            </div>
+                        </div>
+                        <div class="keep-col">
+                            <p class="keep-title" data-reveal="0.3,0.42">
+                                Kept intact
+                            </p>
+                            <span class="keep-chip" data-reveal="0.34,0.48"
+                                >Client</span
+                            >
+                            <span class="keep-chip" data-reveal="0.4,0.54"
+                                >Structures</span
+                            >
+                            <span class="keep-chip" data-reveal="0.46,0.6"
+                                >Events</span
+                            >
+                            <span class="keep-chip" data-reveal="0.52,0.66"
+                                >Auth strategies</span
+                            >
+                        </div>
+                    </div>
+                    <p class="takeaway">
+                        The only drop-in path today: change the package name and
+                        the import — no rewrite.
+                    </p>
+                </section>
+
+                <section
+                    class="chapter"
+                    data-chapter="1"
+                    aria-label="Chapter 2: Honest migration tiers"
+                >
+                    <div class="ch-kicker">02 · 12-project migration hub</div>
+                    <h2 class="ch-title">
+                        12 projects. <span class="hl">Three honest tiers.</span>
+                    </h2>
+                    <div class="visual c2-visual">
+                        <div class="tier tier-t1" data-reveal="0.08,0.26">
+                            <div class="tier-head">
+                                <span class="tier-badge">T1</span>
+                                <span class="tier-text"
+                                    ><b>Drop-in &amp; native</b
+                                    ><small>works today</small></span
+                                >
+                            </div>
+                            <div class="tier-body">
+                                <span class="proj proj-hot"
+                                    >whatsapp-web.js <em>drop-in</em></span
+                                >
+                                <span class="proj proj-opt"
+                                    >wa-js <em>opt-in facade</em></span
+                                >
+                            </div>
+                        </div>
+                        <div class="tier tier-t2" data-reveal="0.2,0.4">
+                            <div class="tier-head">
+                                <span class="tier-badge">T2</span>
+                                <span class="tier-text"
+                                    ><b>Guide + mapping</b
+                                    ><small>rewrite, not drop-in</small></span
+                                >
+                            </div>
+                            <div class="tier-body">
+                                <span class="proj">Baileys</span>
+                                <span class="proj">open-wa</span>
+                                <span class="proj">WaSP</span>
+                                <span class="proj">camouchat-whatsapp</span>
+                            </div>
+                        </div>
+                        <div class="tier tier-t3" data-reveal="0.32,0.54">
+                            <div class="tier-head">
+                                <span class="tier-badge">T3</span>
+                                <span class="tier-text"
+                                    ><b>Concept or interop</b
+                                    ><small>no in-process compat</small></span
+                                >
+                            </div>
+                            <div class="tier-body">
+                                <span class="proj">whatsmeow</span>
+                                <span class="proj">astra-engine</span>
+                                <span class="proj">aiowapy</span>
+                                <span class="proj">waSocket</span>
+                                <span class="proj">OpenWA</span>
+                                <span class="proj"
+                                    >whatsmeow_flutter_bridge</span
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    <p class="takeaway">
+                        Only whatsapp-web.js is drop-in. T2 and T3 are honest
+                        migration guides and interop routes — not fake adapters,
+                        and the HTTP gateway is planned, not shipped.
+                    </p>
+                </section>
+
+                <section
+                    class="chapter"
+                    data-chapter="2"
+                    aria-label="Chapter 3: Ecosystem API map"
+                >
+                    <div class="ch-kicker">
+                        03 · 17 capabilities × 12 projects
+                    </div>
+                    <h2 class="ch-title">
+                        One generated <span class="hl">ecosystem API map.</span>
+                    </h2>
+                    <div class="visual c3-visual">
+                        <div class="matrix-wrap" data-reveal="0.03,0.18">
+                            <div
+                                class="matrix"
+                                id="matrix"
+                                role="img"
+                                aria-label="Matrix of 12 projects by 17 capabilities: 114 mapped cells and 90 unmapped gaps."
+                            ></div>
+                        </div>
+                        <div class="matrix-stats">
+                            <div class="stat" data-reveal="0.34,0.52">
+                                <strong id="stat-mapped">114</strong>
+                                <span
+                                    ><b>mapped cells</b
+                                    ><small>of 204 in the matrix</small></span
+                                >
+                            </div>
+                            <div class="stat gap" data-reveal="0.42,0.6">
+                                <strong id="stat-gaps">90</strong>
+                                <span
+                                    ><b>gaps shown</b
+                                    ><small
+                                        >a dash = not mapped in this
+                                        matrix</small
+                                    ></span
+                                >
+                            </div>
+                            <div class="stat note" data-reveal="0.5,0.68">
+                                <strong>17×12</strong>
+                                <span
+                                    ><b>open matrix</b
+                                    ><small
+                                        >upstream vs added provenance</small
+                                    ></span
+                                >
+                            </div>
+                        </div>
+                    </div>
+                    <p class="takeaway">
+                        Generated from the ecosystem API JSON: 114 mapped cells
+                        and 90 gaps. A gap means not mapped in this matrix — not
+                        proof a feature is missing upstream.
+                    </p>
+                </section>
+
+                <section
+                    class="chapter"
+                    data-chapter="3"
+                    aria-label="Chapter 4: Profiles and lifecycle"
+                >
+                    <div class="ch-kicker">04 · ProfileManager + lifecycle</div>
+                    <h2 class="ch-title">
+                        Named profiles. <span class="hl">Clean lifecycle.</span>
+                    </h2>
+                    <div class="visual c4-visual">
+                        <div class="profiles">
+                            <div class="profile" data-reveal="0.08,0.26">
+                                <div class="profile-head">
+                                    <span class="profile-dot"></span
+                                    ><strong>work</strong
+                                    ><span class="lock">LOCKED</span>
+                                </div>
+                                <code>LocalAuth · session-work</code>
+                                <div class="profile-bar"><i></i></div>
+                            </div>
+                            <div class="profile alt" data-reveal="0.14,0.32">
+                                <div class="profile-head">
+                                    <span class="profile-dot"></span
+                                    ><strong>support</strong
+                                    ><span class="lock">LOCKED</span>
+                                </div>
+                                <code>LocalAuth · session-support</code>
+                                <div class="profile-bar"><i></i></div>
+                            </div>
+                            <div class="guards">
+                                <span class="guard-code" data-reveal="0.26,0.42"
+                                    >PROFILE_IN_USE</span
+                                >
+                                <span class="guard-code" data-reveal="0.32,0.48"
+                                    >PROFILE_LOCKED</span
+                                >
+                            </div>
+                        </div>
+                        <div class="lifecycle">
+                            <div class="life-step" data-reveal="0.34,0.46">
+                                <b>initialize()</b><span>single-flight</span>
+                            </div>
+                            <span class="life-link" data-reveal="0.4,0.5"
+                                >→</span
+                            >
+                            <div class="life-step" data-reveal="0.42,0.54">
+                                <b>ready</b><span>one live client</span>
+                            </div>
+                            <span class="life-link" data-reveal="0.48,0.58"
+                                >→</span
+                            >
+                            <div class="life-step" data-reveal="0.5,0.62">
+                                <b>destroy() / logout()</b
+                                ><span>cleanup + lock release</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="takeaway">
+                        Side-by-side accounts on the LocalAuth
+                        <code>session-&lt;name&gt;</code> layout, with
+                        stale-lock cleanup, one-live-client guards and teardown
+                        on destroy() / logout().
+                    </p>
+                </section>
+
+                <section
+                    class="chapter"
+                    data-chapter="4"
+                    aria-label="Chapter 5: Read-only auto-heal"
+                >
+                    <div class="ch-kicker">
+                        05 · Auto-heal toolkit, in the open
+                    </div>
+                    <h2 class="ch-title">
+                        Compatibility work <span class="hl">in the open.</span>
+                    </h2>
+                    <div class="visual c5-visual">
+                        <div class="pipe">
+                            <div class="pipe-node" data-pipe="0">
+                                <span class="pipe-idx">1</span>
+                                <b>Probe</b>
+                                <small>read-only snapshot</small>
+                            </div>
+                            <div class="pipe-node" data-pipe="1">
+                                <span class="pipe-idx">2</span>
+                                <b>Classify</b>
+                                <small>R1–R6 reasons</small>
+                            </div>
+                            <div class="pipe-node" data-pipe="2">
+                                <span class="pipe-idx">3</span>
+                                <b>Validate</b>
+                                <small>fingerprinted plan</small>
+                            </div>
+                            <div class="pipe-node" data-pipe="3">
+                                <span class="pipe-idx">4</span>
+                                <b>Registry</b>
+                                <small>allowlisted apply</small>
+                            </div>
+                            <div class="pipe-node" data-pipe="4">
+                                <span class="pipe-idx">5</span>
+                                <b>Upstream PR</b>
+                                <small>human review</small>
+                            </div>
+                            <div
+                                class="pipe-sweep"
+                                id="pipe-sweep"
+                                aria-hidden="true"
+                            ></div>
+                        </div>
+                        <div class="autoheal-flags">
+                            <span class="flag-off" data-reveal="0.42,0.58"
+                                >Scheduled automation: OFF</span
+                            >
+                            <span class="flag-plain" data-reveal="0.5,0.64"
+                                >Read-only by default</span
+                            >
+                            <span class="flag-plain" data-reveal="0.56,0.7"
+                                >Nothing auto-merges</span
+                            >
+                        </div>
+                    </div>
+                    <p class="takeaway">
+                        Read-only probe, R1–R6 classifier, plan validation and
+                        the overlay registry are implemented and tested.
+                        Scheduled workflows are not active yet.
+                    </p>
+                </section>
+
+                <section
+                    class="chapter"
+                    data-chapter="5"
+                    aria-label="Chapter 6: Offline self-check"
+                >
+                    <div class="ch-kicker">06 · Proof you can run offline</div>
+                    <h2 class="ch-title">
+                        See the proof. <span class="hl">Run it offline.</span>
+                    </h2>
+                    <div class="visual c6-visual">
+                        <div class="terminal" data-reveal="0.03,0.16">
+                            <div class="term-head">
+                                <span class="dot r"></span
+                                ><span class="dot y"></span
+                                ><span class="dot g"></span>
+                                <span>whatsapp-web-next · self-check</span>
+                            </div>
+                            <div class="term-cmd">
+                                <span class="prompt">$</span> npm run self-check
+                            </div>
+                            <div class="term-grid">
+                                <span class="term-line" data-reveal="0.1,0.2"
+                                    ><i>✓</i>syntax</span
+                                >
+                                <span class="term-line" data-reveal="0.16,0.26"
+                                    ><i>✓</i>lint + format</span
+                                >
+                                <span class="term-line" data-reveal="0.22,0.32"
+                                    ><i>✓</i>type tests</span
+                                >
+                                <span class="term-line" data-reveal="0.28,0.38"
+                                    ><i>✓</i>unit tests</span
+                                >
+                                <span class="term-line" data-reveal="0.34,0.44"
+                                    ><i>✓</i>compat tests</span
+                                >
+                                <span class="term-line" data-reveal="0.4,0.5"
+                                    ><i>✓</i>docs check</span
+                                >
+                                <span class="term-line" data-reveal="0.46,0.56"
+                                    ><i>✓</i>compat check</span
+                                >
+                                <span class="term-line" data-reveal="0.52,0.62"
+                                    ><i>✓</i>docs build</span
+                                >
+                            </div>
+                        </div>
+                        <div class="proof-badge" data-reveal="0.58,0.78">
+                            <strong>8/8</strong>
+                            <span>stages pass offline</span>
+                            <em>no network</em>
+                        </div>
+                    </div>
+                    <p class="takeaway">
+                        npm run self-check runs syntax, lint + format, type
+                        tests, leak-checked unit tests, compat tests, docs
+                        consistency, compat validation and the full VitePress
+                        build — without network access.
+                    </p>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls" id="controls">
+        <div
+            class="chapters-nav"
+            role="group"
+            aria-label="Jump to a tour chapter"
+        >
+            <button type="button" class="chip is-active" data-goto="0">
+                1 · Drop-in
+            </button>
+            <button type="button" class="chip" data-goto="1">
+                2 · 12 projects
+            </button>
+            <button type="button" class="chip" data-goto="2">
+                3 · API map
+            </button>
+            <button type="button" class="chip" data-goto="3">
+                4 · Profiles
+            </button>
+            <button type="button" class="chip" data-goto="4">
+                5 · Auto-heal
+            </button>
+            <button type="button" class="chip" data-goto="5">
+                6 · Offline proof
+            </button>
+        </div>
+        <div class="transport">
+            <span class="tour-status" id="tour-status">12s loop</span>
+            <button type="button" id="toggle" aria-label="Pause tour">
+                Pause
+            </button>
+        </div>
+    </div>
+</main>
+<script>
+window.__TOUR_DATA__ = {"capabilities":17,"projects":12,"mapped":114,"gaps":90,"grid":["############","############","############","############","#####....#..","#####.###..#","#####.##....","#####.......","######...#..","#####.##.#..","#####.......","#####.......","#####.......","####........","....#...#.#.","........#...",".........#.."]};
+window.__TOUR_CONFIG__ = {"version":1,"width":640,"height":360,"fps":10,"duration":12000,"chapters":6,"themes":["light","dark"]};
+</script>
+<script>
+(function () {
+    'use strict';
+
+    var root = document.documentElement;
+    var CONFIG = window.__TOUR_CONFIG__ || {
+        width: 640,
+        height: 360,
+        fps: 10,
+        duration: 12000,
+        chapters: 6,
+    };
+    var DATA = window.__TOUR_DATA__ || {
+        capabilities: 0,
+        projects: 0,
+        grid: [],
+    };
+    var chapterCount = CONFIG.chapters;
+    var chapterMs = CONFIG.duration / chapterCount;
+    var params = new URLSearchParams(window.location.search);
+    var reducedMotion = Boolean(
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
+    var embed = params.get('embed') === '1';
+
+    var stage = document.getElementById('stage');
+    var matrix = document.getElementById('matrix');
+    var statMapped = document.getElementById('stat-mapped');
+    var statGaps = document.getElementById('stat-gaps');
+    var toggleBtn = document.getElementById('toggle');
+    var stepNow = document.getElementById('step-now');
+    var viewport = document.getElementById('viewport');
+    var statusEl = document.getElementById('tour-status');
+    var pipeSweep = document.getElementById('pipe-sweep');
+    var chapterEls = Array.prototype.slice.call(
+        document.querySelectorAll('.chapter'),
+    );
+    var chips = Array.prototype.slice.call(
+        document.querySelectorAll('[data-goto]'),
+    );
+    var segs = Array.prototype.slice.call(
+        document.querySelectorAll('#progress .seg i'),
+    );
+    var pipeNodes = Array.prototype.slice.call(
+        document.querySelectorAll('.pipe-node'),
+    );
+    var lifeSteps = Array.prototype.slice.call(
+        document.querySelectorAll('.life-step'),
+    );
+
+    var reveals = [];
+    var activeChapter = -1;
+    var time = reducedMotion ? chapterMs * 0.92 : 0;
+    var playing = !reducedMotion;
+    var lastTick = 0;
+    var captureMode = params.get('capture') === '1';
+
+    function clamp(value) {
+        return Math.max(0, Math.min(1, value));
+    }
+
+    function buildMatrix() {
+        var grid = Array.isArray(DATA.grid) ? DATA.grid : [];
+        var capabilities =
+            Number(DATA.capabilities) || (grid[0] ? grid[0].length : 0);
+        var projects = Number(DATA.projects) || grid.length;
+        var mapped = 0;
+
+        if (!matrix) return;
+        matrix.textContent = '';
+        matrix.style.gridTemplateColumns =
+            'repeat(' + Math.max(capabilities, 1) + ', 8px)';
+
+        for (var p = 0; p < projects; p += 1) {
+            for (var c = 0; c < capabilities; c += 1) {
+                var row = typeof grid[c] === 'string' ? grid[c] : '';
+                var on = row.charAt(p) === '#';
+                if (on) mapped += 1;
+                var cell = document.createElement('i');
+                cell.className = on ? 'cell on' : 'cell off';
+                var start = 0.05 + p * (0.42 / Math.max(projects, 1));
+                cell.dataset.reveal =
+                    start.toFixed(3) + ',' + (start + 0.12).toFixed(3);
+                matrix.appendChild(cell);
+            }
+        }
+
+        var gaps = capabilities * projects - mapped;
+        if (statMapped) statMapped.textContent = String(mapped);
+        if (statGaps) statGaps.textContent = String(gaps);
+        matrix.setAttribute(
+            'aria-label',
+            'Matrix of ' +
+                projects +
+                ' projects by ' +
+                capabilities +
+                ' capabilities: ' +
+                mapped +
+                ' mapped cells and ' +
+                gaps +
+                ' unmapped gaps.',
+        );
+    }
+
+    function collectReveals() {
+        reveals = Array.prototype.slice
+            .call(document.querySelectorAll('[data-reveal]'))
+            .map(function (el) {
+                var parts = String(el.dataset.reveal || '')
+                    .split(',')
+                    .map(Number);
+                var chapterEl = el.closest('.chapter');
+                return {
+                    el: el,
+                    start: parts[0] || 0,
+                    end: parts[1] || 0.2,
+                    chapter: chapterEl ? Number(chapterEl.dataset.chapter) : -1,
+                };
+            });
+    }
+
+    function setTheme(theme) {
+        root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
+    }
+
+    function broadcast() {
+        if (window.parent === window || captureMode) return;
+        window.parent.postMessage(
+            {
+                type: 'wwn-tour-state',
+                chapter: activeChapter,
+                playing: playing,
+                duration: CONFIG.duration,
+                chapters: chapterCount,
+            },
+            '*',
+        );
+    }
+
+    function syncTransport() {
+        if (toggleBtn) {
+            toggleBtn.textContent = playing ? 'Pause' : 'Play';
+            toggleBtn.setAttribute(
+                'aria-label',
+                playing ? 'Pause tour' : 'Play tour',
+            );
+        }
+        if (statusEl) {
+            statusEl.textContent = playing
+                ? Math.round(CONFIG.duration / 1000) + 's loop'
+                : 'Paused';
+        }
+        broadcast();
+    }
+
+    function syncChrome() {
+        if (stepNow) {
+            stepNow.textContent = String(activeChapter + 1).padStart(2, '0');
+        }
+        chips.forEach(function (chip, index) {
+            var on = index === activeChapter;
+            chip.classList.toggle('is-active', on);
+            if (on) chip.setAttribute('aria-current', 'step');
+            else chip.removeAttribute('aria-current');
+        });
+        chapterEls.forEach(function (el, index) {
+            el.setAttribute(
+                'aria-hidden',
+                index === activeChapter ? 'false' : 'true',
+            );
+        });
+        broadcast();
+    }
+
+    function render(t) {
+        var duration = CONFIG.duration;
+        var wrapped = ((t % duration) + duration) % duration;
+        var chapter = Math.min(
+            chapterCount - 1,
+            Math.floor(wrapped / chapterMs),
+        );
+        var local = wrapped - chapter * chapterMs;
+        var u = local / chapterMs;
+
+        if (chapter !== activeChapter) {
+            activeChapter = chapter;
+            syncChrome();
+        }
+
+        var enter = Math.min(1, local / 120);
+        chapterEls.forEach(function (el, index) {
+            var on = index === chapter;
+            el.style.visibility = on ? 'visible' : 'hidden';
+            el.style.opacity = on ? '1' : '0';
+            el.style.transform = on
+                ? enter >= 1
+                    ? 'none'
+                    : 'translateY(' + ((1 - enter) * 5).toFixed(2) + 'px)'
+                : 'none';
+        });
+
+        segs.forEach(function (seg, index) {
+            var width = 0;
+            if (index < chapter) width = 100;
+            else if (index === chapter) width = u * 100;
+            seg.style.width = width.toFixed(2) + '%';
+        });
+
+        reveals.forEach(function (item) {
+            if (item.chapter !== chapter) return;
+            var span = item.end - item.start || 0.001;
+            var p = clamp((u - item.start) / span);
+            var eased = 1 - Math.pow(1 - p, 3);
+            item.el.style.opacity = eased.toFixed(3);
+            item.el.style.transform =
+                p >= 1
+                    ? 'none'
+                    : 'translate3d(0,' +
+                      ((1 - eased) * 9).toFixed(2) +
+                      'px,0) scale(' +
+                      (0.98 + 0.02 * eased).toFixed(3) +
+                      ')';
+        });
+
+        var litSteps = clamp((u - 0.36) / 0.36) * lifeSteps.length;
+        lifeSteps.forEach(function (node, index) {
+            node.classList.toggle('is-lit', litSteps >= index + 0.6);
+        });
+
+        var sweep = clamp((u - 0.08) / 0.56);
+        if (pipeSweep) {
+            pipeSweep.style.left = (6 + sweep * 88).toFixed(2) + '%';
+        }
+        pipeNodes.forEach(function (node, index) {
+            node.classList.toggle('is-lit', sweep * 5.3 >= index + 0.3);
+        });
+    }
+
+    function fit() {
+        if (captureMode) {
+            stage.style.transform = 'none';
+            return;
+        }
+        var width = viewport ? viewport.clientWidth : CONFIG.width;
+        var scale = (width || CONFIG.width) / CONFIG.width;
+        stage.style.transform = 'scale(' + scale.toFixed(4) + ')';
+    }
+
+    function setPlaying(next) {
+        playing = Boolean(next);
+        lastTick = 0;
+        syncTransport();
+    }
+
+    function gotoChapter(index) {
+        if (index < 0 || index >= chapterCount) return;
+        time = index * chapterMs + (playing ? 0 : chapterMs * 0.92);
+        lastTick = 0;
+        render(time);
+    }
+
+    function enterCapture() {
+        captureMode = true;
+        playing = false;
+        root.classList.add('is-capture');
+        fit();
+        render(time);
+    }
+
+    function tick(now) {
+        if (captureMode) return;
+        if (playing) {
+            if (lastTick) {
+                time = (time + (now - lastTick)) % CONFIG.duration;
+            }
+            lastTick = now;
+            render(time);
+        } else {
+            lastTick = 0;
+        }
+        window.requestAnimationFrame(tick);
+    }
+
+    if (embed) root.classList.add('is-embed');
+
+    buildMatrix();
+    collectReveals();
+
+    var initialTheme = params.get('theme');
+    var systemDark = Boolean(
+        window.matchMedia &&
+        window.matchMedia('(prefers-color-scheme: dark)').matches,
+    );
+    setTheme(
+        initialTheme === 'dark' || initialTheme === 'light'
+            ? initialTheme
+            : systemDark
+              ? 'dark'
+              : 'light',
+    );
+
+    chips.forEach(function (chip, index) {
+        chip.addEventListener('click', function () {
+            gotoChapter(index);
+        });
+    });
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+            setPlaying(!playing);
+        });
+    }
+    window.addEventListener('message', function (event) {
+        var msg = event.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'wwn-tour-theme') {
+            setTheme(msg.theme === 'dark' ? 'dark' : 'light');
+        } else if (msg.type === 'wwn-tour-goto') {
+            var index = Number(msg.index);
+            if (Number.isInteger(index)) gotoChapter(index);
+        } else if (msg.type === 'wwn-tour-sync') {
+            syncTransport();
+        } else if (msg.type === 'wwn-tour-toggle') {
+            setPlaying(!playing);
+        }
+    });
+    window.addEventListener('resize', fit);
+    if (typeof ResizeObserver === 'function' && viewport) {
+        new ResizeObserver(fit).observe(viewport);
+    }
+
+    if (captureMode) {
+        root.classList.add('is-capture');
+    }
+    fit();
+    render(time);
+    syncTransport();
+    broadcast();
+
+    if (!captureMode) {
+        window.requestAnimationFrame(tick);
+    }
+
+    window.__tour = {
+        config: CONFIG,
+        capture: enterCapture,
+        seek: function (ms) {
+            var value = Number(ms);
+            if (!Number.isFinite(value)) return;
+            time =
+                ((value % CONFIG.duration) + CONFIG.duration) % CONFIG.duration;
+            render(time);
+        },
+        setTheme: setTheme,
+        play: function () {
+            setPlaying(true);
+        },
+        pause: function () {
+            setPlaying(false);
+        },
+        goto: gotoChapter,
+    };
+})();
+</script>
+</body>
+</html>

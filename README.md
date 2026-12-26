@@ -21,7 +21,16 @@ Continuity for your existing bot, a clear map for every other WhatsApp automatio
 </picture>
 </p>
 
-[Get started](https://omix01.github.io/whatsapp-web-next/guide/) · [Why whatsapp-web-next](#why-whatsapp-web-next) · [Migrate your project](#migrate-from-your-current-project) · [API coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/) · [Docs hub](https://omix01.github.io/whatsapp-web-next/) · [API reference](https://omix01.github.io/whatsapp-web-next/api/)
+[Get started](https://omix01.github.io/whatsapp-web-next/guide/) · [Why whatsapp-web-next](#why-whatsapp-web-next) · [12-second tour](#the-12-second-tour) · [Migrate your project](#migrate-from-your-current-project) · [API coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/) · [Docs hub](https://omix01.github.io/whatsapp-web-next/) · [API reference](https://omix01.github.io/whatsapp-web-next/api/)
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/tour-dark.gif">
+  <img alt="12-second animated tour of whatsapp-web-next: keep whatsapp-web.js code, 12 projects in three honest tiers, a 17-capability API map with 114 mapped cells and 90 gaps, named profiles with a clean lifecycle, read-only auto-heal with automation off, and an 8-stage offline self-check." src="docs/media/tour-light.gif" width="640">
+</picture>
+</p>
+
+<a href="https://omix01.github.io/whatsapp-web-next/#tour"><strong>▶ Play the interactive 12-second tour</strong></a> — jump between chapters, pause or play, light or dark.
 
 </div>
 
@@ -34,6 +43,21 @@ Continuity for your existing bot, a clear map for every other WhatsApp automatio
 - **Compatibility work in the open.** The repo ships an experimental, unit-tested auto-heal toolkit: read-only probe, R1–R6 classifier, fingerprinted plan validation, allowlisted apply and overlay registry. Scheduled automation is designed but not active yet.
 - **Proof you can run offline.** `npm run self-check` runs syntax checks, lint/format, type tests, leak-checked unit tests, compatibility tests, docs consistency checks and the full VitePress build.
 - **Small, reviewed releases.** Clear changelogs, a public roadmap and issue triage — no sweeping rewrites without prior discussion.
+
+## The 12-second tour
+
+Six chapters, two seconds each — the whole project at a glance. Let the GIF above loop, or [open the interactive tour](https://omix01.github.io/whatsapp-web-next/#tour) to pick a chapter.
+
+| #   | Chapter                             | What you learn in two seconds                                                                                                                                                                                                                                           |
+| --- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Drop-in continuity**              | Change the package name and the import in your `whatsapp-web.js` code: `Client`, structures, events and auth strategies stay the same. It is the only drop-in path today.                                                                                               |
+| 2   | **12 projects, three honest tiers** | T1 works today (`whatsapp-web.js` native; `wa-js` opt-in facade). T2 is a guide + mapping for a real rewrite. T3 is concept or interop only — no in-process compatibility, and the HTTP gateway is planned, not shipped.                                                |
+| 3   | **One ecosystem API map**           | Generated from `compat/ecosystem-api.json`: 17 capabilities × 12 projects = 204 cells, 114 mapped and 90 open gaps, with upstream vs added provenance. A gap means not mapped in this matrix — not proof a feature is missing upstream.                                 |
+| 4   | **Named profiles, clean lifecycle** | `ProfileManager` runs named accounts side by side on the `session-<name>` layout, clears stale locks, guards one live client per profile (`PROFILE_IN_USE` / `PROFILE_LOCKED`), keeps `initialize()` single-flight and releases everything on `destroy()` / `logout()`. |
+| 5   | **Read-only auto-heal**             | Probe, R1–R6 classifier, fingerprinted plan validation, allowlisted apply and overlay registry live in `tools/compat/`. Scheduled automation is **OFF** and nothing auto-merges.                                                                                        |
+| 6   | **Proof you can run offline**       | `npm run self-check` runs all 8 stages — syntax, lint + format, types, leak-checked unit tests, compat tests, docs check, compat check and the docs build — without network access.                                                                                     |
+
+Prefer the GIFs? [light](docs/media/tour-light.gif) · [dark](docs/media/tour-dark.gif). They are generated from code, never hand-edited; see [`docs/media/README.md`](docs/media/README.md).
 
 ## Will my project work out of the box?
 

@@ -13,11 +13,11 @@
         "docs:dev": "vitepress dev site",
         "docs:build": "npm run generate-docs && vitepress build site",
         "docs:preview": "vitepress preview site",
-        "docs:check": "node tools/docs/check-docs.mjs && node tools/docs/generate-ecosystem-docs.mjs --check && node tools/media/generate-animations.mjs --check",
+        "docs:check": "node tools/docs/check-docs.mjs && node tools/docs/generate-ecosystem-docs.mjs --check && node tools/media/generate-animations.mjs --check && node tools/media/generate-tour.mjs --check && node tools/media/check-gifs.mjs",
         "ecosystem:generate": "node tools/docs/generate-ecosystem-docs.mjs",
         "ecosystem:check": "node tools/docs/generate-ecosystem-docs.mjs --check",
         "media:generate": "node tools/media/generate-animations.mjs",
-        "media:check": "node tools/media/generate-animations.mjs --check",
+        "media:check": "node tools/media/generate-animations.mjs --check && node tools/media/generate-tour.mjs --check && node tools/media/check-gifs.mjs",
         "vendor:wa-js": "node tools/vendor-wa-js.mjs",
         "wa-version:check": "node tools/version-checker/update-version --dry-run",
         "compat:check": "node tools/compat/validate-overlays.cjs",
@@ -31,7 +31,9 @@
         "check": "npm run lint && npm run format:check",
         "self-check": "node tools/self-check.mjs",
         "verify": "npm run self-check",
-        "prepare": "is-ci || husky"
+        "prepare": "is-ci || husky",
+        "media:tour": "node tools/media/generate-tour.mjs",
+        "media:gifs": "node tools/media/generate-tour.mjs && node tools/media/generate-gifs.mjs"
     },
     "repository": {
         "type": "git",
