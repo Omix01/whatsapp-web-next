@@ -35,6 +35,7 @@ const {
 } = require('./structures');
 const NoAuth = require('./authStrategies/NoAuth');
 const { exposeFunctionIfAbsent, launchBrowser } = require('./util/Puppeteer');
+const { CoreEngine } = require('./core/CoreEngine');
 
 /**
  * Starting point for interacting with the WhatsApp Web API
@@ -83,6 +84,8 @@ class Client extends EventEmitter {
     constructor(options = {}) {
         super();
 
+        this._core = new CoreEngine(this);
+
         this.options = Util.mergeDefault(DefaultOptions, options);
 
         if (!this.options.authStrategy) {
@@ -106,6 +109,22 @@ class Client extends EventEmitter {
         this.lastLoggedOut = false;
 
         Util.setFfmpegPath(this.options.ffmpegPath);
+    }
+
+    /**
+     * Emit a canonical client event through the core event bus so duplicate
+     * emissions are recorded and suppressed. Falls back to EventEmitter.emit
+     * when the client is used without the constructor (unit stubs).
+     *
+     * @param {string} type
+     * @param {...*} args
+     * @returns {boolean}
+     */
+    _emitEvent(type, ...args) {
+        if (this._core && this._core.events) {
+            return this._core.events.publishArgs(type, args);
+        }
+        return this.emit(type, ...args);
     }
 
     /**
@@ -168,7 +187,7 @@ class Client extends EventEmitter {
                      * @event Client#auth_failure
                      * @param {string} message
                      */
-                    this.emit(
+                    this._emitEvent(
                         Events.AUTHENTICATION_FAILURE,
                         failureEventPayload,
                     );
@@ -203,11 +222,11 @@ class Client extends EventEmitter {
                              * @event Client#qr
                              * @param {string} qr QR Code
                              */
-                            this.emit(Events.QR_RECEIVED, qr);
+                            this._emitEvent(Events.QR_RECEIVED, qr);
                             if (this.options.qrMaxRetries > 0) {
                                 qrRetries++;
                                 if (qrRetries > this.options.qrMaxRetries) {
-                                    this.emit(
+                                    this._emitEvent(
                                         Events.DISCONNECTED,
                                         'Max qrcode retries reached',
                                     );
@@ -297,7 +316,7 @@ class Client extends EventEmitter {
                      * Emitted when authentication is successful
                      * @event Client#authenticated
                      */
-                    this.emit(Events.AUTHENTICATED, authEventPayload);
+                    this._emitEvent(Events.AUTHENTICATED, authEventPayload);
 
                     const injected = await this.pupPage.evaluate(async () => {
                         return typeof window.WWebJS !== 'undefined';
@@ -363,7 +382,7 @@ class Client extends EventEmitter {
                      * Emitted when the client has initialized and is ready to receive messages.
                      * @event Client#ready
                      */
-                    this.emit(Events.READY);
+                    this._emitEvent(Events.READY);
                     this.authStrategy.afterAuthReady();
                 },
             );
@@ -374,7 +393,11 @@ class Client extends EventEmitter {
                 async (percent) => {
                     if (lastPercent !== percent) {
                         lastPercent = percent;
-                        this.emit(Events.LOADING_SCREEN, percent, 'WhatsApp'); // Message is hardcoded as "WhatsApp" for now
+                        this._emitEvent(
+                            Events.LOADING_SCREEN,
+                            percent,
+                            'WhatsApp',
+                        ); // Message is hardcoded as "WhatsApp" for now
                     }
                 },
             );
@@ -492,6 +515,10 @@ class Client extends EventEmitter {
      * Sets up events and requirements, kicks off authentication request
      */
     async initialize() {
+        if (this._core) {
+            this._core.bumpGeneration();
+            this._core.setStatus('initializing');
+        }
         let /**
              * @type {puppeteer.Browser}
              */
@@ -570,7 +597,7 @@ class Client extends EventEmitter {
                 frame.url().includes('post_logout=1') || this.lastLoggedOut;
 
             if (isLogout) {
-                this.emit(Events.DISCONNECTED, 'LOGOUT');
+                this._emitEvent(Events.DISCONNECTED, 'LOGOUT');
                 await this.authStrategy.logout();
                 await this.authStrategy.beforeBrowserInitialized();
                 await this.authStrategy.afterBrowserInitialized();
@@ -583,6 +610,7 @@ class Client extends EventEmitter {
 
             if (!isLogout && storeAvailable) return;
 
+            if (this._core) this._core.bumpGeneration();
             await this.inject();
         });
     }
@@ -603,7 +631,7 @@ class Client extends EventEmitter {
             this.pupPage,
             'onCodeReceivedEvent',
             async (code) => {
-                this.emit(Events.CODE_RECEIVED, code);
+                this._emitEvent(Events.CODE_RECEIVED, code);
                 return code;
             },
         );
@@ -678,7 +706,7 @@ class Client extends EventEmitter {
                          * @event Client#group_join
                          * @param {GroupNotification} notification GroupNotification with more information about the action
                          */
-                        this.emit(Events.GROUP_JOIN, notification);
+                        this._emitEvent(Events.GROUP_JOIN, notification);
                     } else if (
                         msg.subtype === 'remove' ||
                         msg.subtype === 'leave'
@@ -688,7 +716,7 @@ class Client extends EventEmitter {
                          * @event Client#group_leave
                          * @param {GroupNotification} notification GroupNotification with more information about the action
                          */
-                        this.emit(Events.GROUP_LEAVE, notification);
+                        this._emitEvent(Events.GROUP_LEAVE, notification);
                     } else if (
                         msg.subtype === 'promote' ||
                         msg.subtype === 'demote'
@@ -698,7 +726,10 @@ class Client extends EventEmitter {
                          * @event Client#group_admin_changed
                          * @param {GroupNotification} notification GroupNotification with more information about the action
                          */
-                        this.emit(Events.GROUP_ADMIN_CHANGED, notification);
+                        this._emitEvent(
+                            Events.GROUP_ADMIN_CHANGED,
+                            notification,
+                        );
                     } else if (msg.subtype === 'membership_approval_request') {
                         /**
                          * Emitted when some user requested to join the group
@@ -709,7 +740,7 @@ class Client extends EventEmitter {
                          * @param {string} notification.author The user ID that made a request
                          * @param {number} notification.timestamp The timestamp the request was made at
                          */
-                        this.emit(
+                        this._emitEvent(
                             Events.GROUP_MEMBERSHIP_REQUEST,
                             notification,
                         );
@@ -719,7 +750,7 @@ class Client extends EventEmitter {
                          * @event Client#group_update
                          * @param {GroupNotification} notification GroupNotification with more information about the action
                          */
-                        this.emit(Events.GROUP_UPDATE, notification);
+                        this._emitEvent(Events.GROUP_UPDATE, notification);
                     }
                     return;
                 }
@@ -731,7 +762,7 @@ class Client extends EventEmitter {
                  * @event Client#message_create
                  * @param {Message} message The message that was created
                  */
-                this.emit(Events.MESSAGE_CREATE, message);
+                this._emitEvent(Events.MESSAGE_CREATE, message);
 
                 if (msg.id.fromMe) return;
 
@@ -740,7 +771,7 @@ class Client extends EventEmitter {
                  * @event Client#message
                  * @param {Message} message The message that was received
                  */
-                this.emit(Events.MESSAGE_RECEIVED, message);
+                this._emitEvent(Events.MESSAGE_RECEIVED, message);
             },
         );
 
@@ -767,7 +798,7 @@ class Client extends EventEmitter {
                      * @param {?Message} revoked_msg The message that was revoked, before it was revoked. It will contain the message's original data.
                      * Note that due to the way this data is captured, it may be possible that this param will be undefined.
                      */
-                    this.emit(
+                    this._emitEvent(
                         Events.MESSAGE_REVOKED_EVERYONE,
                         message,
                         revoked_msg,
@@ -817,7 +848,7 @@ class Client extends EventEmitter {
                      * @param {String} newId The user's new id after the change.
                      * @param {Boolean} isContact Indicates if a contact or a group participant changed their phone number.
                      */
-                    this.emit(
+                    this._emitEvent(
                         Events.CONTACT_CHANGED,
                         message,
                         oldId,
@@ -841,7 +872,7 @@ class Client extends EventEmitter {
                  * @event Client#message_revoke_me
                  * @param {Message} message The message that was revoked
                  */
-                this.emit(Events.MESSAGE_REVOKED_ME, message);
+                this._emitEvent(Events.MESSAGE_REVOKED_ME, message);
             },
         );
 
@@ -857,7 +888,7 @@ class Client extends EventEmitter {
                  * @param {Message} message The message that was affected
                  * @param {MessageAck} ack The new ACK value
                  */
-                this.emit(Events.MESSAGE_ACK, message, ack);
+                this._emitEvent(Events.MESSAGE_ACK, message, ack);
             },
         );
 
@@ -870,7 +901,7 @@ class Client extends EventEmitter {
                 /**
                  * Emitted when the chat unread count changes
                  */
-                this.emit(Events.UNREAD_COUNT, chat);
+                this._emitEvent(Events.UNREAD_COUNT, chat);
             },
         );
 
@@ -885,7 +916,7 @@ class Client extends EventEmitter {
                  * @event Client#media_uploaded
                  * @param {Message} message The message with media that was uploaded
                  */
-                this.emit(Events.MEDIA_UPLOADED, message);
+                this._emitEvent(Events.MEDIA_UPLOADED, message);
             },
         );
 
@@ -898,7 +929,7 @@ class Client extends EventEmitter {
                  * @event Client#change_state
                  * @param {WAState} state the new connection state
                  */
-                this.emit(Events.STATE_CHANGED, state);
+                this._emitEvent(Events.STATE_CHANGED, state);
 
                 const ACCEPTED_STATES = [
                     WAState.CONNECTED,
@@ -928,7 +959,7 @@ class Client extends EventEmitter {
                      * @param {WAState|"LOGOUT"} reason reason that caused the disconnect
                      */
                     await this.authStrategy.disconnect();
-                    this.emit(Events.DISCONNECTED, state);
+                    this._emitEvent(Events.DISCONNECTED, state);
                     this.destroy();
                 }
             },
@@ -950,7 +981,7 @@ class Client extends EventEmitter {
                  * @param {boolean} batteryInfo.plugged - Indicates if the phone is plugged in (true) or not (false)
                  * @deprecated
                  */
-                this.emit(Events.BATTERY_CHANGED, { battery, plugged });
+                this._emitEvent(Events.BATTERY_CHANGED, { battery, plugged });
             },
         );
 
@@ -969,7 +1000,7 @@ class Client extends EventEmitter {
              * @param {object} call.participants - Participants
              */
             const cll = new Call(this, call);
-            this.emit(Events.INCOMING_CALL, cll);
+            this._emitEvent(Events.INCOMING_CALL, cll);
         });
 
         await exposeFunctionIfAbsent(
@@ -992,7 +1023,7 @@ class Client extends EventEmitter {
                      * @param {?number} reaction.ack - Ack
                      */
 
-                    this.emit(
+                    this._emitEvent(
                         Events.MESSAGE_REACTION,
                         new Reaction(this, reaction),
                     );
@@ -1011,7 +1042,7 @@ class Client extends EventEmitter {
                  * @event Client#chat_removed
                  * @param {Chat} chat
                  */
-                this.emit(Events.CHAT_REMOVED, _chat);
+                this._emitEvent(Events.CHAT_REMOVED, _chat);
             },
         );
 
@@ -1028,7 +1059,12 @@ class Client extends EventEmitter {
                  * @param {boolean} currState
                  * @param {boolean} prevState
                  */
-                this.emit(Events.CHAT_ARCHIVED, _chat, currState, prevState);
+                this._emitEvent(
+                    Events.CHAT_ARCHIVED,
+                    _chat,
+                    currState,
+                    prevState,
+                );
             },
         );
 
@@ -1046,7 +1082,7 @@ class Client extends EventEmitter {
                  * @param {string} newBody
                  * @param {string} prevBody
                  */
-                this.emit(
+                this._emitEvent(
                     Events.MESSAGE_EDIT,
                     new Message(this, msg),
                     newBody,
@@ -1064,7 +1100,10 @@ class Client extends EventEmitter {
                  * @event Client#message_ciphertext
                  * @param {Message} message
                  */
-                this.emit(Events.MESSAGE_CIPHERTEXT, new Message(this, msg));
+                this._emitEvent(
+                    Events.MESSAGE_CIPHERTEXT,
+                    new Message(this, msg),
+                );
             },
         );
 
@@ -1077,7 +1116,7 @@ class Client extends EventEmitter {
                  * @event Client#message_ciphertext_failed
                  * @param {Message} message
                  */
-                this.emit(
+                this._emitEvent(
                     Events.MESSAGE_CIPHERTEXT_FAILED,
                     new Message(this, msg),
                 );
@@ -1094,7 +1133,10 @@ class Client extends EventEmitter {
                      * shows a user's current selected option(s) on the poll
                      * @event Client#vote_update
                      */
-                    this.emit(Events.VOTE_UPDATE, new PollVote(this, vote));
+                    this._emitEvent(
+                        Events.VOTE_UPDATE,
+                        new PollVote(this, vote),
+                    );
                 }
             },
         );
@@ -1356,6 +1398,7 @@ class Client extends EventEmitter {
      * Closes the client
      */
     async destroy() {
+        if (this._core) this._core.destroy();
         if (this._injectAbort) this._injectAbort.abort();
         this._framenavigatedRegistered = false;
 
