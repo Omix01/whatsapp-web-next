@@ -66,21 +66,30 @@ Your Node.js app
    ▼
 Client (whatsapp-web.js-compatible API, auth, session, lifecycle)
    │
-   ├── WWebJS bridge (window.WWebJS)        ← current release
-   └── wa-js facade (client.wpp)            ← planned engine layer
+   ├── WWebJS bridge (window.WWebJS)        ← shipped, default path
+   └── wa-js facade (client.wpp)            ← opt-in: options.wpp.enabled: true
    │
    ▼
 Puppeteer-managed Chrome → WhatsApp Web
 ```
 
-- **Today:** the library injects the `window.WWebJS` bridge into WhatsApp Web
-  and exposes the familiar `Client` + structures API.
-- **Planned:** a pinned `@wppconnect/wa-js` bundle is injected into the same
-  page and exposed as `client.wpp.*` through one serialized write queue and one
-  owner of the browser lifecycle. See [Migrate from wa-js](/migrate/wa-js).
+- **Default path:** the library injects the `window.WWebJS` bridge into
+  WhatsApp Web and exposes the familiar `Client` + structures API.
+- **Opt-in engine:** `client.wpp` always exists, but `options.wpp.enabled`
+  defaults to `false`. When enabled, a verified vendored
+  `@wppconnect/wa-js@4.4.3` bundle is injected into the same page behind a
+  version-gated loader and page bridge. Any loader or bridge failure leaves
+  `client.wpp.isAvailable === false` and keeps the wwebjs path working. See
+  [Migrate from wa-js](/migrate/wa-js).
 
-The facade is not shipped in v1.0.0 yet; pages that describe planned behavior
-say so explicitly.
+```js
+const client = new Client({
+    wpp: { enabled: true },
+});
+```
+
+The wa-js path is unit-tested offline; live WhatsApp Web validation is still
+pending. Pages that describe planned behavior say so explicitly.
 
 ## Feature status
 

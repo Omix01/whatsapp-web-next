@@ -6,7 +6,7 @@ The public event contract is the 31 `Client` events defined in
 
 ## Canonical event list
 
-| Event                       | WPP fallback (planned `client.wpp`)              | Notes                                                           |
+| Event                       | WPP fallback (planned mapping)                   | Notes                                                           |
 | --------------------------- | ------------------------------------------------ | --------------------------------------------------------------- |
 | `authenticated`             | `conn.authenticated`                             | Canonical once per page generation                              |
 | `auth_failure`              | — (no documented WPP restore-failure event)      | Primary path only                                               |
@@ -40,15 +40,20 @@ The public event contract is the 31 `Client` events defined in
 | `group_membership_request`  | —                                                | WPP exposes it as an action, not an event                       |
 | `group_update`              | —                                                | No documented WPP event for subject/description/picture changes |
 
-**Coverage:** all 31 events have a primary source today. **19** have a planned
-WPP fallback; **12** are wwebjs-internal or have no documented WPP equivalent.
-The fallback is used only when the primary listener is absent for that page
-generation, and duplicate canonical emissions are dropped by a ledger.
+**Coverage:** all 31 events have a primary wwebjs source today. **19** have a
+designed WPP fallback mapping, but that canonical-event fallback is **not wired
+into `Client` yet**; **12** are wwebjs-internal or have no documented WPP
+equivalent. In the planned fallback, the WPP source is used only when the
+primary listener is absent for that page generation, and duplicate canonical
+emissions are dropped by a ledger.
 
-## Native wa-js events (planned facade)
+## Native wa-js events (`client.wpp.on`, opt-in engine)
 
-`client.wpp.on(...)` keeps native WPP event names. Verified names from the wa-js
-documentation include:
+When `options.wpp.enabled` is `true` and the vendored engine is ready,
+`client.wpp.on(...)` forwards native WPP event names through the page bridge.
+Verified names from the wa-js documentation include (they are not part of
+the canonical `Client` event contract; live WhatsApp Web validation of the
+bridge is still pending):
 
 - `conn.authenticated`, `conn.main_ready`, `conn.main_loaded`, `conn.online`,
   `conn.logout`, `conn.qrcode_change`, `conn.auth_code_change`,

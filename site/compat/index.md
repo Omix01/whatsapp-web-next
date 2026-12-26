@@ -9,37 +9,37 @@ in this site.
 
 | Tier                     | Promise                                                                                                   | Projects                                                                     |
 | ------------------------ | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **T1 — Native / Facade** | Existing code keeps working after a package rename and at most an import change.                          | whatsapp-web.js (native), wa-js (`client.wpp` facade, planned)               |
+| **T1 — Native / Facade** | Existing code keeps working after a package rename and at most an import change.                          | whatsapp-web.js (native), wa-js (`client.wpp` facade, opt-in)                |
 | **T2 — Guide + mapping** | Node/JS-adjacent runtime. Mapping tables, before/after examples, limitations and an interop recipe.       | Baileys, open-wa, WaSP, camouchat-whatsapp                                   |
 | **T3 — Guide + interop** | Different runtime (Go/Python/Dart) or gateway. Concept map, explicit non-goals, HTTP gateway route later. | whatsmeow, aiowapy, astra-engine, waSocket, OpenWA, whatsmeow_flutter_bridge |
 
 ## Support matrix
 
-| Project                  | Runtime                       | Tier | Status         | Guide                                        |
-| ------------------------ | ----------------------------- | ---- | -------------- | -------------------------------------------- |
-| whatsapp-web.js          | Node.js + Puppeteer           | T1   | Native         | [Migrate](/migrate/whatsapp-web-js)          |
-| wa-js                    | Browser bundle (`window.WPP`) | T1   | Facade planned | [Migrate](/migrate/wa-js)                    |
-| Baileys                  | Node.js native WebSocket      | T2   | Guide          | [Migrate](/migrate/baileys)                  |
-| whatsmeow                | Go                            | T3   | Guide          | [Migrate](/migrate/whatsmeow)                |
-| open-wa                  | HTTP API + Socket             | T2   | Guide          | [Migrate](/migrate/open-wa)                  |
-| astra-engine             | Python Playwright             | T3   | Guide          | [Migrate](/migrate/astra-engine)             |
-| aiowapy                  | Python native protocol        | T3   | Guide          | [Migrate](/migrate/aiowapy)                  |
-| waSocket                 | Go                            | T3   | Guide          | [Migrate](/migrate/wasocket)                 |
-| WaSP                     | Unified API over engines      | T2   | Guide          | [Migrate](/migrate/wasp)                     |
-| camouchat-whatsapp       | Python + WA-JS hybrid         | T2   | Guide          | [Migrate](/migrate/camouchat-whatsapp)       |
-| OpenWA                   | HTTP API gateway              | T3   | Guide          | [Migrate](/migrate/openwa-gateway)           |
-| whatsmeow_flutter_bridge | Flutter/Dart FFI bridge       | T3   | Guide          | [Migrate](/migrate/whatsmeow-flutter-bridge) |
+| Project                  | Runtime                       | Tier | Status          | Guide                                        |
+| ------------------------ | ----------------------------- | ---- | --------------- | -------------------------------------------- |
+| whatsapp-web.js          | Node.js + Puppeteer           | T1   | Native          | [Migrate](/migrate/whatsapp-web-js)          |
+| wa-js                    | Browser bundle (`window.WPP`) | T1   | Facade (opt-in) | [Migrate](/migrate/wa-js)                    |
+| Baileys                  | Node.js native WebSocket      | T2   | Guide           | [Migrate](/migrate/baileys)                  |
+| whatsmeow                | Go                            | T3   | Guide           | [Migrate](/migrate/whatsmeow)                |
+| open-wa                  | HTTP API + Socket             | T2   | Guide           | [Migrate](/migrate/open-wa)                  |
+| astra-engine             | Python Playwright             | T3   | Guide           | [Migrate](/migrate/astra-engine)             |
+| aiowapy                  | Python native protocol        | T3   | Guide           | [Migrate](/migrate/aiowapy)                  |
+| waSocket                 | Go                            | T3   | Guide           | [Migrate](/migrate/wasocket)                 |
+| WaSP                     | Unified API over engines      | T2   | Guide           | [Migrate](/migrate/wasp)                     |
+| camouchat-whatsapp       | Python + WA-JS hybrid         | T2   | Guide           | [Migrate](/migrate/camouchat-whatsapp)       |
+| OpenWA                   | HTTP API gateway              | T3   | Guide           | [Migrate](/migrate/openwa-gateway)           |
+| whatsmeow_flutter_bridge | Flutter/Dart FFI bridge       | T3   | Guide           | [Migrate](/migrate/whatsmeow-flutter-bridge) |
 
 ## Current engine status
 
-| Layer                                  | Status                                                                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `window.WWebJS` bridge                 | Shipped in v1.0.0                                                                                                        |
-| whatsapp-web.js-compatible API         | Shipped in v1.0.0                                                                                                        |
-| `client.wpp` / pinned wa-js engine     | Planned — facade core in `src/core/` (unit-tested, not wired yet); see [Migrate from wa-js](/migrate/wa-js)              |
-| Typed error catalog                    | Core classes in `src/core/WppErrors.js` (unit-tested, not wired yet); see [Errors](/compat/errors)                       |
-| Auto-heal toolkit / override registry  | Ported in `tools/compat/` (experimental, no scheduled automation); see [Auto-heal & PR radar](/contribute/compatibility) |
-| HTTP gateway (open-wa / OpenWA-shaped) | Optional later phase, not shipped                                                                                        |
+| Layer                                  | Status                                                                                                                                                                                                     |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `window.WWebJS` bridge                 | Shipped in v1.0.0                                                                                                                                                                                          |
+| whatsapp-web.js-compatible API         | Shipped in v1.0.0                                                                                                                                                                                          |
+| `client.wpp` / vendored wa-js engine   | Opt-in (`options.wpp.enabled: true`, default `false`), wired into `Client` with `WaJsLoader` + page bridge; offline-tested, live WhatsApp Web validation pending; see [Migrate from wa-js](/migrate/wa-js) |
+| Typed error catalog                    | `src/core/WppErrors.js`, exported from the package root and used by `client.wpp`; see [Errors](/compat/errors)                                                                                             |
+| Auto-heal toolkit / override registry  | Ported in `tools/compat/` (experimental, no scheduled automation); see [Auto-heal & PR radar](/contribute/compatibility)                                                                                   |
+| HTTP gateway (open-wa / OpenWA-shaped) | Optional later phase, not shipped                                                                                                                                                                          |
 
 ## Explicit non-goals
 
@@ -58,10 +58,12 @@ what is a plan:
 - **Verified** statements come from the repository source, the pinned
   `whatsapp-web-next` package metadata, or the upstream documentation linked on
   each page.
-- **Planned** statements describe the designed wa-js facade, typed errors and
-  HTTP gateway. They are not available in v1.0.0 unless a page says otherwise.
+- **Planned** statements describe the optional HTTP gateway and scheduled
+  automation. They are not available in v1.0.0 unless a page says otherwise.
   The compatibility toolkit in `tools/compat/` is experimental and has no
-  scheduled automation yet.
+  scheduled automation yet. The opt-in `client.wpp` facade is wired into
+  `Client` and unit-tested offline, but live WhatsApp Web validation is still
+  pending.
 
 If you find a mismatch between a page and the actual behavior, open an issue on
 [GitHub](https://github.com/Omix01/whatsapp-web-next/issues).

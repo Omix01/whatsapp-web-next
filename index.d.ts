@@ -32,6 +32,12 @@ declare namespace WAWebJS {
         /** Client interactivity interface */
         interface?: InterfaceController;
 
+        /** Optional wa-js engine facade (always present; see `isAvailable`) */
+        public wpp: WppFacade;
+
+        /** Alias of `wpp` */
+        public wppConnect: WppFacade;
+
         /**Accepts an invitation to join a group */
         acceptInvite(inviteCode: string): Promise<string>;
 
@@ -713,6 +719,78 @@ declare namespace WAWebJS {
         os_build_number: string;
     }
 
+    /** Options for the optional wa-js engine facade (`client.wpp`) */
+    export interface WppOptions {
+        /** Load the verified @wppconnect/wa-js bundle during inject().
+         * Opt-in until live-validated; when false, client.wpp reports
+         * isAvailable === false.
+         * @default false */
+        enabled?: boolean;
+        /** Pin a vendored/cached wa-js version; null selects the newest
+         * compatible bundle.
+         * @default null */
+        version?: string | null;
+        /** Reserved delegation mode; only 'off' is implemented.
+         * @default 'off' */
+        delegate?: 'off';
+        /** wa-js cache directory (defaults to .wwebjs_cache/wa-js). */
+        cacheDir?: string;
+        /** Vendor root containing MANIFEST.json and pinned bundles. */
+        vendorRoot?: string;
+        /** Timeout in milliseconds while waiting for WPP.isReady.
+         * @default 15000 */
+        timeoutMs?: number;
+        /** Never fetch from the npm registry; use vendored/cached bundles only.
+         * @default false */
+        offline?: boolean;
+        /** Allow a page reload to roll back to lastGood.
+         * @default true */
+        allowReload?: boolean;
+    }
+
+    /** Recursive callable namespace proxy exposed as `client.wpp` */
+    export interface WppNamespace {
+        (...args: any[]): Promise<any>;
+        [segment: string]: any;
+    }
+
+    /** Optional wa-js engine facade; calls reject with WppUnavailableError
+     * until a verified engine bundle is loaded. Always present on Client. */
+    export interface WppFacade extends WppNamespace {
+        readonly isAvailable: boolean;
+        readonly isReady: boolean;
+        readonly version: string | null;
+        readonly supportedWhatsappWeb: string | null;
+        readonly waWebVersion: string | null;
+        call(path: string, ...args: any[]): Promise<any>;
+        on(event: string, handler: (...args: any[]) => void): WppFacade;
+        once(event: string, handler: (...args: any[]) => void): WppFacade;
+        off(event: string, handler: (...args: any[]) => void): WppFacade;
+        waitFor(event: string, timeoutMs?: number): Promise<any>;
+    }
+
+    export interface WppErrorOptions {
+        code?: string;
+        cause?: any;
+        supportedRange?: string;
+        detectedVersion?: string;
+    }
+
+    export class WppError extends Error {
+        code: string;
+        constructor(message?: string, options?: WppErrorOptions);
+    }
+
+    export class WppUnavailableError extends WppError {}
+    export class WppVersionMismatchError extends WppError {
+        supportedRange: string | null;
+        detectedVersion: string | null;
+    }
+    export class WppBridgeError extends WppError {}
+    export class WppSerializationError extends WppError {}
+
+    export function redactIdentifiers(value: unknown): string;
+
     /** Options for initializing the whatsapp client */
     export interface ClientOptions {
         /** Timeout for authentication selector in puppeteer
@@ -772,6 +850,9 @@ declare namespace WAWebJS {
             showNotification?: boolean;
             intervalMs?: number;
         };
+        /** Optional wa-js engine facade configuration (`client.wpp`).
+         * Disabled by default until the loader/bridge are live-validated. */
+        wpp?: WppOptions;
     }
 
     export interface LocalWebCacheOptions {

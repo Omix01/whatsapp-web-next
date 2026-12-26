@@ -6,6 +6,7 @@ coverage
 .wwebjs_auth
 .wwebjs_cache
 docs
+vendor
 site/.vitepress/cache
 site/.vitepress/dist
 site/public/api

@@ -58,6 +58,7 @@ export default [
             'coverage',
             'docs',
             'site',
+            'vendor',
             '*.min.js',
             '.wa-version',
             '.wwebjs_auth',

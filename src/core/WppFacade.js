@@ -3,13 +3,12 @@
 /**
  * Recursive Proxy facade for the optional wa-js engine (`client.wpp`).
  *
- * Once wired into a Client, the facade always exists on it, and calls reject
- * with WppUnavailableError until `client._wppBridge` reports an available
- * engine bundle. In v1.0.0 the facade is not attached to Client yet; this
- * module only shapes calls, events and payloads. The engine loader/version
- * gate and the page bridge are separate units.
+ * `Client` attaches this facade in its constructor. Calls reject with
+ * WppUnavailableError until `client._wppBridge` reports an available engine
+ * bundle (opt-in via `options.wpp.enabled`, default false). The engine
+ * loader/version gate and the page bridge are separate units.
  *
- * Bridge contract (implemented by the future Node-side WppBridge):
+ * Bridge contract (implemented by the Node-side WppBridge):
  *   - isAvailable(): boolean
  *   - snapshot(): { isReady?: boolean, version?: string, supportedWhatsappWeb?: string, waWebVersion?: string }
  *   - call(path: string[], args: unknown[]): Promise<unknown>

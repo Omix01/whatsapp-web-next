@@ -31,5 +31,7 @@ module.exports = {
     LocalAuth: require('./src/authStrategies/LocalAuth'),
     RemoteAuth: require('./src/authStrategies/RemoteAuth'),
 
+    // Optional wa-js facade errors (client.wpp)
+    ...require('./src/core/WppErrors'),
     ...Constants,
 };

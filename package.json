@@ -18,6 +18,7 @@
         "ecosystem:check": "node tools/docs/generate-ecosystem-docs.mjs --check",
         "media:generate": "node tools/media/generate-animations.mjs",
         "media:check": "node tools/media/generate-animations.mjs --check",
+        "vendor:wa-js": "node tools/vendor-wa-js.mjs",
         "compat:check": "node tools/compat/validate-overlays.cjs",
         "compat:doctor": "node tools/compat/doctor.cjs",
         "test:compat": "node --test tools/compat/autoheal.test.cjs tools/compat/overlay-registry.test.cjs tools/compat/overlay-build-retire.test.cjs tools/compat/doctor.test.cjs",

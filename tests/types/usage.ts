@@ -43,9 +43,32 @@ async function typeCheck(): Promise<void> {
     void mapped;
     void devices;
 
-    // @ts-expect-error client.wpp is not exposed until the wa-js facade is wired
-    const facade = client.wpp;
-    void facade;
+    const wppOptions: WAWebJS.WppOptions = { enabled: false };
+    const withWpp = new WAWebJS.Client({ ...options, wpp: wppOptions });
+    const facade: WAWebJS.WppFacade = client.wpp;
+    const alias: WAWebJS.WppFacade = client.wppConnect;
+    const available: boolean = facade.isAvailable;
+    const version: string | null = facade.version;
+    const namespaced: Promise<unknown> = facade.chat.sendTextMessage(
+        '000000000000000@c.us',
+        'hello',
+    );
+    const explicit: Promise<unknown> = facade.call('chat.sendTextMessage');
+    const unsubscribe: WAWebJS.WppFacade = facade.off(
+        'chat.new_message',
+        () => {},
+    );
+    const unavailableError: WAWebJS.WppUnavailableError =
+        new WAWebJS.WppUnavailableError();
+    const errorCode: string = unavailableError.code;
+    void withWpp;
+    void alias;
+    void available;
+    void version;
+    void namespaced;
+    void explicit;
+    void unsubscribe;
+    void errorCode;
 }
 
 void typeCheck;
