@@ -1,0 +1,61 @@
+:root {
+    --vp-c-brand-1: #0f6b42;
+    --vp-c-brand-2: #15803d;
+    --vp-c-brand-3: #178a57;
+    --vp-c-brand-soft: rgba(23, 138, 87, 0.14);
+}
+
+.dark {
+    --vp-c-brand-1: #3ddc84;
+    --vp-c-brand-2: #5fe39a;
+    --vp-c-brand-3: #1f8f5f;
+    --vp-c-brand-soft: rgba(61, 220, 132, 0.14);
+}
+
+.wwn-picture {
+    display: block;
+}
+
+.wwn-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.wwn-hero-banner {
+    max-width: 1152px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+}
+
+.wwn-hero-banner .wwn-picture img {
+    border-radius: 24px;
+    box-shadow: 0 18px 50px rgba(15, 60, 40, 0.12);
+}
+
+.dark .wwn-hero-banner .wwn-picture img {
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.wwn-figure {
+    margin: 24px 0;
+}
+
+.wwn-figure img {
+    border-radius: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .VPFeature {
+        transition:
+            transform 0.3s ease,
+            border-color 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+    .VPFeature:hover {
+        transform: translateY(-4px);
+        border-color: var(--vp-c-brand-1);
+        box-shadow: 0 12px 28px rgba(15, 60, 40, 0.1);
+    }
+}

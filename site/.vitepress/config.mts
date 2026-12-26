@@ -11,6 +11,7 @@ export default defineConfig({
         nav: [
             { text: 'Guide', link: '/guide/' },
             { text: 'Migrate', link: '/migrate/' },
+            { text: 'Ecosystem API', link: '/ecosystem/' },
             { text: 'Compatibility', link: '/compat/' },
             { text: 'Troubleshooting', link: '/ops/troubleshooting' },
             { text: 'API Reference', link: '/api/' },
@@ -21,6 +22,7 @@ export default defineConfig({
                 items: [
                     { text: 'Getting started', link: '/guide/' },
                     { text: 'Compatibility model', link: '/compat/' },
+                    { text: 'Ecosystem API coverage', link: '/ecosystem/' },
                 ],
             },
             {

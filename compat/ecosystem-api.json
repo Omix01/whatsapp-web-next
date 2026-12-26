@@ -1,0 +1,513 @@
+{
+    "version": 1,
+    "updated": "2026-12-26",
+    "summary": "Business-logic capability map across whatsapp-web-next and 12 WhatsApp automation projects. Provenance is explicit: upstream-wwebjs logic is inherited, addition entries are ours, and planned/offline work is marked as such.",
+    "provenance": {
+        "upstream-wwebjs": "Inherited from whatsapp-web.js; documented in the generated API reference.",
+        "upstream-ecosystem": "Another project's documented API or approach; never copied into this repository without a licence check.",
+        "addition": "Added or planned by whatsapp-web-next on top of upstream whatsapp-web.js.",
+        "planned": "Designed but not shipped for end users yet; do not rely on it in production."
+    },
+    "capabilities": [
+        {
+            "id": "session.connect",
+            "group": "Session",
+            "label": "Create client, connect and wait for ready (QR or pairing)"
+        },
+        {
+            "id": "session.persist",
+            "group": "Session",
+            "label": "Persist and restore authentication/session"
+        },
+        {
+            "id": "messages.send",
+            "group": "Messaging",
+            "label": "Send text messages"
+        },
+        {
+            "id": "messages.receive",
+            "group": "Messaging",
+            "label": "Receive messages and lifecycle events"
+        },
+        {
+            "id": "messages.reply",
+            "group": "Messaging",
+            "label": "Reply or quote a message"
+        },
+        {
+            "id": "media.send",
+            "group": "Media",
+            "label": "Send images, documents, audio or video"
+        },
+        {
+            "id": "media.receive",
+            "group": "Media",
+            "label": "Download or receive media"
+        },
+        {
+            "id": "messages.react",
+            "group": "Messaging",
+            "label": "React to a message"
+        },
+        {
+            "id": "chats.read",
+            "group": "Chats",
+            "label": "List chats and fetch message history"
+        },
+        {
+            "id": "groups.manage",
+            "group": "Groups",
+            "label": "Create, inspect and manage groups and participants"
+        },
+        {
+            "id": "polls",
+            "group": "Engagement",
+            "label": "Create polls and receive vote events"
+        },
+        {
+            "id": "channels",
+            "group": "Engagement",
+            "label": "Channels / newsletters"
+        },
+        {
+            "id": "communities",
+            "group": "Engagement",
+            "label": "Communities"
+        },
+        {
+            "id": "calls",
+            "group": "Calls",
+            "label": "Call events and call controls"
+        },
+        {
+            "id": "http.gateway",
+            "group": "Interface",
+            "label": "Built-in HTTP/webhook surface"
+        },
+        {
+            "id": "queue.ratelimit",
+            "group": "Delivery",
+            "label": "Built-in send queue, rate limiting or anti-ban"
+        },
+        {
+            "id": "wa-js.facade",
+            "group": "Engine",
+            "label": "In-process wa-js (window.WPP) namespaces through client.wpp"
+        }
+    ],
+    "ours": {
+        "session.connect": {
+            "status": "supported",
+            "api": "new Client(...) + client.initialize(); qr, ready and authenticated events",
+            "provenance": "upstream-wwebjs"
+        },
+        "session.persist": {
+            "status": "supported",
+            "api": "LocalAuth / RemoteAuth / NoAuth",
+            "provenance": "upstream-wwebjs"
+        },
+        "messages.send": {
+            "status": "supported",
+            "api": "client.sendMessage(chatId, content, options)",
+            "provenance": "upstream-wwebjs"
+        },
+        "messages.receive": {
+            "status": "supported",
+            "api": "client.on('message') / client.on('message_create', ...); 31 canonical events",
+            "provenance": "upstream-wwebjs"
+        },
+        "messages.reply": {
+            "status": "supported",
+            "api": "msg.reply(content)",
+            "provenance": "upstream-wwebjs"
+        },
+        "media.send": {
+            "status": "supported",
+            "api": "MessageMedia + client.sendMessage(chatId, media, { caption }); video requires Chrome",
+            "provenance": "upstream-wwebjs"
+        },
+        "media.receive": {
+            "status": "supported",
+            "api": "client.downloadMedia(message)",
+            "provenance": "upstream-wwebjs"
+        },
+        "messages.react": {
+            "status": "supported",
+            "api": "msg.react(emoji)",
+            "provenance": "upstream-wwebjs"
+        },
+        "chats.read": {
+            "status": "supported",
+            "api": "client.getChats(), client.getChatById(), chat.fetchMessages({ limit })",
+            "provenance": "upstream-wwebjs"
+        },
+        "groups.manage": {
+            "status": "supported",
+            "api": "GroupChat methods (participants, invite, settings, info)",
+            "provenance": "upstream-wwebjs"
+        },
+        "polls": {
+            "status": "supported",
+            "api": "new Poll(...) + client.sendMessage(...); vote events",
+            "provenance": "upstream-wwebjs"
+        },
+        "channels": {
+            "status": "supported",
+            "api": "Channel support in the client and structures",
+            "provenance": "upstream-wwebjs"
+        },
+        "communities": {
+            "status": "partial",
+            "api": "Incomplete; do not plan production flows around it yet",
+            "provenance": "upstream-wwebjs"
+        },
+        "calls": {
+            "status": "partial",
+            "api": "call event exposed; call control APIs are not the focus",
+            "provenance": "upstream-wwebjs"
+        },
+        "http.gateway": {
+            "status": "planned",
+            "api": "Optional compatibility HTTP gateway is a later-phase item; not shipped",
+            "provenance": "addition"
+        },
+        "queue.ratelimit": {
+            "status": "not-provided",
+            "api": "Design queues and send limits in your app; offline ActionQueue serializes facade calls only",
+            "provenance": "addition"
+        },
+        "wa-js.facade": {
+            "status": "planned",
+            "api": "src/core WppFacade, ActionQueue and WppErrors are unit-tested offline; not wired into Client yet",
+            "provenance": "addition"
+        }
+    },
+    "projects": {
+        "whatsapp-web.js": {
+            "apiShape": "Node.js Client + structures (window.WWebJS bridge)",
+            "notes": "Direct upstream lineage: the T1 base API is preserved and additions are listed separately.",
+            "capabilities": {
+                "session.connect": "new Client() + initialize(); qr/ready",
+                "session.persist": "LocalAuth / RemoteAuth / NoAuth",
+                "messages.send": "client.sendMessage(chatId, content)",
+                "messages.receive": "client.on('message') / client.on('message_create')",
+                "messages.reply": "msg.reply(content)",
+                "media.send": "MessageMedia + sendMessage",
+                "media.receive": "client.downloadMedia(message)",
+                "messages.react": "msg.react(emoji)",
+                "chats.read": "getChats(), chat.fetchMessages()",
+                "groups.manage": "GroupChat methods",
+                "polls": "new Poll(...) + vote events",
+                "channels": "Channel support and structures",
+                "communities": "Documented as incomplete",
+                "calls": "call event; limited controls",
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "wa-js": {
+            "apiShape": "Browser bundle: WPP.<namespace>.<fn>()",
+            "notes": "The planned client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc remains the signature reference.",
+            "capabilities": {
+                "session.connect": "WPP.loader.onReady(cb) / WPP.isReady",
+                "session.persist": "Browser profile / WA Web session managed by host",
+                "messages.send": "WPP.chat.sendTextMessage(chatId, text, opts)",
+                "messages.receive": "WPP.on('chat.new_message', handler)",
+                "messages.reply": "WPP.chat message helpers (see TypeDoc)",
+                "media.send": "WPP.chat media/message helpers (see TypeDoc)",
+                "media.receive": "WPP.chat download helpers (see TypeDoc)",
+                "messages.react": "WPP.chat reaction helpers (see TypeDoc)",
+                "chats.read": "WPP.chat namespace (see TypeDoc)",
+                "groups.manage": "WPP.group.*",
+                "polls": "WPP.chat poll helpers (see TypeDoc)",
+                "channels": "WPP.newsletter.*",
+                "communities": "WPP.community.*",
+                "calls": "WPP.call.*",
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "baileys": {
+            "apiShape": "Node.js native WebSocket socket (sock.sendMessage, sock.ev)",
+            "notes": "Different engine: no browser, protocol-level. Signatures follow Baileys docs; normalize JIDs at the boundary.",
+            "capabilities": {
+                "session.connect": "makeWASocket({ auth }) + QR/pairing events",
+                "session.persist": "useMultiFileAuthState() or custom auth store",
+                "messages.send": "sock.sendMessage(jid, { text })",
+                "messages.receive": "sock.ev.on('messages.upsert', ...)",
+                "messages.reply": "Quoted message option on sendMessage",
+                "media.send": "sock.sendMessage(jid, { image: { url } })",
+                "media.receive": "downloadMediaMessage(...) per Baileys docs",
+                "messages.react": "sock.sendMessage(jid, { react: { text, key } })",
+                "chats.read": "In-process stores / history sync per Baileys docs",
+                "groups.manage": "groupMetadata, groupParticipantsUpdate",
+                "polls": "sock.sendMessage(jid, { poll }) per Baileys docs",
+                "channels": "Newsletter APIs per Baileys docs",
+                "communities": "Community APIs per Baileys docs",
+                "calls": "call events per Baileys docs",
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "whatsmeow": {
+            "apiShape": "Go client: whatsmeow.Client (SendMessage, AddEventHandler)",
+            "notes": "Go runtime; docs-only mapping. Verify licence before reusing any code.",
+            "capabilities": {
+                "session.connect": "whatsmeow.Client + QR pairing (GetQRChannel)",
+                "session.persist": "sqlstore device store",
+                "messages.send": "client.SendMessage(ctx, jid, msg)",
+                "messages.receive": "client.AddEventHandler(...)",
+                "messages.reply": "Quoted message in SendMessage (per upstream docs)",
+                "media.send": "Media message + upload helpers (per upstream docs)",
+                "media.receive": "Media download helpers (per upstream docs)",
+                "messages.react": "Reaction message via SendMessage (per upstream docs)",
+                "chats.read": "Contacts, groups and app state stores",
+                "groups.manage": "Group APIs on client (per upstream docs)",
+                "polls": "Poll messages/events (per upstream docs)",
+                "channels": "Newsletters (per upstream docs)",
+                "communities": "Community APIs (per upstream docs)",
+                "calls": "Call events (per upstream docs)",
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "open-wa": {
+            "apiShape": "HTTP API server + Socket client (sendText, events)",
+            "notes": "HTTP/socket surface maps to methods on Client; no HTTP endpoint parity ships today.",
+            "capabilities": {
+                "session.connect": "Server login/QR flow",
+                "session.persist": "Session save/restore per open-wa docs",
+                "messages.send": "Send-text endpoint / client method",
+                "messages.receive": "Socket / HTTP events",
+                "messages.reply": "Reply endpoint / method (per open-wa docs)",
+                "media.send": "Send-media endpoint / method",
+                "media.receive": "Media download endpoint / method",
+                "messages.react": "Reaction endpoint / method (per open-wa docs)",
+                "chats.read": "Fetch chats / messages endpoints",
+                "groups.manage": "Group endpoints / methods (per open-wa docs)",
+                "polls": "Poll endpoints / methods (per open-wa docs)",
+                "channels": "Newsletter endpoints (per open-wa docs)",
+                "communities": "Community endpoints (per open-wa docs)",
+                "calls": null,
+                "http.gateway": "HTTP API server + Socket client",
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "astra-engine": {
+            "apiShape": "Python Playwright browser automation",
+            "notes": "Browser-automation philosophy matches; Python vs Node.js means no in-process compatibility. Only concepts documented in the migration guide are mapped here.",
+            "capabilities": {
+                "session.connect": "Launch Playwright + browser context",
+                "session.persist": "Session/profile directory",
+                "messages.send": "High-level browser send actions",
+                "messages.receive": "Event callbacks / polling loops",
+                "messages.reply": null,
+                "media.send": null,
+                "media.receive": null,
+                "messages.react": null,
+                "chats.read": "High-level browser read actions",
+                "groups.manage": null,
+                "polls": null,
+                "channels": null,
+                "communities": null,
+                "calls": null,
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "aiowapy": {
+            "apiShape": "Python async native-protocol client",
+            "notes": "Polls, channels and calls are explicitly not implemented upstream per its docs. No code reuse unless its licence passes the port gate.",
+            "capabilities": {
+                "session.connect": "Async client connect/login",
+                "session.persist": "Session credentials / device store",
+                "messages.send": "Send message",
+                "messages.receive": "Incoming message handlers",
+                "messages.reply": null,
+                "media.send": "Media upload",
+                "media.receive": "Media download",
+                "messages.react": null,
+                "chats.read": null,
+                "groups.manage": "Group operations",
+                "polls": null,
+                "channels": null,
+                "communities": null,
+                "calls": null,
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "wasocket": {
+            "apiShape": "Go WhatsApp Web multidevice API (fork lineage)",
+            "notes": "Pin the exact module path from pkg.go.dev; error categories are mapped, not exact fork-specific signatures.",
+            "capabilities": {
+                "session.connect": "Client constructor + context; QR/pairing",
+                "session.persist": "Device/session store",
+                "messages.send": "SendMessage-style methods",
+                "messages.receive": "Event handler registration",
+                "messages.reply": null,
+                "media.send": "Media helpers",
+                "media.receive": "Media helpers",
+                "messages.react": null,
+                "chats.read": null,
+                "groups.manage": "Group helpers",
+                "polls": null,
+                "channels": null,
+                "communities": null,
+                "calls": null,
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "wasp": {
+            "apiShape": "Unified API over Baileys / whatsmeow / Cloud API",
+            "notes": "No multi-engine switching and no Cloud API support in whatsapp-web-next; app-level queues and persistence stay yours.",
+            "capabilities": {
+                "session.connect": "Unified engine connect (three backends)",
+                "session.persist": "Engine-specific stores; Redis/Postgres integrations",
+                "messages.send": "sendText-style unified methods",
+                "messages.receive": "Event bus / webhooks",
+                "messages.reply": null,
+                "media.send": "Unified media send",
+                "media.receive": null,
+                "messages.react": null,
+                "chats.read": null,
+                "groups.manage": null,
+                "polls": null,
+                "channels": null,
+                "communities": null,
+                "calls": null,
+                "http.gateway": "Webhooks / event bus integration",
+                "queue.ratelimit": "Built-in queue, middleware and anti-ban config",
+                "wa-js.facade": null
+            }
+        },
+        "camouchat-whatsapp": {
+            "apiShape": "Python controllers + WA-JS browser bridge",
+            "notes": "Closest conceptually to the planned wa-js facade because both rely on window.WPP; runtime stays Python vs Node.js.",
+            "capabilities": {
+                "session.connect": "Python + Playwright controller startup",
+                "session.persist": "Project-specific session storage",
+                "messages.send": "Message API controllers / sendMessage",
+                "messages.receive": "Message API controllers / incoming handlers",
+                "messages.reply": "Reply through message controllers",
+                "media.send": null,
+                "media.receive": null,
+                "messages.react": null,
+                "chats.read": "Chat API controllers",
+                "groups.manage": "WA-JS group namespace via controllers",
+                "polls": null,
+                "channels": null,
+                "communities": null,
+                "calls": null,
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": "WA-JS (window.WPP) integration layer"
+            }
+        },
+        "openwa-gateway": {
+            "apiShape": "HTTP API gateway product (Docker, TLS, API keys)",
+            "notes": "Gateway product vs embedded library: no in-process compatibility. Own-service operations checklist lives on the migration page.",
+            "capabilities": {
+                "session.connect": "Gateway-managed session / container",
+                "session.persist": "Gateway session storage",
+                "messages.send": "HTTP API callers",
+                "messages.receive": "Gateway event delivery to callers",
+                "messages.reply": null,
+                "media.send": null,
+                "media.receive": null,
+                "messages.react": null,
+                "chats.read": null,
+                "groups.manage": null,
+                "polls": null,
+                "channels": null,
+                "communities": null,
+                "calls": null,
+                "http.gateway": "HTTP API gateway, API keys, TLS, health checks",
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        },
+        "whatsmeow-flutter-bridge": {
+            "apiShape": "Flutter/Dart FFI bridge to Go whatsmeow",
+            "notes": "Recommended integration is a Node.js backend service behind HTTPS/WebSocket; no Dart binding or on-device runtime.",
+            "capabilities": {
+                "session.connect": "Dart account/session manager + QR pairing",
+                "session.persist": "Dart account/session manager",
+                "messages.send": "Dart FFI send text/media",
+                "messages.receive": "FFI event stream to Flutter",
+                "messages.reply": null,
+                "media.send": "Dart FFI send media",
+                "media.receive": null,
+                "messages.react": null,
+                "chats.read": null,
+                "groups.manage": null,
+                "polls": null,
+                "channels": null,
+                "communities": null,
+                "calls": null,
+                "http.gateway": null,
+                "queue.ratelimit": null,
+                "wa-js.facade": null
+            }
+        }
+    },
+    "additions": [
+        {
+            "id": "ecosystem-docs-hub",
+            "status": "shipped",
+            "summary": "VitePress hub with 12 migration guides, support tiers, events, errors, troubleshooting and generated API coverage.",
+            "evidence": "site/, compat/manifest.json"
+        },
+        {
+            "id": "compat-manifest",
+            "status": "shipped",
+            "summary": "Machine-readable manifest validated by docs:check: 12 projects, tiers, pages and upstream docs links.",
+            "evidence": "compat/manifest.json, tools/docs/check-docs.mjs"
+        },
+        {
+            "id": "read-only-autoheal-toolkit",
+            "status": "shipped",
+            "summary": "Read-only CDP probe, R1-R6 classifier, fingerprinted plan validation, allowlisted apply-safe and overlay registry checks.",
+            "evidence": "tools/compat/"
+        },
+        {
+            "id": "doctor-snapshot",
+            "status": "shipped",
+            "summary": "Sanitized compatibility snapshot CLI plus a compatibility issue form for maintainers.",
+            "evidence": "tools/compat/doctor.cjs, .github/ISSUE_TEMPLATE/compatibility_report.md"
+        },
+        {
+            "id": "overlay-activation",
+            "status": "planned",
+            "summary": "Scheduled compat-probe/watch, overlay-retire and upstream-radar workflows need maintainer runner/token/label decisions.",
+            "evidence": "tools/compat/autoheal-workflow.template.yml"
+        },
+        {
+            "id": "wpp-facade-core",
+            "status": "offline-core",
+            "summary": "Offline wa-js facade core (WppFacade, ActionQueue, WppErrors) is unit-tested; not wired into Client and blocked by the wa-js version gate.",
+            "evidence": "src/core/, tests/unit/core-*.js"
+        },
+        {
+            "id": "animation-media-kit",
+            "status": "shipped",
+            "summary": "Deterministic zero-dependency animated SVG generator for README and docs hub, with stale-asset check.",
+            "evidence": "tools/media/, docs/media/, site/public/media/"
+        },
+        {
+            "id": "http-gateway",
+            "status": "planned",
+            "summary": "Optional compatibility HTTP gateway for non-Node clients and gateway-style migration routes.",
+            "evidence": "site/migrate/openwa-gateway.md, site/migrate/whatsmeow-flutter-bridge.md"
+        }
+    ]
+}

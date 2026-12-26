@@ -89,6 +89,16 @@ if (manifest) {
     if (!configText.includes("base: '/whatsapp-web-next/'")) {
         fail("VitePress config must set base: '/whatsapp-web-next/'");
     }
+    if (!existsSync(join(siteDir, 'ecosystem', 'index.md'))) {
+        fail(
+            'Missing generated page site/ecosystem/index.md (run npm run ecosystem:generate)',
+        );
+    }
+    if (!configText.includes("link: '/ecosystem/'")) {
+        fail(
+            "Ecosystem API page must be linked from site/.vitepress/config.mts",
+        );
+    }
 
     const seenIds = new Set();
     const seenPages = new Set();

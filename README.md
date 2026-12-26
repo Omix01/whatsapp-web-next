@@ -2,54 +2,40 @@
 
 # whatsapp-web-next
 
-**An actively maintained, community-driven WhatsApp Web client library for Node.js.**
+**One Node.js client for WhatsApp Web — and an honest front door to 12 WhatsApp automation ecosystems.**
 
-Fast compatibility updates · Transparent roadmap · Responsive PR reviews
+Maintained, `whatsapp-web.js`-compatible, with migration guides, business-logic API mapping, and fast fixes when WhatsApp Web changes.
 
 [![npm](https://img.shields.io/npm/v/whatsapp-web-next.svg)](https://www.npmjs.com/package/whatsapp-web-next)
 [![npm downloads](https://img.shields.io/npm/d18m/whatsapp-web-next)](https://www.npmjs.com/package/whatsapp-web-next)
-[![GitHub contributors](https://img.shields.io/github/contributors-anon/Omix01/whatsapp-web-next)](https://github.com/Omix01/whatsapp-web-next/graphs/contributors)
-[![API docs](https://img.shields.io/badge/docs-API-blue.svg)](https://omix01.github.io/whatsapp-web-next/)
+[![CI](https://github.com/Omix01/whatsapp-web-next/actions/workflows/ci.yml/badge.svg)](https://github.com/Omix01/whatsapp-web-next/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-hub-178a57.svg)](https://omix01.github.io/whatsapp-web-next/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D22.22.1-brightgreen.svg)](https://nodejs.org/)
 
+<p>
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/media/hero-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.svg">
+  <img alt="whatsapp-web-next: one client for every WhatsApp workflow. An animated chat shows an incoming ping answered with pong." src="docs/media/hero-light.svg" width="100%">
+</picture>
+</p>
+
+[Get started](https://omix01.github.io/whatsapp-web-next/guide/) · [Migrate your project](#migrate-from-your-current-project) · [API coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/) · [Docs hub](https://omix01.github.io/whatsapp-web-next/) · [API reference](https://omix01.github.io/whatsapp-web-next/api/)
+
 </div>
 
-## About
+## Why whatsapp-web-next
 
-`whatsapp-web-next` is an independent, community-maintained evolution of the
-[`whatsapp-web.js`][upstream] library. It gives Node.js applications a
-high-level API for WhatsApp Web — sending and receiving messages, media,
-stickers, polls, reactions, and group operations — by driving WhatsApp Web in a
-managed [Puppeteer][puppeteer] browser session.
+- **Continuity for `whatsapp-web.js` users.** Same `Client`, structures, events and auth strategies. Move an existing bot by changing the package name and the import.
+- **A front door to the whole ecosystem.** Twelve migration guides with support tiers, concept mapping tables and explicit non-goals — no fake in-process compatibility across runtimes.
+- **Business logic, documented honestly.** The [ecosystem API matrix](https://omix01.github.io/whatsapp-web-next/ecosystem/) maps 17 capabilities across all 12 projects and separates inherited upstream behaviour from what this project adds.
+- **Compatibility work in the open.** When WhatsApp Web changes, fixes land through upstream `@wppconnect/wa-js` first, with temporary overrides registered, fingerprinted and retired automatically.
+- **Fast, transparent maintenance.** Small reviewed releases, clear changelogs, public roadmap and issue triage.
 
-The project exists to keep the library moving:
+## Quick start
 
-- **Fast compatibility fixes** when WhatsApp Web changes its internal client.
-- **Timely releases** with clear, human-readable changelogs.
-- **Open contribution workflow** — pull requests are reviewed and merged in the
-  open, with a published triage and review process.
-- **Transparent roadmap** — planned work and known compatibility issues are
-  tracked publicly in [Issues][issues] and [Discussions][discussions].
-- **Responsive community support** through GitHub Discussions.
-
-## Links
-
-- [Documentation hub][docs] — guides, migration pages for 12 projects, compatibility model
-- [API reference](https://omix01.github.io/whatsapp-web-next/api/)
-- [Compatibility toolkit](tools/compat/README.md) — read-only probe, plan validator and temporary override registry
-- [GitHub repository][repo]
-- [Issues][issues] · [Discussions][discussions] · [Releases][releases]
-- [Roadmap](ROADMAP.md) · [Governance](GOVERNANCE.md)
-- [Examples][examples]
-- [Contributing guide](.github/CONTRIBUTING.md) · [Code of Conduct](.github/CODE_OF_CONDUCT.md)
-- [Security Policy](.github/SECURITY.md)
-- [Changelog][releases]
-
-## Installation
-
-**Node.js `v22.22.1` or higher is required.** Node 22 is the oldest line that
-loads the ESM-only dependency majors this package now ships with.
+**Node.js `v22.22.1` or higher is required.** Node 22 is the oldest line that loads the ESM-only dependency majors this package now ships with.
 
 ```sh
 npm install whatsapp-web-next
@@ -58,19 +44,6 @@ yarn add whatsapp-web-next
 # or
 pnpm add whatsapp-web-next
 ```
-
-### Install directly from GitHub
-
-Use this if you need unreleased changes or the npm package is not yet available
-for your registry:
-
-```sh
-npm install github:Omix01/whatsapp-web-next
-# pin a tag or commit for reproducible builds
-npm install github:Omix01/whatsapp-web-next#v1.0.0
-```
-
-## Quick start
 
 ```js
 const { Client } = require('whatsapp-web-next');
@@ -95,16 +68,21 @@ client.on('message', async (msg) => {
 client.initialize();
 ```
 
-More usage patterns live in [`example.js`][examples]. For session persistence,
-see the authentication strategies in [`src/authStrategies`](src/authStrategies).
+More usage patterns live in [`example.js`][examples]. For session persistence, see the authentication strategies in [`src/authStrategies`](src/authStrategies).
+
+### Install directly from GitHub
+
+Use this if you need unreleased changes or the npm package is not yet available for your registry:
+
+```sh
+npm install github:Omix01/whatsapp-web-next
+# pin a tag or commit for reproducible builds
+npm install github:Omix01/whatsapp-web-next#v1.0.0
+```
 
 ### Browser availability
 
-The client launches the Chrome build that Puppeteer installs. If that build is
-missing or only partially extracted (an interrupted download, a scanner
-quarantining files), the client does not fail: it first launches a Chrome that
-is already installed on the machine, and only re-downloads the pinned build when
-no system browser exists. The behavior can be controlled through `puppeteer`:
+The client launches the Chrome build that Puppeteer installs. If that build is missing or only partially extracted, the client first launches a Chrome that is already installed on the machine, and only re-downloads the pinned build when no system browser exists. Control this through `puppeteer`:
 
 ```js
 new Client({
@@ -117,7 +95,60 @@ new Client({
 });
 ```
 
-## Supported features
+## Migrate from your current project
+
+Each project gets a support tier, a migration guide, a business-logic API mapping and explicit non-goals. Full matrix, provenance and auto-generated gap review: **[Ecosystem API coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/)**.
+
+<!-- ecosystem:start -->
+
+- **T1 — Native / Facade:** [whatsapp-web.js](https://omix01.github.io/whatsapp-web-next/migrate/whatsapp-web-js.html) · [wa-js](https://omix01.github.io/whatsapp-web-next/migrate/wa-js.html)
+- **T2 — Migration guide + mapping:** [Baileys](https://omix01.github.io/whatsapp-web-next/migrate/baileys.html) · [open-wa](https://omix01.github.io/whatsapp-web-next/migrate/open-wa.html) · [WaSP](https://omix01.github.io/whatsapp-web-next/migrate/wasp.html) · [camouchat-whatsapp](https://omix01.github.io/whatsapp-web-next/migrate/camouchat-whatsapp.html)
+- **T3 — Guide + interop route:** [whatsmeow](https://omix01.github.io/whatsapp-web-next/migrate/whatsmeow.html) · [astra-engine](https://omix01.github.io/whatsapp-web-next/migrate/astra-engine.html) · [aiowapy](https://omix01.github.io/whatsapp-web-next/migrate/aiowapy.html) · [waSocket](https://omix01.github.io/whatsapp-web-next/migrate/wasocket.html) · [OpenWA](https://omix01.github.io/whatsapp-web-next/migrate/openwa-gateway.html) · [whatsmeow_flutter_bridge](https://omix01.github.io/whatsapp-web-next/migrate/whatsmeow-flutter-bridge.html)
+
+<!-- ecosystem:end -->
+
+**Tiers:** **T1 — Native / Facade** keeps existing code working after a package rename and at most an import change. **T2 — Migration guide + mapping** is for Node/JS-adjacent or different-engine projects, with mapping tables and limitations. **T3 — Guide + interop route** is for different runtimes (Go, Python, Dart) or gateway products, with concept maps and the planned HTTP gateway route. Read [what each tier promises](https://omix01.github.io/whatsapp-web-next/compat/) before migrating.
+
+## What is upstream vs what we added
+
+| Area                                                                           | Status                                                      | Where                                                                                                                                 |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `whatsapp-web.js` API, structures, events, auth strategies                     | Shipped — inherited                                         | [API reference](https://omix01.github.io/whatsapp-web-next/api/) · [Events](https://omix01.github.io/whatsapp-web-next/compat/events) |
+| Migration guides, support tiers, business-logic API matrix                     | Shipped — our addition                                      | [Docs hub](https://omix01.github.io/whatsapp-web-next/) · [Ecosystem API](https://omix01.github.io/whatsapp-web-next/ecosystem/)      |
+| Read-only auto-heal toolkit, plan validator, overlay registry, `compat:doctor` | Shipped — tooling in repo                                   | [`tools/compat`](tools/compat/README.md)                                                                                              |
+| `client.wpp` wa-js facade (`WppFacade`, `ActionQueue`, `WppErrors`)            | Offline core, unit-tested — **not wired into `Client` yet** | [`src/core`](src/core) · [wa-js migration](https://omix01.github.io/whatsapp-web-next/migrate/wa-js.html)                             |
+| Optional compatibility HTTP gateway, scheduled automation activation           | Planned — not shipped                                       | [OpenWA interop](https://omix01.github.io/whatsapp-web-next/migrate/openwa-gateway.html)                                              |
+
+## Compatibility that stays green
+
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/autoheal-dark.svg">
+  <img alt="Auto-heal pipeline: WhatsApp Web changes, a read-only probe, classify R1 to R6, validate a fingerprinted plan and allowlist, then upstream PR or registered temporary override." src="docs/media/autoheal-light.svg" width="100%">
+</picture>
+</p>
+
+1. **Consume upstream first.** `@wppconnect/wa-js` updates continuously and remains the source of truth for WhatsApp Web internals.
+2. **Detect drift read-only.** A probe records binding names, module ids and presence — never chats, numbers or tokens.
+3. **Resolve safely.** Prefer an upstream fix; otherwise ship a small, tested, registered override with a fingerprint and retirement condition.
+4. **Retire automatically.** When upstream contains the fix, tests prove the override redundant and it is removed. Nothing auto-merges.
+
+The toolkit is documented in [`tools/compat/README.md`](tools/compat/README.md) and [Auto-heal & PR radar](https://omix01.github.io/whatsapp-web-next/contribute/compatibility.html). If you hit a compatibility issue, run `npm run compat:doctor` and open the compatibility report form.
+
+## Documentation
+
+- [Documentation hub](https://omix01.github.io/whatsapp-web-next/) — guides, migration pages for 12 projects, compatibility model
+- [Ecosystem API & business-logic coverage](https://omix01.github.io/whatsapp-web-next/ecosystem/) — generated capability matrix, upstream vs added provenance, gap review
+- [API reference](https://omix01.github.io/whatsapp-web-next/api/) — generated JSDoc for the Node.js API
+- [Compatibility toolkit](tools/compat/README.md) — read-only probe, plan validator and temporary override registry
+- [Events](https://omix01.github.io/whatsapp-web-next/compat/events.html) · [Errors](https://omix01.github.io/whatsapp-web-next/compat/errors.html) · [Troubleshooting](https://omix01.github.io/whatsapp-web-next/ops/troubleshooting.html)
+- [Roadmap](ROADMAP.md) · [Governance](GOVERNANCE.md) · [Examples][examples]
+- [Contributing guide](.github/CONTRIBUTING.md) · [Code of Conduct](.github/CODE_OF_CONDUCT.md) · [Security Policy](.github/SECURITY.md)
+
+## Feature status
+
+<details>
+<summary>Full capability table (whatsapp-web.js-compatible surface)</summary>
 
 | Feature                                          | Status                                       |
 | ------------------------------------------------ | -------------------------------------------- |
@@ -154,70 +185,47 @@ new Client({
 | Vote in polls                                    | ✅                                           |
 | Communities                                      | 🔜                                           |
 
+</details>
+
 Missing something? Open a [feature request][new-issue].
 
 ## Project principles
 
-1. **Compatibility first.** When WhatsApp Web ships a breaking change, fixing
-   the library is the top priority.
-2. **Review in the open.** PRs get a clear status, actionable review, and a
-   decision — no silent backlog.
-3. **Small, safe releases.** Changes pass CI, are covered by a documented
-   manual test when they touch live WhatsApp behavior, and appear in the release
-   notes. No sweeping rewrites without prior discussion.
+1. **Compatibility first.** When WhatsApp Web ships a breaking change, fixing the library is the top priority.
+2. **Review in the open.** PRs get a clear status, actionable review, and a decision — no silent backlog.
+3. **Small, safe releases.** Changes pass CI, are covered by a documented manual test when they touch live WhatsApp behavior, and appear in the release notes. No sweeping rewrites without prior discussion.
 4. **Respectful collaboration.** Technical decisions are argued on their merits.
 
 ## Contributing
 
-Contributions are welcome — code, tests, documentation, and reproducible bug
-reports. Start with the [Contributing Guide](.github/CONTRIBUTING.md) and the
-[Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
+Contributions are welcome — code, tests, documentation, and reproducible bug reports. Start with the [Contributing Guide](.github/CONTRIBUTING.md) and the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
 
 - Bugs: [open a bug report][new-issue]
 - Features and design questions: [start a Discussion][discussions]
-- Security-sensitive reports: follow the [Security Policy](.github/SECURITY.md)
-  and use GitHub private vulnerability reporting instead of a public issue.
+- Security-sensitive reports: follow the [Security Policy](.github/SECURITY.md) and use GitHub private vulnerability reporting instead of a public issue.
+- Docs and ecosystem mappings: run `npm run docs:check` and `npm run ecosystem:check` before opening a PR.
 
-We aim to triage new issues within **3 business days** and to give every pull
-request an initial review within **5 business days**.
+We aim to triage new issues within **3 business days** and to give every pull request an initial review within **5 business days**.
 
 ## Disclaimer
 
-This is an unofficial library. It is not affiliated with, associated with,
-authorized by, endorsed by, or in any way officially connected with WhatsApp
-LLC or Meta Platforms, Inc. The official WhatsApp website is
-[whatsapp.com][whatsapp]. "WhatsApp" and related names, marks, emblems, and
-images are trademarks of their respective owners.
+This is an unofficial library. It is not affiliated with, associated with, authorized by, endorsed by, or in any way officially connected with WhatsApp LLC or Meta Platforms, Inc. The official WhatsApp website is [whatsapp.com][whatsapp]. "WhatsApp" and related names, marks, emblems, and images are trademarks of their respective owners.
 
-WhatsApp does not permit unofficial clients or bots on its platform. Using this
-library may violate WhatsApp's Terms of Service and may result in your account
-being restricted or banned. Use it at your own risk, and review
-[`DISCLAIMER.md`](.github/DISCLAIMER.md) before deploying to production.
+WhatsApp does not permit unofficial clients or bots on its platform. Using this library may violate WhatsApp's Terms of Service and may result in your account being restricted or banned. Use it at your own risk, and review [`DISCLAIMER.md`](.github/DISCLAIMER.md) before deploying to production.
 
 ## Credits & License
 
-`whatsapp-web-next` is derived from
-[`wwebjs/whatsapp-web.js`][upstream], originally created by Pedro S. Lopez and
-developed by its contributors. The upstream project is licensed under
-[Apache-2.0][apache-2.0], and this project preserves the original `LICENSE`,
-copyright notices, and source-file headers.
+`whatsapp-web-next` is derived from [`wwebjs/whatsapp-web.js`][upstream], originally created by Pedro S. Lopez and developed by its contributors. The upstream project is licensed under [Apache-2.0][apache-2.0], and this project preserves the original `LICENSE`, copyright notices, and source-file headers.
 
 - Original work: Copyright 2019 Pedro S. Lopez and whatsapp-web.js contributors
 - New modifications: Copyright 2026 Omix01 and whatsapp-web-next contributors
 - Derivations and attribution details: [`NOTICE`](NOTICE)
 
-Both the original work and this project's modifications are distributed under
-the Apache License, Version 2.0. You may obtain a copy of the license at
-<https://www.apache.org/licenses/LICENSE-2.0>.
+Both the original work and this project's modifications are distributed under the Apache License, Version 2.0. You may obtain a copy of the license at <https://www.apache.org/licenses/LICENSE-2.0>.
 
-Unless required by applicable law or agreed to in writing, software distributed
-under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
-CONDITIONS OF ANY KIND, either express or implied. See the [`LICENSE`](LICENSE)
-file for the specific language governing permissions and limitations.
+Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the [`LICENSE`](LICENSE) file for the specific language governing permissions and limitations.
 
-[docs]: https://omix01.github.io/whatsapp-web-next/
 [upstream]: https://github.com/wwebjs/whatsapp-web.js
-[repo]: https://github.com/Omix01/whatsapp-web-next
 [issues]: https://github.com/Omix01/whatsapp-web-next/issues
 [discussions]: https://github.com/Omix01/whatsapp-web-next/discussions
 [releases]: https://github.com/Omix01/whatsapp-web-next/releases

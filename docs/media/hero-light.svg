@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="wwn-title wwn-desc">
+<title id="wwn-title">whatsapp-web-next: one client for every WhatsApp workflow</title>
+<desc id="wwn-desc">An animated chat shows an incoming ping answered with pong, alongside the package name, Node.js compatibility and 12 ecosystem migration guides.</desc>
+<defs><pattern id="wwn-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.2" fill="#e2e1da"/></pattern></defs>
+<style>*{box-sizing:border-box}text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif}.mono{font-family:ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace}@media (prefers-reduced-motion: no-preference){
+@keyframes wwn-pop{0%{opacity:0;transform:translateY(10px)}8%,92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+.b2{animation:wwn-pop 8s ease .9s infinite}
+.typing{animation:wwn-typing 8s linear infinite}
+@keyframes wwn-typing{0%,4%{opacity:0}9%,15%{opacity:1}24%,100%{opacity:0}}
+.typing circle{animation:wwn-blink .9s ease-in-out infinite}
+.typing circle:nth-child(2){animation-delay:.15s}
+.typing circle:nth-child(3){animation-delay:.3s}
+@keyframes wwn-blink{0%,100%{opacity:.35}50%{opacity:1}}
+.chk{stroke-dasharray:24;animation:wwn-draw 8s ease 1.6s infinite}
+@keyframes wwn-draw{0%,20%{stroke-dashoffset:24}30%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:24}}
+.evt{animation:wwn-evt 8s ease infinite}
+@keyframes wwn-evt{0%,24%{opacity:.5}34%,90%{opacity:1}100%{opacity:.5}}
+.pulse{animation:wwn-pulse 8s ease infinite}
+@keyframes wwn-pulse{0%,100%{opacity:.55}50%{opacity:1}}
+}</style>
+<rect x="0" y="0" width="1000" height="500" rx="28" fill="#fbfbfa"/>
+<rect x="536" y="28" width="440" height="444" rx="24" fill="url(#wwn-dots)" opacity="0.55"/>
+<rect x="48" y="44" width="34" height="34" rx="9.5" fill="#178a57"/><path d="M55.8 68.5 L55.8 53.5 Q55.8 51.5 58.2 51.5 L72.5 51.5 Q74.5 51.5 74.5 53.5 L74.5 63 Q74.5 65.1 72.5 65.1 L61.6 65.1 Z" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/><circle cx="61.6" cy="58.3" r="1.2" fill="#ffffff"/><circle cx="65.3" cy="58.3" r="1.2" fill="#ffffff"/><circle cx="69.1" cy="58.3" r="1.2" fill="#ffffff"/>
+<text x="92" y="67" font-size="15" fill="#0b0b0b" font-weight="700">whatsapp-web-next</text>
+<text x="48" y="136" font-size="11.5" fill="#0f6b42" font-weight="600" class="mono" letter-spacing="1">NODE.JS · WHATSAPP WEB CLIENT</text>
+<text x="48" y="190" font-size="44" fill="#0b0b0b" font-weight="700" letter-spacing="-1">One client.</text>
+<text x="48" y="234" font-size="34" fill="#0b0b0b" font-weight="700" letter-spacing="-0.7">Every WhatsApp workflow.</text>
+<text x="48" y="272" font-size="15.5" fill="#4a4945">Send messages, media, groups, polls and more</text>
+<text x="48" y="294" font-size="15.5" fill="#4a4945">through a maintained, whatsapp-web.js-compatible API.</text>
+<rect x="48" y="326" width="205" height="34" rx="17" fill="#178a57" stroke="#b7e0c8" stroke-width="1"/><text x="150.5" y="347.4" font-size="12.5" fill="#ffffff" font-weight="600" text-anchor="middle" class="mono">npm i whatsapp-web-next</text>
+<rect x="263" y="326" width="156" height="34" rx="17" fill="#ffffff" stroke="#e4e3dc" stroke-width="1"/><text x="341" y="347.2" font-size="12" fill="#0b0b0b" font-weight="600" text-anchor="middle">12 ecosystem guides</text>
+<rect x="48" y="382" width="125" height="26" rx="13" fill="#ffffff" stroke="#e4e3dc" stroke-width="1"/><text x="110.5" y="398.9" font-size="11" fill="#4a4945" font-weight="500" text-anchor="middle">wwebjs-compatible</text>
+<rect x="181" y="382" width="131" height="26" rx="13" fill="#ffffff" stroke="#e4e3dc" stroke-width="1"/><text x="246.5" y="398.9" font-size="11" fill="#4a4945" font-weight="500" text-anchor="middle">migration mappings</text>
+<rect x="320" y="382" width="138" height="26" rx="13" fill="#ffffff" stroke="#e4e3dc" stroke-width="1"/><text x="389" y="398.9" font-size="11" fill="#4a4945" font-weight="500" text-anchor="middle">read-only auto-heal</text>
+<rect x="560" y="86" width="392" height="352" rx="24" fill="#ffffff" stroke="#e4e3dc" stroke-width="1.2"/><rect x="582" y="108" width="32" height="32" rx="10" fill="#e2f3ea"/><text x="598" y="129" font-size="15" fill="#0f6b42" font-weight="700" text-anchor="middle">W</text><text x="626" y="119" font-size="14" fill="#0b0b0b" font-weight="600">WhatsApp Web</text><circle cx="630" cy="132" r="3.5" fill="#178a57" class="pulse"/><text x="640" y="136" font-size="11" fill="#85847e">connected</text><rect x="582" y="154" width="348" height="1" rx="0" fill="#e4e3dc"/><g><rect x="584" y="174" width="154" height="40" rx="14" fill="#f3f2ee" stroke="#e4e3dc" stroke-width="1"/><text x="602" y="200" font-size="14" fill="#0b0b0b" font-weight="600" class="mono">!ping</text></g><g class="b2"><rect x="732" y="232" width="196" height="42" rx="14" fill="#e2f3ea" stroke="#b7e0c8" stroke-width="1"/><text x="750" y="259" font-size="14" fill="#0b0b0b" font-weight="600" class="mono">pong</text><path class="chk" d="M892 254 l5 5 l10 -11" fill="none" stroke="#178a57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path class="chk" d="M900 254 l5 5 l10 -11" fill="none" stroke="#178a57" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g><g class="typing"><rect x="584" y="296" width="70" height="32" rx="14" fill="#f3f2ee" stroke="#e4e3dc" stroke-width="1"/><circle cx="603" cy="312" r="3.2" fill="#85847e"/><circle cx="619" cy="312" r="3.2" fill="#85847e"/><circle cx="635" cy="312" r="3.2" fill="#85847e"/></g><g class="evt"><rect x="584" y="342" width="344" height="56" rx="14" fill="#fbfbfa" stroke="#e4e3dc" stroke-width="1"/><text x="600" y="365" font-size="11.5" fill="#0f6b42" font-weight="600" class="mono">msg.reply('pong')</text><text x="600" y="384" font-size="11.5" fill="#4a4945">→ queued, then sent once</text></g><g class="pulse"><rect x="832" y="72" width="112" height="28" rx="14" fill="#178a57" stroke="#b7e0c8" stroke-width="1"/><circle cx="848" cy="86" r="3.5" fill="#ffffff"/><text x="858" y="90" font-size="11" fill="#ffffff" font-weight="600">compat: green</text></g>
+<text x="48" y="466" font-size="11" fill="#85847e">Apache-2.0 · community maintained</text>
+</svg>

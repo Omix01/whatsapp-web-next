@@ -3,8 +3,8 @@ layout: home
 
 hero:
     name: whatsapp-web-next
-    text: WhatsApp Web for Node.js, with a migration path for every ecosystem
-    tagline: Community-maintained, fast compatibility fixes, and honest documentation for 12 WhatsApp automation projects.
+    text: One Node.js client for WhatsApp Web, and a front door to 12 ecosystems
+    tagline: Community-maintained, whatsapp-web.js-compatible, with migration guides, business-logic API mapping, and fast compatibility fixes.
     actions:
         - theme: brand
           text: Get started
@@ -13,18 +13,25 @@ hero:
           text: Migrate from another project
           link: /migrate/
         - theme: alt
+          text: Ecosystem API
+          link: /ecosystem/
+        - theme: alt
           text: GitHub
           link: https://github.com/Omix01/whatsapp-web-next
 
 features:
-    - title: whatsapp-web.js compatible
+    - icon: 🔌
+      title: whatsapp-web.js compatible
       details: Same Client, structures, events and auth strategies. Move an existing bot by changing the package name and the import.
-    - title: wa-js compatibility facade (planned)
-      details: A pinned @wppconnect/wa-js engine behind one client.wpp facade, so wa-js namespaces work without a second browser session.
-    - title: Docs for the whole ecosystem
-      details: Migration guides, API mapping tables and explicit non-goals for wwebjs, wa-js, Baileys, whatsmeow, open-wa, WaSP, OpenWA and more.
-    - title: Built for fast compatibility fixes
-      details: Read-only compatibility probing, registered temporary overrides, automatic retirement when upstream ships the fix, and an upstream PR radar.
+    - icon: 🧭
+      title: 12-project migration hub
+      details: Honest T1/T2/T3 support tiers, concept mapping tables, explicit non-goals and before/after examples for every project.
+    - icon: 🧩
+      title: Business-logic API coverage
+      details: A generated matrix of 17 capabilities across all 12 projects that separates inherited upstream behaviour from what we add.
+    - icon: 🛠️
+      title: Auto-heal compatibility toolkit
+      details: Read-only probing, R1-R6 classification, fingerprinted plans, registered temporary overrides and automatic retirement when upstream ships the fix.
 ---
 
 ## Pick your current project
@@ -44,18 +51,33 @@ features:
 | [OpenWA](https://open-wa.org)                                                 | HTTP API gateway              | T3 — Interop route    | [Migrate](/migrate/openwa-gateway)           |
 | [whatsmeow_flutter_bridge](https://pub.dev/packages/whatsmeow_flutter_bridge) | Flutter/Dart FFI bridge       | T3 — Interop route    | [Migrate](/migrate/whatsmeow-flutter-bridge) |
 
-Read the [compatibility model](/compat/) to see what each tier promises — and what it does not.
+<AnimatedPicture name="ecosystem" class="wwn-figure" alt="Twelve WhatsApp automation projects grouped into T1, T2 and T3 support tiers connect to the whatsapp-web-next hub." />
+
+Read the [compatibility model](/compat/) to see what each tier promises — and what it does not. For capability-by-capability coverage, upstream vs added provenance and auto-generated gap review, open [Ecosystem API coverage](/ecosystem/).
+
+## What is upstream vs what we added
+
+| Area                                                                           | Status                                                  | Where                                               |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------- | --------------------------------------------------- |
+| `whatsapp-web.js` API, structures, events and auth strategies                  | Shipped — inherited                                     | [API reference](/api/) · [Events](/compat/events)   |
+| Migration guides, support tiers, generated business-logic API matrix           | Shipped — our addition                                  | [Migrate](/migrate/) · [Ecosystem API](/ecosystem/) |
+| Read-only auto-heal toolkit, plan validator, overlay registry, `compat:doctor` | Shipped — repo tooling                                  | [Auto-heal & PR radar](/contribute/compatibility)   |
+| `client.wpp` wa-js facade core (`WppFacade`, `ActionQueue`, `WppErrors`)       | Offline core, unit-tested — not wired into `Client` yet | [wa-js migration](/migrate/wa-js)                   |
+| Optional HTTP gateway and scheduled automation activation                      | Planned — not shipped                                   | [OpenWA interop](/migrate/openwa-gateway)           |
 
 ## Documentation map
 
 - [Getting started](/guide/) — install, first client, how the pieces fit.
 - [Migrate from another project](/migrate/) — one page per project, with mapping tables and limits.
+- [Ecosystem API coverage](/ecosystem/) — generated business-logic matrix across 12 projects, provenance and gap backlog.
 - [Compatibility](/compat/) — support matrix, [events](/compat/events) and [errors](/compat/errors).
 - [Troubleshooting](/ops/troubleshooting) — first checks for common failures.
 - [Auto-heal and upstream PR intake](/contribute/compatibility) — how compatibility fixes are detected, shipped and retired.
 - [API reference](/api/) — generated JSDoc for the Node.js API.
 
 ## How compatibility stays green
+
+<AnimatedPicture name="autoheal" class="wwn-figure" alt="Auto-heal pipeline: WhatsApp Web changes, read-only probe, classify R1 to R6, validate a fingerprinted plan and allowlist, then upstream PR or registered temporary override." />
 
 1. **Consume upstream first.** `@wppconnect/wa-js` is updated continuously and remains the source of truth for WhatsApp Web internals.
 2. **Detect drift read-only.** A probe records binding names, module ids and presence — never chats, numbers or tokens.

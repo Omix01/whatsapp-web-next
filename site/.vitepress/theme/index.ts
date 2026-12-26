@@ -1,0 +1,25 @@
+import DefaultTheme from 'vitepress/theme';
+import type { Theme } from 'vitepress';
+import { h } from 'vue';
+import AnimatedPicture from './components/AnimatedPicture.vue';
+import './custom.css';
+
+export default {
+    extends: DefaultTheme,
+    Layout() {
+        return h(DefaultTheme.Layout, null, {
+            'home-hero-after': () =>
+                h('div', { class: 'wwn-hero-banner' }, [
+                    h(AnimatedPicture, {
+                        name: 'hero',
+                        phone: 'hero',
+                        eager: true,
+                        alt: 'Animated WhatsApp chat: an incoming ping is answered with pong by whatsapp-web-next.',
+                    }),
+                ]),
+        });
+    },
+    enhanceApp({ app }) {
+        app.component('AnimatedPicture', AnimatedPicture);
+    },
+} satisfies Theme;

@@ -2,7 +2,8 @@
 
 Every guide follows the same shape: what carries over, what does not, a mapping
 table, limitations and a verification checklist. Read
-[what each support tier promises](/compat/) first.
+[what each support tier promises](/compat/) first. For capability-by-capability
+coverage across all 12 projects, see [Ecosystem API coverage](/ecosystem/).
 
 | Project                  | Runtime                       | Tier                  | Guide                                        | Upstream docs                                                 |
 | ------------------------ | ----------------------------- | --------------------- | -------------------------------------------- | ------------------------------------------------------------- |

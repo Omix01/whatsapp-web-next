@@ -9,3 +9,5 @@ docs
 site/.vitepress/cache
 site/.vitepress/dist
 site/public/api
+site/ecosystem/index.md
+site/public/ecosystem-api.json
