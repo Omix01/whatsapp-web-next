@@ -230,7 +230,7 @@ class ProfileManager {
      * @param {string} name
      * @param {Object} [options]
      * @param {number} [options.rmMaxRetries]
-     * @returns {import('../authStrategies/LocalAuth')}
+     * @returns {LocalAuth}
      */
     auth(name, options = {}) {
         validateProfileName(name);
@@ -252,7 +252,7 @@ class ProfileManager {
      *
      * @param {string} name
      * @param {Object} [options] - Client options (without `authStrategy`)
-     * @returns {import('../Client')}
+     * @returns {Client}
      */
     client(name, options = {}) {
         if (options !== null && typeof options !== 'object') {
