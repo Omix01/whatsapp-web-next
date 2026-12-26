@@ -340,19 +340,19 @@ function applyPinUpdate(options) {
         changed.push(constantsRel.replace(/\\/g, '/'));
     }
 
-    const readmeRel = 'README.md';
-    const readmePath = path.join(rootPath, readmeRel);
-    if (fs.existsSync(readmePath)) {
-        const readmeBefore = fs.readFileSync(readmePath, 'utf8');
-        let readmeAfter = readmeBefore;
+    for (const docRel of ['README.md', 'site/migrate/whatsapp-web-js.md']) {
+        const docPath = path.join(rootPath, docRel);
+        if (!fs.existsSync(docPath)) continue;
+        const docBefore = fs.readFileSync(docPath, 'utf8');
+        let docAfter = docBefore;
         for (const fromPin of fromPins) {
             if (fromPin !== toPin) {
-                readmeAfter = readmeAfter.split(fromPin).join(toPin);
+                docAfter = docAfter.split(fromPin).join(toPin);
             }
         }
-        if (readmeAfter !== readmeBefore) {
-            fs.writeFileSync(readmePath, readmeAfter, 'utf8');
-            changed.push(readmeRel);
+        if (docAfter !== docBefore) {
+            fs.writeFileSync(docPath, docAfter, 'utf8');
+            changed.push(docRel);
         }
     }
 

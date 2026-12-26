@@ -45,7 +45,7 @@ class RemoteAuth extends BaseAuthStrategy {
         backupSyncIntervalMs,
         rmMaxRetries,
     } = {}) {
-        if (!fs && !unzipper && !archiver)
+        if (!fs || !unzipper || !archiver)
             throw new Error(
                 'Optional Dependencies [fs-extra, unzipper, archiver] are required to use RemoteAuth. Make sure to run npm install correctly and remove the --no-optional flag',
             );

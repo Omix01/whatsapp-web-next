@@ -89,46 +89,118 @@ function locateBrowserInstall(executablePath) {
 }
 
 /**
- * Returns the path of a Chrome installation provided by the operating system,
- * if there is one.
+ * Lists browser binaries provided by the operating system in preference order.
+ * Chrome builds come first, followed by Chromium, Edge and Brave.
  *
- * @returns {string|null}
+ * @param {object} [options]
+ * @param {string} [options.platform]
+ * @param {object} [options.env]
+ * @returns {string[]}
  */
-function findSystemChrome() {
+function listSystemChromeCandidates({
+    platform = process.platform,
+    env = process.env,
+} = {}) {
     const candidates = [];
-    if (process.platform === 'win32') {
-        for (const base of [
-            process.env.PROGRAMFILES,
-            process.env['PROGRAMFILES(X86)'],
-            process.env.LOCALAPPDATA,
+    const add = (candidate) => {
+        if (candidate && !candidates.includes(candidate)) {
+            candidates.push(candidate);
+        }
+    };
+    if (env.CHROME_PATH) add(env.CHROME_PATH);
+    if (env.CHROME_BIN) add(env.CHROME_BIN);
+
+    if (platform === 'win32') {
+        const bases = [
+            env.PROGRAMFILES,
+            env['PROGRAMFILES(X86)'],
+            env.LOCALAPPDATA,
+        ].filter(Boolean);
+        const browsers = [
+            ['Google', 'Chrome', 'Application', 'chrome.exe'],
+            ['Microsoft', 'Edge', 'Application', 'msedge.exe'],
+            ['Chromium', 'Application', 'chrome.exe'],
+            ['BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe'],
+        ];
+        for (const segments of browsers) {
+            for (const base of bases) {
+                add(path.win32.join(base, ...segments));
+            }
+        }
+    } else if (platform === 'darwin') {
+        for (const app of [
+            'Google Chrome',
+            'Chromium',
+            'Microsoft Edge',
+            'Brave Browser',
         ]) {
-            if (base) {
-                candidates.push(
-                    path.join(
-                        base,
-                        'Google',
-                        'Chrome',
-                        'Application',
-                        'chrome.exe',
+            add(
+                path.posix.join(
+                    '/Applications',
+                    `${app}.app`,
+                    'Contents',
+                    'MacOS',
+                    app,
+                ),
+            );
+            if (env.HOME) {
+                add(
+                    path.posix.join(
+                        env.HOME,
+                        'Applications',
+                        `${app}.app`,
+                        'Contents',
+                        'MacOS',
+                        app,
                     ),
                 );
             }
         }
-    } else if (process.platform === 'darwin') {
-        candidates.push(
-            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-        );
     } else {
-        candidates.push(
+        for (const candidate of [
             '/usr/bin/google-chrome',
             '/usr/bin/google-chrome-stable',
+            '/opt/google/chrome/chrome',
             '/usr/bin/chromium',
             '/usr/bin/chromium-browser',
             '/snap/bin/chromium',
-        );
+            '/usr/bin/microsoft-edge',
+            '/usr/bin/microsoft-edge-stable',
+            '/usr/bin/brave-browser',
+            '/usr/bin/brave-browser-stable',
+            '/usr/bin/brave',
+        ]) {
+            add(candidate);
+        }
     }
+    return candidates;
+}
 
-    return candidates.find((candidate) => fs.existsSync(candidate)) || null;
+/**
+ * Returns the path of a browser installation provided by the operating system,
+ * if there is one.
+ *
+ * @param {object} [options]
+ * @param {string} [options.platform]
+ * @param {object} [options.env]
+ * @param {Function} [options.existsSync]
+ * @returns {string|null}
+ */
+function findSystemChrome(options = {}) {
+    const {
+        platform = process.platform,
+        env = process.env,
+        existsSync = fs.existsSync,
+    } = options;
+    return (
+        listSystemChromeCandidates({ platform, env }).find((candidate) => {
+            try {
+                return existsSync(candidate);
+            } catch {
+                return false;
+            }
+        }) || null
+    );
 }
 
 /**
@@ -283,7 +355,7 @@ async function recoverBrowser(
     const systemChrome = locateSystemChrome();
     if (systemChrome) {
         warn(
-            `Chrome is missing${where}. Falling back to the Chrome installed on this system: ${systemChrome}`,
+            `Chrome is missing${where}. Falling back to a browser installed on this system: ${systemChrome}`,
         );
         return { executablePath: systemChrome };
     }
@@ -397,5 +469,6 @@ module.exports = {
     findSystemChrome,
     isMissingBrowserError,
     launchBrowser,
+    listSystemChromeCandidates,
     locateBrowserInstall,
 };

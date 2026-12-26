@@ -93,7 +93,7 @@ npm install github:Omix01/whatsapp-web-next#v1.0.0
 
 ### Browser availability
 
-The client launches the Chrome build that Puppeteer installs. If that build is missing or only partially extracted, the client first launches a Chrome that is already installed on the machine, and only re-downloads the pinned build when no system browser exists. Control this through `puppeteer`:
+The client launches the Chrome build that Puppeteer installs. If that build is missing or only partially extracted, the client first launches an installed Chrome, Chromium, Edge or Brave (or `CHROME_PATH`/`CHROME_BIN` when set), and only re-downloads the pinned build when no system browser exists. Control this through `puppeteer`:
 
 ```js
 new Client({

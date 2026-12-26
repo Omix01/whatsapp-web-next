@@ -409,22 +409,7 @@ class Client extends EventEmitter {
                     });
 
                     if (!injected) {
-                        if (
-                            this.options.webVersionCache.type === 'local' &&
-                            this.currentIndexHtml
-                        ) {
-                            const { type: webCacheType, ...webCacheOptions } =
-                                this.options.webVersionCache;
-                            const webCache = WebCacheFactory.createWebCache(
-                                webCacheType,
-                                webCacheOptions,
-                            );
-
-                            await webCache.persist(
-                                this.currentIndexHtml,
-                                version,
-                            );
-                        }
+                        await this._persistWebVersionCache(version);
 
                         // Load util functions (serializers, helper functions)
                         await this.pupPage.evaluate(LoadUtils);
@@ -711,15 +696,29 @@ class Client extends EventEmitter {
     /**
      * Request authentication via pairing code instead of QR code
      * @param {string} phoneNumber - Phone number in international, symbol-free format (e.g. 12025550108 for US, 551155501234 for Brazil)
-     * @param {boolean} [showNotification = true] - Show notification to pair on phone number
-     * @param {number} [intervalMs = 180000] - The interval in milliseconds on how frequent to generate pairing code (WhatsApp default to 3 minutes)
+     * @param {boolean} [showNotification] - Show notification to pair on phone number. Defaults to `options.pairWithPhoneNumber.showNotification` (or `true`).
+     * @param {number} [intervalMs] - The interval in milliseconds on how frequent to generate pairing code (WhatsApp default to 3 minutes). Defaults to `options.pairWithPhoneNumber.intervalMs` (or `180000`).
      * @returns {Promise<string>} - Returns a pairing code in format "ABCDEFGH"
      */
-    async requestPairingCode(
-        phoneNumber,
-        showNotification = true,
-        intervalMs = 180000,
-    ) {
+    async requestPairingCode(phoneNumber, showNotification, intervalMs) {
+        const pairingDefaults =
+            (this.options && this.options.pairWithPhoneNumber) || {};
+        const resolvedShowNotification =
+            typeof showNotification === 'boolean'
+                ? showNotification
+                : Boolean(
+                      pairingDefaults.showNotification ??
+                      DefaultOptions.pairWithPhoneNumber.showNotification,
+                  );
+        const candidateInterval =
+            intervalMs === undefined ? pairingDefaults.intervalMs : intervalMs;
+        const resolvedIntervalMs =
+            typeof candidateInterval === 'number' &&
+            Number.isFinite(candidateInterval) &&
+            candidateInterval > 0
+                ? candidateInterval
+                : DefaultOptions.pairWithPhoneNumber.intervalMs;
+
         await exposeFunctionIfAbsent(
             this.pupPage,
             'onCodeReceivedEvent',
@@ -756,8 +755,8 @@ class Client extends EventEmitter {
                 return window.onCodeReceivedEvent(await getCode());
             },
             phoneNumber,
-            showNotification,
-            intervalMs,
+            resolvedShowNotification,
+            resolvedIntervalMs,
         );
     }
 
@@ -1480,11 +1479,26 @@ class Client extends EventEmitter {
         }
     }
 
+    async _persistWebVersionCache(version) {
+        if (!this.currentIndexHtml) return;
+        const webCacheConfig = this.options.webVersionCache || {
+            type: 'none',
+        };
+        const { type: webCacheType, ...webCacheOptions } = webCacheConfig;
+        const webCache = WebCacheFactory.createWebCache(
+            webCacheType,
+            webCacheOptions,
+        );
+        await webCache.persist(this.currentIndexHtml, version);
+    }
+
     async initWebVersionCache() {
         this._detachWebVersionCacheListener();
 
-        const { type: webCacheType, ...webCacheOptions } =
-            this.options.webVersionCache;
+        const webCacheConfig = this.options.webVersionCache || {
+            type: 'none',
+        };
+        const { type: webCacheType, ...webCacheOptions } = webCacheConfig;
         const webCache = WebCacheFactory.createWebCache(
             webCacheType,
             webCacheOptions,

@@ -177,6 +177,55 @@ if (manifest) {
     }
 }
 
+const constantsPath = join(root, 'src', 'util', 'Constants.js');
+const pinStatePath = join(root, 'tools', 'version-checker', '.version');
+const pinDocPath = join(siteDir, 'migrate', 'whatsapp-web-js.md');
+if (existsSync(constantsPath)) {
+    const constantsText = readFileSync(constantsPath, 'utf8');
+    const pinMatch = constantsText.match(/webVersion\s*:\s*['"]([^'"]+)['"]/);
+    if (!pinMatch) {
+        fail('src/util/Constants.js must define a webVersion pin');
+    } else {
+        const pin = pinMatch[1].trim();
+        const versionPin = existsSync(pinStatePath)
+            ? readFileSync(pinStatePath, 'utf8').trim()
+            : null;
+        if (versionPin !== pin) {
+            fail(
+                `Pin mismatch: tools/version-checker/.version (${versionPin}) must match src/util/Constants.js webVersion (${pin})`,
+            );
+        }
+        if (existsSync(pinDocPath)) {
+            const docText = readFileSync(pinDocPath, 'utf8');
+            const exampleMatch = docText.match(
+                /webVersion\s*:\s*['"]([^'"]+)['"]/,
+            );
+            if (!exampleMatch || exampleMatch[1].trim() !== pin) {
+                fail(
+                    `site/migrate/whatsapp-web-js.md webVersion example must match src/util/Constants.js pin (${pin})`,
+                );
+            }
+            const mentioned = new Set(
+                docText.match(/\b2\.\d+\.\d+\b/g) ?? [],
+            );
+            if (!mentioned.has(pin)) {
+                fail(
+                    `site/migrate/whatsapp-web-js.md must mention the current pin ${pin}`,
+                );
+            }
+            for (const version of mentioned) {
+                if (version !== pin) {
+                    fail(
+                        `Stale WhatsApp Web version ${version} in site/migrate/whatsapp-web-js.md (expected ${pin})`,
+                    );
+                }
+            }
+        } else {
+            fail('Missing site/migrate/whatsapp-web-js.md');
+        }
+    }
+}
+
 if (existsSync(siteDir)) {
     for (const file of walkMarkdown(siteDir)) {
         const text = readFileSync(file, 'utf8');

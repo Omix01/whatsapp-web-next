@@ -37,7 +37,7 @@ HTTP surface in front of it.
 - **Health checks:** treat `ready` as readiness, `disconnected`/`change_state`
   as liveness signals; never log QR payloads or session files.
 - **Browser:** ensure Chrome arrives with the image (or set `executablePath` /
-  allow browser recovery to find a system Chrome).
+  allow browser recovery to find a system Chrome, Chromium, Edge or Brave).
 - **Troubleshooting:** see [Troubleshooting](/ops/troubleshooting).
 
 ## Interop route

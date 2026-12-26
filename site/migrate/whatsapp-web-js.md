@@ -88,9 +88,10 @@ depend on the ~206 MB `@wppconnect/wa-version` npm package at runtime or in CI.
   `2.3000.1060835689-alpha`).
 - **Automatic PRs:** `.github/workflows/update.yml` runs the zero-browser
   updater weekly and on manual dispatch. It fetches `versions.json` from raw
-  GitHub with a jsDelivr fallback, updates both pin files (plus `README.md`
-  when it mentions the old pin), and opens a pull request with the catalog
-  release/expiry dates and snapshot URL. Nothing is merged automatically.
+  GitHub with a jsDelivr fallback, updates both pin files, and keeps example
+  pins in `README.md` and this migration page in sync (`npm run docs:check`
+  fails on drift); it then opens a pull request with the catalog release/expiry
+  dates and snapshot URL. Nothing is merged automatically.
 - **Local check:** preview an update without writing files, or point the
   updater at a local catalog snapshot/mirror for offline runs:
 

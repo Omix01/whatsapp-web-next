@@ -259,4 +259,17 @@ describe('RemoteAuth', function () {
             fs.rmSync(workspace, { recursive: true, force: true });
         }
     });
+
+    it('fails clearly when any optional dependency is missing', function () {
+        const RemoteAuthWithoutArchiver = loadRemoteAuthWithArchiver(undefined);
+        expect(
+            () =>
+                new RemoteAuthWithoutArchiver({
+                    clientId: 'unit',
+                    dataPath: os.tmpdir(),
+                    store: {},
+                    backupSyncIntervalMs: 60000,
+                }),
+        ).to.throw(/Optional Dependencies/);
+    });
 });

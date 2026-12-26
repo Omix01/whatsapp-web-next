@@ -865,6 +865,8 @@ declare namespace WAWebJS {
         type: 'remote';
         remotePath: string;
         strict?: boolean;
+        /** Request timeout in milliseconds. Defaults to 15000. */
+        timeoutMs?: number;
     }
 
     export interface NoWebCacheOptions {

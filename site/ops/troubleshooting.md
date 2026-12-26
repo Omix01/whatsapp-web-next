@@ -39,8 +39,9 @@ WhatsApp Web, or keep the default `local` cache. See
 ## Browser recovery
 
 The client launches the Chrome build that Puppeteer installs. If that build is
-missing or only partially extracted, the client first tries an already installed
-Chrome and only re-downloads the pinned build when no system browser exists.
+missing or only partially extracted, the client first tries an installed Chrome,
+Chromium, Edge or Brave (or `CHROME_PATH`/`CHROME_BIN` when set) and only
+re-downloads the pinned build when no system browser exists.
 Control it with:
 
 ```js

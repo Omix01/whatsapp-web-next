@@ -57,12 +57,12 @@ path. The engine path was live-validated on WhatsApp Web `2.3000.1060839729` on 
 
 ### whatsapp-web.js-style messages
 
-| Symptom message                          | Cause                                                        | Fix                                                                       |
-| ---------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| `auth timeout`                           | WhatsApp Web failed to load in time                          | Check network/proxy and the pinned `webVersion`; increase `authTimeoutMs` |
-| `Cannot find module 'archiver'`          | `RemoteAuth` used without the optional `archiver` dependency | `npm install archiver`                                                    |
-| `require() of ES Module … not supported` | Node.js below `22.22.1`                                      | Upgrade Node.js                                                           |
-| Browser fails to launch                  | Puppeteer's cached Chrome is missing or partial              | Automatic recovery uses system Chrome; or set `executablePath`            |
+| Symptom message                          | Cause                                                        | Fix                                                                                                 |
+| ---------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `auth timeout`                           | WhatsApp Web failed to load in time                          | Check network/proxy and the pinned `webVersion`; increase `authTimeoutMs`                           |
+| `Cannot find module 'archiver'`          | `RemoteAuth` used without the optional `archiver` dependency | `npm install archiver`                                                                              |
+| `require() of ES Module … not supported` | Node.js below `22.22.1`                                      | Upgrade Node.js                                                                                     |
+| Browser fails to launch                  | Puppeteer's cached Chrome is missing or partial              | Automatic recovery uses a system browser (Chrome, Chromium, Edge or Brave); or set `executablePath` |
 
 ## Reporting compatibility problems
 

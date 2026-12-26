@@ -153,4 +153,63 @@ describe('Client web version cache listeners', function () {
         await client.destroy();
         expect(page.listeners('response')).to.have.length(0);
     });
+
+    it('treats a disabled webVersionCache option as no cache', async function () {
+        const client = new Client({ webVersionCache: false });
+        const page = new FakePage();
+        client.pupPage = page;
+
+        await client.initWebVersionCache();
+
+        expect(page.listeners('response')).to.have.length(1);
+        expect(page.listeners('request')).to.have.length(0);
+    });
+
+    it('delegates snapshot persistence to the configured cache type', async function () {
+        const WebCacheFactory = require('../../src/webCache/WebCacheFactory');
+        const original = WebCacheFactory.createWebCache;
+        const calls = [];
+        WebCacheFactory.createWebCache = (type, options) => {
+            calls.push({ type, options });
+            return {
+                persist: async (html, version) => {
+                    calls.push({ html, version });
+                },
+            };
+        };
+        try {
+            const client = new Client({
+                webVersionCache: {
+                    type: 'remote',
+                    remotePath: 'https://example.invalid/{version}.html',
+                    timeoutMs: 25,
+                },
+            });
+            client.currentIndexHtml = '<html>fresh</html>';
+
+            await client._persistWebVersionCache('2.3000.1');
+
+            expect(calls[0].type).to.equal('remote');
+            expect(calls[0].options).to.deep.equal({
+                remotePath: 'https://example.invalid/{version}.html',
+                timeoutMs: 25,
+            });
+            expect(calls[1]).to.deep.equal({
+                html: '<html>fresh</html>',
+                version: '2.3000.1',
+            });
+        } finally {
+            WebCacheFactory.createWebCache = original;
+        }
+    });
+
+    it('skips snapshot persistence when no live HTML was captured', async function () {
+        const client = new Client({
+            webVersionCache: { type: 'local', path: cacheDir },
+        });
+        await client._persistWebVersionCache('2.3000.1');
+        expect(fs.existsSync(path.join(cacheDir, '2.3000.1.html'))).to.equal(
+            false,
+        );
+    });
 });

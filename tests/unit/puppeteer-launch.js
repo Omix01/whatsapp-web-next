@@ -4,8 +4,10 @@ const os = require('os');
 const path = require('path');
 
 const {
+    findSystemChrome,
     isMissingBrowserError,
     launchBrowser,
+    listSystemChromeCandidates,
     locateBrowserInstall,
 } = require('../../src/util/Puppeteer');
 
@@ -167,6 +169,124 @@ describe('Puppeteer browser recovery', function () {
                 locateBrowserInstall(path.join('usr', 'bin', 'google-chrome')),
             ).to.equal(null);
             expect(locateBrowserInstall(null)).to.equal(null);
+        });
+    });
+
+    describe('findSystemChrome', function () {
+        it('prefers explicit browser environment overrides', function () {
+            const candidates = listSystemChromeCandidates({
+                platform: 'linux',
+                env: {
+                    CHROME_PATH: '/custom/chrome',
+                    CHROME_BIN: '/custom/chromium',
+                },
+            });
+
+            expect(candidates.slice(0, 2)).to.deep.equal([
+                '/custom/chrome',
+                '/custom/chromium',
+            ]);
+        });
+
+        it('lists Chrome, Edge, Chromium and Brave on Windows', function () {
+            const candidates = listSystemChromeCandidates({
+                platform: 'win32',
+                env: {
+                    PROGRAMFILES: 'C:\\Program Files',
+                    LOCALAPPDATA: 'C:\\Users\\test\\AppData\\Local',
+                },
+            });
+
+            expect(candidates[0]).to.equal(
+                path.win32.join(
+                    'C:\\Program Files',
+                    'Google',
+                    'Chrome',
+                    'Application',
+                    'chrome.exe',
+                ),
+            );
+            for (const expected of [
+                path.win32.join(
+                    'C:\\Program Files',
+                    'Microsoft',
+                    'Edge',
+                    'Application',
+                    'msedge.exe',
+                ),
+                path.win32.join(
+                    'C:\\Users\\test\\AppData\\Local',
+                    'Chromium',
+                    'Application',
+                    'chrome.exe',
+                ),
+                path.win32.join(
+                    'C:\\Program Files',
+                    'BraveSoftware',
+                    'Brave-Browser',
+                    'Application',
+                    'brave.exe',
+                ),
+            ]) {
+                expect(candidates).to.include(expected);
+            }
+        });
+
+        it('lists Chrome, Chromium, Edge and Brave on macOS', function () {
+            const candidates = listSystemChromeCandidates({
+                platform: 'darwin',
+                env: {},
+            });
+
+            expect(candidates[0]).to.equal(
+                '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+            );
+            expect(candidates).to.include(
+                '/Applications/Chromium.app/Contents/MacOS/Chromium',
+            );
+            expect(candidates).to.include(
+                '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+            );
+            expect(candidates).to.include(
+                '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
+            );
+        });
+
+        it('lists Chrome, Chromium, Edge and Brave on Linux', function () {
+            const candidates = listSystemChromeCandidates({
+                platform: 'linux',
+                env: {},
+            });
+
+            expect(candidates[0]).to.equal('/usr/bin/google-chrome');
+            for (const expected of [
+                '/usr/bin/chromium',
+                '/usr/bin/microsoft-edge',
+                '/usr/bin/brave-browser',
+                '/snap/bin/chromium',
+            ]) {
+                expect(candidates).to.include(expected);
+            }
+        });
+
+        it('returns the first existing candidate and tolerates stat errors', function () {
+            const checked = [];
+            const found = findSystemChrome({
+                platform: 'darwin',
+                env: {},
+                existsSync: (candidate) => {
+                    checked.push(candidate);
+                    if (checked.length === 1) {
+                        throw new Error('permission denied');
+                    }
+                    return checked.length === 2;
+                },
+            });
+
+            expect(found).to.equal(
+                '/Applications/Chromium.app/Contents/MacOS/Chromium',
+            );
+            expect(checked).to.have.length(2);
         });
     });
 

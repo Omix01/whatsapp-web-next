@@ -181,7 +181,15 @@ describe('wa-version catalog adapter', function () {
             });
         });
 
-        it('updates Constants.js, README.md and .version', function () {
+        it('updates Constants.js, README.md, migration docs and .version', function () {
+            fs.mkdirSync(path.join(root, 'site', 'migrate'), {
+                recursive: true,
+            });
+            fs.writeFileSync(
+                path.join(root, 'site', 'migrate', 'whatsapp-web-js.md'),
+                "Pin `2.3000.1` maps to `2.3000.1-alpha`.\nwebVersion: '2.3000.1',\n",
+                'utf8',
+            );
             const result = applyPinUpdate({
                 root,
                 fromVersion: '2.3000.1',
@@ -191,6 +199,7 @@ describe('wa-version catalog adapter', function () {
             expect(result.changed).to.have.members([
                 'src/util/Constants.js',
                 'README.md',
+                'site/migrate/whatsapp-web-js.md',
                 'tools/version-checker/.version',
             ]);
             expect(
@@ -202,6 +211,14 @@ describe('wa-version catalog adapter', function () {
             expect(
                 fs.readFileSync(path.join(root, 'README.md'), 'utf8'),
             ).to.equal('Pinned WhatsApp Web: 2.3000.2\n');
+            expect(
+                fs.readFileSync(
+                    path.join(root, 'site', 'migrate', 'whatsapp-web-js.md'),
+                    'utf8',
+                ),
+            ).to.equal(
+                "Pin `2.3000.2` maps to `2.3000.2-alpha`.\nwebVersion: '2.3000.2',\n",
+            );
             expect(
                 fs.readFileSync(
                     path.join(root, 'tools', 'version-checker', '.version'),
