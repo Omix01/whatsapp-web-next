@@ -20,6 +20,22 @@ contents of `.wwebjs_auth/` into an issue.
 | `client.wpp.isAvailable` stays `false`   | `options.wpp.enabled` defaults to `false`; when enabled check the WhatsApp Web version range, bundle integrity, and `.wwebjs_cache/wa-js/active.json` failure marker. Loader/bridge failures keep wwebjs working |
 | `WppUnavailableError` from `client.wpp`  | Call made while the engine is disabled, not attached (loader/bridge unavailable), or after a page generation change; check `client.wpp.isAvailable`                                                              |
 
+## WhatsApp Web version pin
+
+The pin is tracked from the
+[`wppconnect-team/wa-version`](https://github.com/wppconnect-team/wa-version)
+catalog. To check whether a newer build is available without changing files:
+
+```sh
+node tools/version-checker/update-version --dry-run
+```
+
+If you opt into `webVersionCache: { type: 'remote' }` with wa-version HTML
+snapshots and get `VersionResolveError`, the snapshot for that build is missing
+or pruned; remove the `-alpha` mismatch, use `strict: false` to fall back to live
+WhatsApp Web, or keep the default `local` cache. See
+[WhatsApp Web versions and wa-version snapshots](/migrate/whatsapp-web-js#whatsapp-web-versions-and-wa-version-snapshots).
+
 ## Browser recovery
 
 The client launches the Chrome build that Puppeteer installs. If that build is

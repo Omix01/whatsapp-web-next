@@ -1,4 +1,5 @@
 const { expect } = require('chai');
+const fc = require('fast-check');
 
 const {
     WppError,
@@ -44,6 +45,61 @@ describe('core WppErrors', function () {
             expect(redactIdentifiers(undefined)).to.equal('');
             expect(redactIdentifiers(1234567890123)).to.equal(
                 '[redacted-number]',
+            );
+        });
+
+        it('is idempotent and never throws for arbitrary text (fast-check)', function () {
+            fc.assert(
+                fc.property(fc.string(), (input) => {
+                    const once = redactIdentifiers(input);
+                    expect(redactIdentifiers(once)).to.equal(once);
+                }),
+                { numRuns: 250 },
+            );
+        });
+
+        it('redacts arbitrary phone-number-like tokens (fast-check)', function () {
+            fc.assert(
+                fc.property(
+                    fc
+                        .array(fc.integer({ min: 0, max: 9 }), {
+                            minLength: 10,
+                            maxLength: 15,
+                        })
+                        .map((digits) => digits.join('')),
+                    (digits) => {
+                        const output = redactIdentifiers(
+                            `send to ${digits} failed`,
+                        );
+                        expect(output).to.equal(
+                            'send to [redacted-number] failed',
+                        );
+                        expect(output).to.not.contain(digits);
+                    },
+                ),
+                { numRuns: 250 },
+            );
+        });
+
+        it('redacts arbitrary JIDs across supported domains (fast-check)', function () {
+            const localPart = fc.stringMatching(
+                /^[0-9A-Za-z_][0-9A-Za-z._:-]{0,63}$/,
+            );
+            const domain = fc.constantFrom(
+                'c.us',
+                'g.us',
+                's.whatsapp.net',
+                'broadcast',
+                'lid',
+            );
+            fc.assert(
+                fc.property(localPart, domain, (local, suffix) => {
+                    const jid = `${local}@${suffix}`;
+                    const output = redactIdentifiers(`failed for ${jid} now`);
+                    expect(output).to.equal('failed for [redacted-id] now');
+                    expect(output).to.not.contain(jid);
+                }),
+                { numRuns: 250 },
             );
         });
     });

@@ -45,8 +45,11 @@ Existing Node.js bots and services that use `whatsapp-web.js`.
     ```
 
 4. **Review pinned-version options.** If your code sets `webVersion` or
-   `webVersionCache`, align them with the version pinned by this package —
-   otherwise you force a WhatsApp Web build that may not match the bridge.
+   `webVersionCache`, align them with the version pinned by this package
+   (`webVersion` in `src/util/Constants.js`) — otherwise you force a WhatsApp
+   Web build that may not match the bridge. See
+   [WhatsApp Web versions and wa-version snapshots](#whatsapp-web-versions-and-wa-version-snapshots)
+   below.
 
 5. **Review deprecations.** Buttons and lists are deprecated by WhatsApp and may
    stop rendering for recipients. Prefer plain text, media and polls.
@@ -61,13 +64,70 @@ Existing Node.js bots and services that use `whatsapp-web.js`.
 ## Limitations and differences
 
 - **Not affiliated** with WhatsApp, Meta or the `whatsapp-web.js` maintainers.
-- **Version cadence:** WhatsApp Web version updates arrive as automated PRs and
-  releases; review release notes before upgrading in production.
+- **Version cadence:** WhatsApp Web version updates are detected from the
+  [`wppconnect-team/wa-version`](https://github.com/wppconnect-team/wa-version)
+  catalog by the `Update` workflow and opened as pull requests. The updater
+  needs no browser and no npm dependency; review and validate each PR before
+  merging and releasing.
 - **Communities** are incomplete.
-- **Catalog write APIs** are not guaranteed; verify against current issues before
-  relying on them.
 - **`*session.json` / `.wwebjs_auth/` session data is personal.** Never commit
   it or paste it into issues.
+
+## WhatsApp Web versions and wa-version snapshots
+
+whatsapp-web-next tracks WhatsApp Web builds through
+[`wppconnect-team/wa-version`](https://github.com/wppconnect-team/wa-version).
+That repository publishes a small `versions.json` catalog (`currentVersion`,
+`currentAlpha`, `released`, `expire`, snapshot names) plus prebuilt HTML
+snapshots under `html/`. whatsapp-web-next reads only the catalog; it does not
+depend on the ~206 MB `@wppconnect/wa-version` npm package at runtime or in CI.
+
+- **Pin:** `webVersion` in `src/util/Constants.js` and
+  `tools/version-checker/.version` hold the base version without the catalog's
+  `-alpha` suffix (for example pin `2.3000.1060835689` maps to catalog entry
+  `2.3000.1060835689-alpha`).
+- **Automatic PRs:** `.github/workflows/update.yml` runs the zero-browser
+  updater weekly and on manual dispatch. It fetches `versions.json` from raw
+  GitHub with a jsDelivr fallback, updates both pin files (plus `README.md`
+  when it mentions the old pin), and opens a pull request with the catalog
+  release/expiry dates and snapshot URL. Nothing is merged automatically.
+- **Local check:** preview an update without writing files, or point the
+  updater at a local catalog snapshot/mirror for offline runs:
+
+    ```sh
+    node tools/version-checker/update-version --dry-run
+    node tools/version-checker/update-version --dry-run --catalog ./versions.json
+    ```
+
+    `WA_VERSION_CATALOG` overrides the catalog source. GitHub Actions outputs
+    (`wa_version`, `wa_catalog_entry`, `wa_released`, `wa_expire`,
+    `wa_snapshot_url`, `wa_changed`) are written when `GITHUB_OUTPUT` is set.
+
+- **Opt-in snapshot cache:** the default `webVersionCache` stays `local`. You
+  can instead serve the wa-version HTML snapshot through `RemoteWebCache` to
+  avoid loading the live WhatsApp Web page for that build:
+
+    ```js
+    const client = new Client({
+        // Keep this aligned with webVersion in src/util/Constants.js.
+        webVersion: '2.3000.1060835689',
+        webVersionCache: {
+            type: 'remote',
+            // Catalog entries and snapshots carry the -alpha suffix.
+            remotePath:
+                'https://raw.githubusercontent.com/wppconnect-team/wa-version/main/html/{version}-alpha.html',
+            // Fail fast if the snapshot is missing instead of falling back.
+            strict: true,
+        },
+    });
+    ```
+
+    Caveats: this is a third-party, community-maintained archive; snapshots
+    can be pruned when old builds expire and are not a substitute for testing
+    against live WhatsApp Web. `strict: false` (the default) falls back to
+    loading WhatsApp Web live when the snapshot cannot be fetched. A
+    jsDelivr mirror is available at
+    `https://cdn.jsdelivr.net/gh/wppconnect-team/wa-version@main/html/{version}-alpha.html`.
 
 ## Verification checklist
 
