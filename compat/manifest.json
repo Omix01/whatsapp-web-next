@@ -4,8 +4,8 @@
     "hub": "https://omix01.github.io/whatsapp-web-next/",
     "engine": {
         "current": "whatsapp-web.js bridge (window.WWebJS)",
-        "planned": "@wppconnect/wa-js via client.wpp facade",
-        "status": "facade-planned"
+        "optional": "@wppconnect/wa-js 4.4.3 via client.wpp (opt-in, vendored and verified)",
+        "status": "facade-optin"
     },
     "tiers": {
         "T1": {
@@ -46,13 +46,13 @@
             "repoUrl": "https://github.com/wppconnect-team/wa-js",
             "runtime": "Browser bundle (window.WPP)",
             "tier": "T1",
-            "status": "facade-planned",
+            "status": "facade-optin",
             "page": "/migrate/wa-js",
             "docsFocus": [
-                "WPP namespace to client.wpp mapping",
-                "loader readiness handshake",
+                "opt-in client.wpp facade and WPP namespace mapping",
+                "loader readiness handshake and vendored bundle verification",
                 "version gate against supportedWhatsappWeb",
-                "bundle pinning and overrides"
+                "page bridge serialization and typed WppError classes"
             ],
             "license": "Apache-2.0"
         },

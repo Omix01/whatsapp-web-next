@@ -36,6 +36,9 @@ const {
 const NoAuth = require('./authStrategies/NoAuth');
 const { exposeFunctionIfAbsent, launchBrowser } = require('./util/Puppeteer');
 const { CoreEngine } = require('./core/CoreEngine');
+const { createWppFacade } = require('./core/WppFacade');
+const { WppBridge } = require('./util/WppBridge');
+const WaJsLoader = require('./util/WaJsLoader');
 
 /**
  * Starting point for interacting with the WhatsApp Web API
@@ -88,6 +91,15 @@ class Client extends EventEmitter {
 
         this.options = Util.mergeDefault(DefaultOptions, options);
 
+        this._wppBridge = new WppBridge(this);
+        /**
+         * Optional wa-js engine facade. Calls reject with `WppUnavailableError`
+         * until a verified engine bundle is loaded (opt-in via `options.wpp`).
+         * @type {object}
+         */
+        this.wpp = createWppFacade(this);
+        /** Alias of {@link Client#wpp}. */
+        this.wppConnect = this.wpp;
         if (!this.options.authStrategy) {
             this.authStrategy = new NoAuth();
         } else {
@@ -125,6 +137,67 @@ class Client extends EventEmitter {
             return this._core.events.publishArgs(type, args);
         }
         return this.emit(type, ...args);
+    }
+
+    /**
+     * Load the optional wa-js engine (opt-in via `options.wpp.enabled`) and
+     * attach the page bridge. Every failure is contained: the whatsapp-web.js
+     * client keeps working without the engine.
+     *
+     * @private
+     * @returns {Promise<object>} Result with `available`, `version`, `waVersion` and optional `reason`/`source`.
+     */
+    async _loadWppEngine() {
+        if (!this._wppBridge) {
+            return {
+                available: false,
+                version: null,
+                waVersion: null,
+                reason: 'bridge-missing',
+            };
+        }
+        this._wppBridge.beginGeneration();
+        try {
+            const result = await WaJsLoader.ensure(this);
+            if (!result || result.available !== true) {
+                const reason =
+                    result && typeof result.reason === 'string'
+                        ? result.reason
+                        : 'unavailable';
+                this._wppBridge.markUnavailable(reason);
+                return {
+                    available: false,
+                    version: null,
+                    waVersion:
+                        result && typeof result.waVersion === 'string'
+                            ? result.waVersion
+                            : null,
+                    reason,
+                };
+            }
+            const attached = await this._wppBridge.attachPage(this.pupPage);
+            if (!attached || attached.available !== true) {
+                const reason =
+                    attached && typeof attached.reason === 'string'
+                        ? attached.reason
+                        : 'bridge-install-failed';
+                this._wppBridge.markUnavailable(reason);
+                return {
+                    ...result,
+                    available: false,
+                    reason,
+                };
+            }
+            return result;
+        } catch (ignoredError) {
+            this._wppBridge.markUnavailable('loader-error');
+            return {
+                available: false,
+                version: null,
+                waVersion: null,
+                reason: 'loader-error',
+            };
+        }
     }
 
     /**
@@ -384,6 +457,7 @@ class Client extends EventEmitter {
                      */
                     this._emitEvent(Events.READY);
                     this.authStrategy.afterAuthReady();
+                    await this._loadWppEngine();
                 },
             );
             let lastPercent = null;
@@ -519,6 +593,7 @@ class Client extends EventEmitter {
             this._core.bumpGeneration();
             this._core.setStatus('initializing');
         }
+        if (this._wppBridge) this._wppBridge.beginGeneration();
         let /**
              * @type {puppeteer.Browser}
              */
@@ -611,6 +686,7 @@ class Client extends EventEmitter {
             if (!isLogout && storeAvailable) return;
 
             if (this._core) this._core.bumpGeneration();
+            if (this._wppBridge) this._wppBridge.beginGeneration();
             await this.inject();
         });
     }
@@ -1427,6 +1503,7 @@ class Client extends EventEmitter {
      */
     async destroy() {
         if (this._core) this._core.destroy();
+        if (this._wppBridge) await this._wppBridge.dispose();
         if (this._injectAbort) this._injectAbort.abort();
         this._framenavigatedRegistered = false;
         this._detachWebVersionCacheListener();

@@ -1,11 +1,13 @@
 # Migrate from wa-js
 
-**Support level: T1 — Facade (planned).**
+**Support level: T1 — Facade (opt-in).**
 
 ::: warning Status
-The `client.wpp` facade is **not shipped in v1.0.0 yet**. This page documents the
-migration contract and the planned integration. The current release injects the
-`window.WWebJS` bridge only.
+`client.wpp` is wired into `Client` behind `options.wpp.enabled: true` (default
+`false`) using a verified, vendored `@wppconnect/wa-js@4.4.3` bundle and a
+version-gated page bridge. The integration is **unit-tested offline**; **live
+WhatsApp Web validation is still pending**. Any loader or bridge failure leaves
+`client.wpp.isAvailable === false` and keeps the wwebjs path working.
 :::
 
 ## Who this is for
@@ -14,11 +16,14 @@ Projects that already use [`@wppconnect/wa-js`](https://github.com/wppconnect-te
 in a browser automation setup (`window.WPP`), and want the same namespaces
 behind `whatsapp-web-next`'s `Client` without owning a second browser session.
 
-## How the planned facade works
+## How the facade works
 
 ```text
-window.WPP  (browser, pinned @wppconnect/wa-js bundle)
-    │  injected into the same WhatsApp Web page
+@wppconnect/wa-js 4.4.3  (vendored bundle, SHA-256 manifest + npm SHA-512)
+    │  WaJsLoader verifies the WhatsApp Web version range, then injects
+    ▼
+window.WPP  (browser, same WhatsApp Web page)
+    │  page bridge window.__wwjsWppBridge (v1: call/subscribe/health)
     ▼
 client.wpp  (Node.js recursive facade on Client)
     │  one owner of Puppeteer, auth, session and page lifecycle
@@ -26,26 +31,69 @@ client.wpp  (Node.js recursive facade on Client)
 same public API names: client.wpp.chat.sendTextMessage(...)
 ```
 
-- `client.wpp` exists before `initialize()`; `client.wpp.isAvailable` is `false`
-  until the injected bundle reports ready.
-- Calls before readiness reject with a typed unavailable error — never
+- `client.wpp` (alias `client.wppConnect`) exists before `initialize()`;
+  `client.wpp.isAvailable` is `false` until `options.wpp.enabled` is `true`,
+  the loader succeeds and the injected bundle reports ready.
+- Calls before readiness reject with `WppUnavailableError` — never
   `undefined is not a function`.
 - wwebjs calls stay on the wwebjs path and `client.wpp.*` calls stay on the WPP
-  path. There is **no automatic mirroring**, which prevents duplicate sends.
-- Results are serialized to plain snapshots across the bridge; raw WPP objects
-  do not leak into Node.js.
+  path. There is **no automatic mirroring** or delegation, which prevents
+  duplicate sends.
+- Arguments and results cross the page bridge as plain serialized snapshots;
+  raw WPP objects do not leak into Node.js. Path depth is capped at 4 segments,
+  blocked keys (`__proto__`, `constructor`, `prototype`) are rejected, and
+  payloads are limited to 1 MB.
+
+## Enable it
+
+```js
+const { Client } = require('whatsapp-web-next');
+
+const client = new Client({
+    wpp: { enabled: true },
+});
+
+client.on('ready', async () => {
+    if (!client.wpp.isAvailable) return; // loader or bridge unavailable
+    await client.wpp.chat.sendTextMessage('123456789@c.us', 'hello');
+});
+
+client.initialize();
+```
+
+Useful `wpp` options (all optional):
+
+| Option        | Default                         | Meaning                                                                             |
+| ------------- | ------------------------------- | ----------------------------------------------------------------------------------- |
+| `enabled`     | `false`                         | Load the verified vendored bundle during `inject()`                                 |
+| `version`     | `null`                          | Pin a version from the vendored manifest; `null` picks the newest compatible bundle |
+| `delegate`    | `'off'`                         | Reserved; only `'off'` is implemented                                               |
+| `cacheDir`    | `.wwebjs_cache/wa-js`           | Cache directory for verified bundles, lock and `active.json`                        |
+| `vendorRoot`  | packaged `vendor/wppconnect-wa` | Location of `MANIFEST.json` and pinned bundles                                      |
+| `timeoutMs`   | `15000`                         | Readiness timeout while waiting for `WPP.isReady`                                   |
+| `offline`     | `false`                         | Use cached/vendored bundles only; never fetch from the npm registry                 |
+| `allowReload` | `true`                          | Allow one page reload to roll back to the last known good bundle                    |
+
+The loader checks the bundle from cache, then the vendored copy, then (unless
+`offline` is set) an HTTPS-only tarball from `registry.npmjs.org`, verifying
+both the manifest SHA-256 and npm SHA-512 integrity plus bundle/tarball size
+caps. Cache writes and `active.json` are atomic and guarded by a lock file.
 
 ## API mapping
 
-| wa-js                                           | whatsapp-web-next (planned)              | Notes                              |
-| ----------------------------------------------- | ---------------------------------------- | ---------------------------------- |
-| `WPP.<namespace>.<fn>(...args)`                 | `client.wpp.<namespace>.<fn>(...args)`   | Same namespace and argument order  |
-| `WPP.on('chat.new_message', handler)`           | `client.wpp.on('chat.new_message', …)`   | Native WPP event names are kept    |
-| `WPP.loader.onReady(cb)` / `WPP.isReady`        | `client.wpp.isAvailable` / `whenReady()` | Readiness is awaited by the facade |
-| `WPP.supportedWhatsappWeb`                      | version gate before injection            | Engine range must include the page |
-| `WPP.conn.getMyUserId()`                        | `client.wpp.conn.getMyUserId()`          | `conn` namespace                   |
-| `WPP.chat.sendTextMessage(chatId, text, opts)`  | `client.wpp.chat.sendTextMessage(...)`   | Identical call shape               |
-| `WPP.group.*`, `WPP.contact.*`, `WPP.profile.*` | same namespaces                          | See the table below                |
+| wa-js                                           | whatsapp-web-next (`client.wpp`, opt-in) | Notes                                                              |
+| ----------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------ |
+| `WPP.<namespace>.<fn>(...args)`                 | `client.wpp.<namespace>.<fn>(...args)`   | Same namespace and argument order (up to 4 segments)               |
+| `WPP.on('chat.new_message', handler)`           | `client.wpp.on('chat.new_message', …)`   | Native WPP event names are kept; `once`/`off`/`waitFor` also exist |
+| `WPP.isReady` / `WPP.isInjected`                | `client.wpp.isAvailable` / `isReady`     | Snapshots are updated by the bridge health probe                   |
+| `WPP.supportedWhatsappWeb`                      | version gate before injection            | Engine range must include the page version                         |
+| `WPP.conn.getMyUserId()`                        | `client.wpp.conn.getMyUserId()`          | `conn` namespace                                                   |
+| `WPP.chat.sendTextMessage(chatId, text, opts)`  | `client.wpp.chat.sendTextMessage(...)`   | Identical call shape                                               |
+| `WPP.group.*`, `WPP.contact.*`, `WPP.profile.*` | same namespaces                          | See the table below                                                |
+
+`client.wpp` also exposes `call(path, ...args)`,
+`on/once/off/waitFor`, and read-only `version`, `supportedWhatsappWeb` and
+`waWebVersion` properties.
 
 ### Namespaces exposed through `client.wpp`
 
@@ -56,42 +104,49 @@ same public API names: client.wpp.chat.sendTextMessage(...)
 Exact signatures live in the
 [wa-js TypeDoc reference](https://wppconnect.io/wa-js/).
 
-## Readiness handshake
+## Readiness and version gate
 
 wa-js exposes its own loader flags and callbacks:
 `isInjected`, `isReady`, `isFullReady`, `isLoggedIn`, `onInjected`, `onReady`,
-`onFullReady`, `onLoggedIn`. The planned facade waits for readiness before
-resolving calls and never injects a bundle whose supported WhatsApp Web range
-excludes the running page.
+`onFullReady`, `onLoggedIn`. The loader injects the bundle, waits for
+`WPP.isReady`, and never injects a bundle whose supported WhatsApp Web range
+excludes the running page (`version-mismatch`).
 
 ::: info Version gate dependency
-At the time of writing, the repository pin `2.3000.1017054665` is older than
-the declared support range of `@wppconnect/wa-js` 4.8.6. The engine PR must
-either bump the pin (with live validation) or bundle a compatible wa-js release
-first. Injection is never silently attempted against an unsupported page.
+The vendored release is `@wppconnect/wa-js@4.4.3`, which declares
+`whatsapp-web >=2.2326.10-beta`. The repository WhatsApp Web pin
+`2.3000.1017054665` satisfies that range. Newer manifest entries are only
+selected when the running WhatsApp Web version satisfies their declared range.
 :::
 
 ## Events
 
 The 31 canonical `Client` events stay the public contract. 19 of them have a
-WPP fallback source; native WPP events are available through
-`client.wpp.on(...)`. The full matrix is on the [Events page](/compat/events).
+designed WPP fallback source, but the canonical-event fallback is **not wired
+into `Client` yet**. Native WPP events are available directly through
+`client.wpp.on(...)` when the opt-in engine is ready. The full matrix is on the
+[Events page](/compat/events).
 
-## Step-by-step when the facade ships
+## Step-by-step adoption
 
 1. Keep `@wppconnect/wa-js` as a direct dependency only if you also import its
-   types; otherwise let `whatsapp-web-next` manage the pinned bundle.
-2. Replace `WPP.<namespace>.<fn>` calls with `client.wpp.<namespace>.<fn>`.
-3. Move browser-side `WPP` event listeners to `client.wpp.on(...)`.
-4. Remove your own page-injection/bootstrap code for the wa-js bundle.
-5. Wait for `ready` (or `client.wpp.whenReady()`) before issuing calls.
-6. Delete custom session/bootstrap code that duplicates `LocalAuth`/`RemoteAuth`.
+   types; otherwise let `whatsapp-web-next` manage the verified bundle.
+2. Enable the engine with `new Client({ wpp: { enabled: true } })`.
+3. Replace `WPP.<namespace>.<fn>` calls with `client.wpp.<namespace>.<fn>`.
+4. Move browser-side `WPP` event listeners to `client.wpp.on(...)`.
+5. Remove your own page-injection/bootstrap code for the wa-js bundle.
+6. Wait for `ready` (or `client.wpp.waitFor(...)`) and check
+   `client.wpp.isAvailable` before issuing calls.
+7. Delete custom session/bootstrap code that duplicates `LocalAuth`/`RemoteAuth`.
 
 ## Limitations
 
-- No automatic delegation between wwebjs and WPP paths.
+- Opt-in only: `options.wpp.enabled` defaults to `false`, and live WhatsApp Web
+  validation of the engine path is still pending.
+- No automatic delegation or mirroring between wwebjs and WPP paths.
 - `window.WPP` cannot be unloaded in place; rollback requires a page reload.
-- Only 19 of 31 canonical events have a WPP equivalent; do not expect 1:1.
+- Only 19 of 31 canonical events have a designed WPP mapping, and that fallback
+  is not wired into `Client` yet; do not expect 1:1.
 - Temporary compatibility overrides may be shipped by `whatsapp-web-next` when
   WhatsApp Web breaks before upstream wa-js releases a fix. They are registered,
   tested and retired when upstream catches up — see
@@ -99,10 +154,18 @@ WPP fallback source; native WPP events are available through
 
 ## Verification checklist
 
-- [ ] `client.wpp.isAvailable` becomes `true` only after WhatsApp Web is ready.
-- [ ] A call made before ready rejects with the typed unavailable error.
+Offline checks (passing):
+
+- [x] Loader verifies manifest, SHA-256, npm integrity and WhatsApp Web version
+      range before injecting a bundle.
+- [x] `client.wpp.isAvailable` becomes `true` only after the bundle reports
+      ready; calls before readiness reject with `WppUnavailableError`.
+- [x] Loader and bridge failures are contained and leave wwebjs working.
+
+Live WhatsApp Web checks (still pending):
+
 - [ ] Text, media and reaction calls work through both the wwebjs API and
-      `client.wpp`.
+      `client.wpp` against a real session.
 - [ ] No duplicate `message` / `message_create` events are emitted.
 - [ ] `WPP` globals are not required in your application code.
 

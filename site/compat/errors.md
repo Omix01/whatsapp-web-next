@@ -1,27 +1,25 @@
 # Errors
 
 ::: info Status
-The typed error classes, serialized `ActionQueue` and recursive `WppFacade`
-proxy live under `src/core/` and are covered by offline unit tests. They are
-not wired into `Client` yet: v1.0.0 does not expose `client.wpp` and existing
-operations still throw standard JavaScript `Error` objects. This page
-documents the implemented core contract, the remaining planned classes and how
-upstream error names map to it.
+The typed error classes, serialized `ActionQueue`, recursive `WppFacade` proxy, engine loader and page bridge are wired into `Client`. `client.wpp` always exists on a `Client` instance; by default `options.wpp.enabled` is `false`, so `client.wpp.isAvailable` stays `false` and calls reject with `WppUnavailableError`. Existing wwebjs operations still throw standard JavaScript `Error` objects. The wa-js path is offline-tested; live WhatsApp Web validation is still pending.
 :::
 
 ## What exists today
 
-- Operations reject with standard `Error` instances; preserve and log the
+- wwebjs operations reject with standard `Error` instances; preserve and log the
   message and stack.
 - Common failures and first checks are listed in
   [Troubleshooting](/ops/troubleshooting).
-- Offline core modules: `src/core/WppErrors.js`, `src/core/ActionQueue.js`
-  and `src/core/WppFacade.js`.
+- `client.wpp.*` calls and bridge failures reject with the typed errors below,
+  exported from the package root (`require('whatsapp-web-next')`).
+- Runtime modules: `src/core/WppErrors.js`, `src/core/ActionQueue.js`,
+  `src/core/WppFacade.js`, `src/util/WaJsLoader.js`, `src/util/WppBridge.js` and
+  `src/util/Injected/WppBridge.js`.
 
 ## Typed error classes
 
-Implemented in `src/core/WppErrors.js` (unit-tested, not wired into `Client`
-yet):
+Implemented in `src/core/WppErrors.js`, exported from the package root and used
+by the `client.wpp` runtime:
 
 | Error class               | When it is used                                                                | Source of truth               |
 | ------------------------- | ------------------------------------------------------------------------------ | ----------------------------- |
@@ -38,10 +36,12 @@ Planned, not implemented yet:
 | `ClientNotReadyError`     | A client method is called before `initialize()` completes or the page dies | `Client` lifecycle            |
 | `CompatibilityDriftError` | A required binding/module id is missing and no override/test is registered | Read-only compatibility probe |
 
-When the facade is wired, `client.wpp` will always exist before `initialize()`;
-its `isAvailable` flag is `false` until the engine is ready, and calls reject
-with `WppUnavailableError` instead of `undefined is not a function`. Today the
-facade units are only exercised by unit tests with a fake bridge.
+`client.wpp` always exists before `initialize()`; its `isAvailable` flag is
+`false` until `options.wpp.enabled` is `true` and the injected engine bundle
+reports ready, and calls reject with `WppUnavailableError` instead of
+`undefined is not a function`. Loader failures do not escape `initialize()`:
+the client reports `client.wpp.isAvailable === false` and stays on the wwebjs
+path. Live WhatsApp Web validation of the engine path is still pending.
 
 ## Upstream error names
 

@@ -26,10 +26,11 @@ community brings a compelling use case. Every item is tracked in
 
 ## Next
 
-- **wa-js engine layer.** Resolve the version gate (bump the WhatsApp Web pin
-  with live validation or bundle a compatible wa-js release), then wire the
-  existing offline `WppFacade`/`ActionQueue`/`WppErrors` core into `Client`
-  behind the page bridge. Until then `client.wpp` is planned and not exposed.
+- **wa-js engine live validation.** The opt-in `client.wpp` facade is wired
+  into `Client` behind `options.wpp.enabled: true` (default `false`), using a
+  verified vendored `@wppconnect/wa-js@4.4.3` bundle, version-gated loader and
+  page bridge. Offline unit tests pass; validate it against a live WhatsApp Web
+  session before considering wider rollout or a default change.
 - **Compatibility HTTP gateway (optional).** Design an opt-in HTTP surface for
   open-wa/OpenWA-style interop; it is not shipped and is not an in-process
   emulation of another runtime.

@@ -28,6 +28,13 @@ exports.DefaultOptions = {
         showNotification: true,
         intervalMs: 180000,
     },
+    wpp: {
+        // Opt-in until the loader/bridge are live-validated; when false,
+        // client.wpp exists but reports isAvailable === false.
+        enabled: false,
+        version: null,
+        delegate: 'off',
+    },
 };
 
 /**

@@ -1,0 +1,14 @@
+{
+    "generatedBy": "tools/vendor-wa-js.mjs",
+    "defaultVersion": "4.4.3",
+    "versions": {
+        "4.4.3": {
+            "waWeb": ">=2.2326.10-beta",
+            "integrity": "sha512-nyIF/0v3qk7rfir+wFPihr3JL+rVMN3UsaruoG/ToQMZ9EzBVd2lkK+aIyvg2iYn+LsP4KsbwvS3aoFrmhE4jg==",
+            "sha256": "181e49f2946b11411bf796a53824d693bbe3087832b7d08e4783c1637408cf08",
+            "size": 504565,
+            "tarball": "https://registry.npmjs.org/@wppconnect/wa-js/-/wa-js-4.4.3.tgz",
+            "license": "Apache-2.0"
+        }
+    }
+}

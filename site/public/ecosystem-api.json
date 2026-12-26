@@ -178,8 +178,8 @@
             "provenance": "addition"
         },
         "wa-js.facade": {
-            "status": "planned",
-            "api": "src/core WppFacade, ActionQueue and WppErrors are unit-tested offline; not wired into Client yet",
+            "status": "partial",
+            "api": "Opt-in client.wpp facade: verified loader + page bridge for vendored @wppconnect/wa-js 4.4.3; options.wpp.enabled defaults to false; offline-tested, live WhatsApp Web validation pending",
             "provenance": "addition"
         }
     },
@@ -209,7 +209,7 @@
         },
         "wa-js": {
             "apiShape": "Browser bundle: WPP.<namespace>.<fn>()",
-            "notes": "The planned client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc remains the signature reference.",
+            "notes": "Opt-in client.wpp facade keeps wa-js namespace and argument shapes; TypeDoc remains the signature reference. Live WhatsApp Web validation is still pending.",
             "capabilities": {
                 "session.connect": "WPP.loader.onReady(cb) / WPP.isReady",
                 "session.persist": "Browser profile / WA Web session managed by host",
@@ -493,10 +493,10 @@
             "evidence": "tools/compat/autoheal-workflow.template.yml"
         },
         {
-            "id": "wpp-facade-core",
-            "status": "offline-core",
-            "summary": "Offline wa-js facade core (WppFacade, ActionQueue, WppErrors) is unit-tested; not wired into Client and blocked by the wa-js version gate.",
-            "evidence": "src/core/, tests/unit/core-*.js"
+            "id": "wpp-facade-runtime",
+            "status": "shipped",
+            "summary": "Opt-in client.wpp facade wired into Client: SHA-256/SHA-512 verified loader for vendored @wppconnect/wa-js 4.4.3, version-gated page bridge and typed WppErrors. Offline-tested; live WhatsApp Web validation is pending.",
+            "evidence": "src/Client.js, src/util/WaJsLoader.js, src/util/WppBridge.js, src/util/Injected/WppBridge.js, src/core/, tests/unit/client-wpp.js, tests/unit/wa-js-loader.js, tests/unit/wpp-bridge.js"
         },
         {
             "id": "animation-media-kit",

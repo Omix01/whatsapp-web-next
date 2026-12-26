@@ -24,8 +24,9 @@ understand how its error model maps to a typed client error catalog.
 
 ## Error mapping
 
-`whatsapp-web-next` currently throws standard `Error` instances; a typed error
-catalog is planned with the wa-js facade (see [Errors](/compat/errors)).
+`whatsapp-web-next` currently throws standard `Error` instances on the wwebjs
+path; typed `Wpp*` errors are used by the opt-in `client.wpp` facade (see
+[Errors](/compat/errors)).
 
 | waSocket error (godoc category)        | Meaning                                         | whatsapp-web-next handling (planned)                                                   |
 | -------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------- |
