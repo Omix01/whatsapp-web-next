@@ -211,6 +211,35 @@ describe('Client.wpp wiring', function () {
         expect(client.wpp.version).to.equal(WPP_VERSION);
     });
 
+    it('routes facade calls through the client ActionQueue', async function () {
+        const page = createWppPage();
+        const client = new Client({
+            wpp: {
+                enabled: true,
+                cacheDir: makeTmpDir(),
+                offline: true,
+                allowReload: false,
+                timeoutMs: 100,
+            },
+        });
+        client.pupPage = page;
+        await client._loadWppEngine();
+
+        let runs = 0;
+        const originalRun = client._core.actions.run.bind(client._core.actions);
+        client._core.actions.run = (task, options) => {
+            runs += 1;
+            return originalRun(task, options);
+        };
+
+        const value = await client.wpp.chat.sendTextMessage('c', 'queued');
+        expect(value).to.deep.equal({
+            path: ['chat', 'sendTextMessage'],
+            args: ['c', 'queued'],
+        });
+        expect(runs).to.equal(1);
+    });
+
     it('keeps wwebjs working when the page bridge fails to attach', async function () {
         const page = createWppPage();
         page.state.info = {

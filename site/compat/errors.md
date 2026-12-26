@@ -1,7 +1,7 @@
 # Errors
 
 ::: info Status
-The typed error classes, recursive `WppFacade` proxy, engine loader and page bridge are wired into `Client`. `client.wpp` always exists on a `Client` instance; by default `options.wpp.enabled` is `false`, so `client.wpp.isAvailable` stays `false` and calls reject with `WppUnavailableError`. Existing wwebjs operations still throw standard JavaScript `Error` objects. The wa-js path is offline-tested; live WhatsApp Web validation is still pending.
+The typed error classes, recursive `WppFacade` proxy, engine loader and page bridge are wired into `Client`. `client.wpp` always exists on a `Client` instance; by default `options.wpp.enabled` is `false`, so `client.wpp.isAvailable` stays `false` and calls reject with `WppUnavailableError`. Existing wwebjs operations still throw standard JavaScript `Error` objects. The wa-js path was live-checked read-only on WhatsApp Web `2.3000.1060839729` on 2026-12-26; sends and pairing-event fallback are still pending live validation.
 :::
 
 ## What exists today
@@ -14,8 +14,9 @@ The typed error classes, recursive `WppFacade` proxy, engine loader and page bri
   exported from the package root (`require('whatsapp-web-next')`).
 - Runtime modules: `src/core/WppErrors.js`, `src/core/WppFacade.js`,
   `src/util/WaJsLoader.js`, `src/util/WppBridge.js` and
-  `src/util/Injected/WppBridge.js`. The offline `src/core/ActionQueue.js` and
-  `src/core/IdentityNormalizer.js` are not yet wired into the facade or `Client`.
+  `src/util/Injected/WppBridge.js`. `src/core/ActionQueue.js` serializes
+  `client.wpp` bridge calls on its normal lane; `src/core/IdentityNormalizer.js`
+  and `ActionQueue` wrapping of `Client` methods are not wired yet.
 
 ## Typed error classes
 
@@ -42,7 +43,7 @@ Planned, not implemented yet:
 reports ready, and calls reject with `WppUnavailableError` instead of
 `undefined is not a function`. Loader failures do not escape `initialize()`:
 the client reports `client.wpp.isAvailable === false` and stays on the wwebjs
-path. Live WhatsApp Web validation of the engine path is still pending.
+path. The engine path was live-checked read-only on WhatsApp Web `2.3000.1060839729` on 2026-12-26; sends and pairing-event fallback are still pending live validation.
 
 ## Upstream error names
 

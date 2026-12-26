@@ -51,6 +51,11 @@ function getBridge(client) {
     return bridge && typeof bridge === 'object' ? bridge : null;
 }
 
+function getActionQueue(client) {
+    const actions = client && client._core && client._core.actions;
+    return actions && typeof actions.run === 'function' ? actions : null;
+}
+
 function bridgeIsAvailable(bridge) {
     if (!bridge || typeof bridge.isAvailable !== 'function') return false;
     try {
@@ -228,8 +233,15 @@ function createWppFacade(client) {
                 'The wa-js bridge does not implement call().',
             );
         }
+        const execute = () => bridge.call(safePath, safeArgs);
+        const queue = getActionQueue(client);
         try {
-            return await bridge.call(safePath, safeArgs);
+            if (queue) {
+                // Serialize page calls on the normal lane. No per-call timeout
+                // until recovery can reconcile a possibly-sent write.
+                return await queue.run(execute, { timeoutMs: 0 });
+            }
+            return await execute();
         } catch (error) {
             throw wrapBridgeFailure(error);
         }

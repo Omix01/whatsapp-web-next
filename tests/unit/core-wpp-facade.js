@@ -11,6 +11,7 @@ const {
     MAX_PATH_DEPTH,
     MAX_PAYLOAD_BYTES,
 } = require('../../src/core/WppFacade');
+const { ActionQueue } = require('../../src/core/ActionQueue');
 
 async function capture(promise) {
     try {
@@ -315,6 +316,78 @@ describe('core WppFacade', function () {
             );
             expect(onError).to.be.instanceOf(WppBridgeError);
             expect(onError.message).to.contain('subscribe()');
+        });
+
+        it('serializes calls through client._core.actions when present', async function () {
+            let releaseFirst;
+            let active = 0;
+            let maxActive = 0;
+            const order = [];
+            const { bridge } = createBridge({
+                async call(path) {
+                    active += 1;
+                    maxActive = Math.max(maxActive, active);
+                    order.push(`start:${path.join('.')}`);
+                    if (path[0] === 'first') {
+                        await new Promise((resolve) => {
+                            releaseFirst = resolve;
+                        });
+                    }
+                    active -= 1;
+                    order.push(`end:${path.join('.')}`);
+                    return path.join('.');
+                },
+            });
+            const queue = new ActionQueue();
+            const wpp = createWppFacade({
+                _wppBridge: bridge,
+                _core: { actions: queue },
+            });
+
+            const first = wpp.call('first.op');
+            const second = wpp.call('second.op');
+            await Promise.resolve();
+
+            expect(queue.activeCount).to.equal(1);
+            expect(queue.pendingCount).to.equal(1);
+            expect(order).to.deep.equal(['start:first.op']);
+
+            releaseFirst();
+            expect(await first).to.equal('first.op');
+            expect(await second).to.equal('second.op');
+            expect(maxActive).to.equal(1);
+            expect(order).to.deep.equal([
+                'start:first.op',
+                'end:first.op',
+                'start:second.op',
+                'end:second.op',
+            ]);
+        });
+
+        it('wraps queue reset rejections as bridge errors', async function () {
+            let releaseFirst;
+            const { bridge } = createBridge({
+                async call() {
+                    await new Promise((resolve) => {
+                        releaseFirst = resolve;
+                    });
+                    return 'late';
+                },
+            });
+            const queue = new ActionQueue();
+            const wpp = createWppFacade({
+                _wppBridge: bridge,
+                _core: { actions: queue },
+            });
+
+            const pending = wpp.call('chat.sendTextMessage');
+            await Promise.resolve();
+            queue.reset();
+            const error = await capture(pending);
+            expect(error).to.be.instanceOf(WppBridgeError);
+            expect(error.code).to.equal('WPP_BRIDGE');
+            expect(error.message).to.contain('reset');
+            releaseFirst();
         });
     });
 

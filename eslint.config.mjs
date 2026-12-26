@@ -63,6 +63,8 @@ export default [
             '.wa-version',
             '.wwebjs_auth',
             '.wwebjs_cache',
+            'tools/compat/.runtime',
+            'tools/compat/reports',
         ],
     },
     configEslintConfigPrettier,

@@ -52,8 +52,9 @@ emissions are dropped by a ledger.
 When `options.wpp.enabled` is `true` and the vendored engine is ready,
 `client.wpp.on(...)` forwards native WPP event names through the page bridge.
 Verified names from the wa-js documentation include (they are not part of
-the canonical `Client` event contract; live WhatsApp Web validation of the
-bridge is still pending):
+the canonical `Client` event contract; the bridge transport was live-checked
+with a synthetic WPP event on 2026-12-26, while real WPP event delivery is
+pending):
 
 - `conn.authenticated`, `conn.main_ready`, `conn.main_loaded`, `conn.online`,
   `conn.logout`, `conn.qrcode_change`, `conn.auth_code_change`,
