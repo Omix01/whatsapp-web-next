@@ -385,7 +385,7 @@ class IdentityNormalizer {
     /**
      * Store a LID/PN pair in the bounded cache (both lookup directions).
      *
-     * @param {{ lid?: *, pn?: *, phone?: * }} mapping
+     * @param {Object} mapping - Object with `lid` plus `pn` (or `phone`).
      * @returns {boolean} `true` when both identifiers were usable.
      */
     rememberLidPn(mapping) {

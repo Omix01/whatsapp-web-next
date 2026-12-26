@@ -117,7 +117,7 @@ class CoreEngine {
     /**
      * Record engine and WhatsApp Web version strings.
      *
-     * @param {{ wppVersion?: ?string, waVersion?: ?string }} versions
+     * @param {Object} [versions] - Optional `wppVersion` / `waVersion` strings (or `null`).
      * @returns {Object} Updated snapshot.
      */
     setVersions(versions = {}) {
