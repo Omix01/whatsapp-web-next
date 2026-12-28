@@ -84,8 +84,8 @@ depend on the ~206 MB `@wppconnect/wa-version` npm package at runtime or in CI.
 
 - **Pin:** `webVersion` in `src/util/Constants.js` and
   `tools/version-checker/.version` hold the base version without the catalog's
-  `-alpha` suffix (for example pin `2.3000.1060835689` maps to catalog entry
-  `2.3000.1060835689-alpha`).
+  `-alpha` suffix (for example pin `2.3000.1060869406` maps to catalog entry
+  `2.3000.1060869406-alpha`).
 - **Automatic PRs:** `.github/workflows/update.yml` runs the zero-browser
   updater weekly and on manual dispatch. It fetches `versions.json` from raw
   GitHub with a jsDelivr fallback, updates both pin files, and keeps example
@@ -111,7 +111,7 @@ depend on the ~206 MB `@wppconnect/wa-version` npm package at runtime or in CI.
     ```js
     const client = new Client({
         // Keep this aligned with webVersion in src/util/Constants.js.
-        webVersion: '2.3000.1060835689',
+        webVersion: '2.3000.1060869406',
         webVersionCache: {
             type: 'remote',
             // Catalog entries and snapshots carry the -alpha suffix.
